@@ -2,12 +2,11 @@
 import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, MU0, lineCurrentB } from '../../engine/math.js';
-import { fixBuild } from './_b-helpers.js';
 
 const S3 = Math.sqrt(3);
 const L21 = (d, b) => ((S3 * MU0) / (2 * Math.PI)) * ((d + b) * Math.log(1 + b / d) - b);
 
-export default fixBuild({
+export default {
   id: '6-19',
   section: '6-11',
   title: 'Mutual inductance: long wire and triangular loop',
@@ -19,7 +18,7 @@ The loop and the wire are coplanar. The side of the triangle parallel to the wir
     { id: 'd', label: 'd', min: 0.1, max: 1.5, step: 0.01, value: 0.5, unit: '\\text{m}' },
     { id: 'b', label: 'b', min: 0.3, max: 1.6, step: 0.01, value: 1.0, unit: '\\text{m}' },
   ],
-  camera: { position: [1.4, -5.6, 1.2], target: [0.9, 0, 0.1] },
+  camera: { position: [1.5, -6.0, 0.9], target: [0.8, 0, -0.05] },
 
   build(k, p) {
     const d = p.d, b = p.b, H = S3 * b, z0 = -H / 2;
@@ -96,6 +95,7 @@ The loop and the wire are coplanar. The side of the triangle parallel to the wir
       text: 'A current $I_1$ in the triangle gives a $\\mathbf{B}_1$ that is hard to find everywhere, so $L_{12}=\\Lambda_{12}/I_1$ is difficult. Since $L_{12}=L_{21}$, assume instead a current $I_2$ in the wire and use Ampère’s law:',
       math: '\\mathbf{B}_2=\\mathbf{a}_\\phi\\frac{\\mu_0I_2}{2\\pi r}',
       add: ['circles', 'Barrows'],
+      style: { circles: { opacity: 0.6 } },
       view: { position: [3.4, -4.6, 2.6], target: [0.7, 0, 0.1] },
     },
     {
@@ -103,6 +103,7 @@ The loop and the wire are coplanar. The side of the triangle parallel to the wir
       text: 'In the plane of the loop $\\mathbf{a}_\\phi=\\mathbf{a}_y$ is normal to the loop. Take a vertical strip of width $dr$ and height $z$ at distance $r$.',
       math: '\\Lambda_{21}=\\Phi_{21}=\\int_{S_1}\\mathbf{B}_2\\cdot d\\mathbf{s}_1,\\qquad d\\mathbf{s}_1=\\mathbf{a}_\\phi\\,z\\,dr',
       show: ['axes', 'wire', 'loop', 'dims', 'Barrows', 'strip'],
+      style: { Barrows: { opacity: 0.45 } },
       view: 'home',
     },
     {
@@ -135,4 +136,4 @@ The loop and the wire are coplanar. The side of the triangle parallel to the wir
   },
 
   answer: '$$L_{12}=L_{21}=\\frac{\\sqrt3\\,\\mu_0}{2\\pi}\\Big[(d+b)\\ln\\Big(1+\\frac{b}{d}\\Big)-b\\Big]\\quad(\\mathrm{H})$$',
-});
+};

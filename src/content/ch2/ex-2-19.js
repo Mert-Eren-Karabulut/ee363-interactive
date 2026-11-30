@@ -64,7 +64,7 @@ export default {
     const slices = [0.15, 0.5, 0.85].map((zz) => k.scalarPlane((q) => 3 * (q.x / SC) + q.y / SC, {
       origin: [0, 0, zz * L], u: [L, 0, 0], v: [0, L, 0], n: [30, 30], map: 'heat', range: [0, 4], contours: [1, 2, 3], contourWidth: 1.2, opacity: 0.6,
     }));
-    k.legend('heat', [0, 4], '\\nabla\\cdot\\mathbf{A}=3x+y');
+    k.legend('heat', [0, 4], '\\nabla\\cdot\\mathbf{A}=3x+y', { layer: 'div' });
     const div = k.group(...slices);
 
     return { axes: k.axes({ length: 2.1 }), cube, field, ...faceLayers, div };

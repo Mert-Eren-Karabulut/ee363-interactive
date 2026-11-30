@@ -28,8 +28,8 @@ function route() {
   else current = renderHome(app);
 }
 
-window.addEventListener('hashchange', route);
-route();
-
 // for automated checks (scripts/sweep.mjs)
 window.__ee363 = { routes: () => courseOrder.map((it) => ({ route: routeOf(it), steps: it.steps?.length ?? 0 })) };
+
+window.addEventListener('hashchange', route);
+route();

@@ -2,7 +2,7 @@
 // Cheng's Fig. 4-4 is in the xy-plane with y up; scene mapping cy(x, y, z) → (x, −z, y).
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE, fmtSI, EPS0 } from '../../engine/math.js';
-import { cy, chengAxes, imageCharge } from './_helpers.js';
+import { cy, chengAxes, imageCharge, halfPlate, occludeLabels } from './_helpers.js';
 
 const RP = 2.6, ZP = 1.2;
 
@@ -33,12 +33,12 @@ export default {
   build(k, p) {
     const d1 = p.d1, d2 = p.d2;
     const pos = { Q: cy(d1, d2), A: cy(d1, -d2), B: cy(-d1, d2), C: cy(-d1, -d2) };
-    const plateMat = { color: COLORS.conductor, opacity: 0.7, metal: true, edges: '#6c757d' };
+    // solid plates (thickness 0.06) outside the first quadrant, faces exactly on y = 0 and x = 0
     const planes = k.group(
-      k.rect(cy(0, 0, ZP), [RP, 0, 0], [0, 2 * ZP, 0], plateMat),
-      k.rect(cy(0, 0, ZP), [0, 0, RP], [0, 2 * ZP, 0], plateMat),
-      k.label(cy(RP - 0.3, -0.25, ZP), 'V=0', { color: '#333' }),
-      k.label(cy(-0.35, RP - 0.3, ZP), 'V=0', { color: '#333' }),
+      halfPlate(k, 0, { len: RP, depth: ZP, side: -1, edges: '#6c757d' }),
+      halfPlate(k, Math.PI / 2, { len: RP, depth: ZP, side: +1, edges: '#6c757d' }),
+      k.label(cy(RP - 0.3, -0.25, ZP), 'V=0', { color: '#333', occlude: true }),
+      k.label(cy(-0.35, RP - 0.3, ZP), 'V=0', { color: '#333', occlude: true }),
     );
     const ghost = k.group(
       k.line([cy(0, 0), cy(RP, 0)], { color: '#888', width: 2 }),
@@ -46,11 +46,11 @@ export default {
       k.line([cy(-RP, 0), cy(0, 0)], { color: '#aaa', width: 1.5, dashed: true, dash: 0.08, gap: 0.06 }),
       k.line([cy(0, -RP), cy(0, 0)], { color: '#aaa', width: 1.5, dashed: true, dash: 0.08, gap: 0.06 }),
     );
-    const real = k.group(k.charge(pos.Q, 1, { r: 0.1 }), k.label(V(...pos.Q).add(V(-0.22, 0, 0.24)), 'Q', { color: COLORS.pos }));
-    const dims = k.group(
+    const real = k.group(k.charge(pos.Q, 1, { r: 0.1 }), k.label(V(...pos.Q).add(V(-0.24, 0, 0.18)), 'Q', { color: COLORS.pos, occlude: true }));
+    const dims = occludeLabels(k.group(
       k.dimension(cy(0, d2 + 0.35), cy(d1, d2 + 0.35), 'd_1', { color: '#333' }),
       k.dimension(cy(d1 + 0.35, 0), cy(d1 + 0.35, d2), 'd_2', { color: '#333' }),
-    );
+    ));
     const imgA = imageCharge(k, pos.A, -1, { r: 0.1, label: '-Q' });
     const imgB = imageCharge(k, pos.B, -1, { r: 0.1, label: '-Q' });
     const imgC = imageCharge(k, pos.C, +1, { r: 0.1, label: '+Q' });
@@ -66,7 +66,7 @@ export default {
     const VA = plane(Vof(set(['Q', 'A'])));
     const VB = plane(Vof(set(['Q', 'B'])));
     const VAll = plane(Vof(set(['Q', 'A', 'B', 'C'])));
-    k.legend('diverging', [-2.5, 2.5], 'V\\ (\\text{arb.})');
+    for (const layer of ['VA', 'VB', 'VAll']) k.legend('diverging', [-2.5, 2.5], 'V\\ (\\text{arb.})', { layer });
 
     // field lines in the first quadrant
     const E = pointChargesE(set(['Q', 'A', 'B', 'C']));
@@ -101,12 +101,14 @@ export default {
       title: 'Physical arrangement (Fig. 4-4a)',
       text: 'Two grounded half-planes meet at a right angle: $y=0,\\,x>0$ and $x=0,\\,y>0$. The charge $Q$ is at $(d_1,d_2)$. Solving Poisson’s equation with these boundaries directly would be quite difficult.',
       show: ['axes', 'planes', 'real', 'dims'],
-      view: 'home',
+      // a little from the side and above, so the two half-planes read as solid plates
+      view: { position: [3.4, -8.4, 3.2], target: [0.7, 0, 0.7] },
     },
     {
       title: 'Image in the fourth quadrant',
       text: 'An image $-Q$ at $(d_1,-d_2)$ makes the potential of the horizontal half-plane zero — but not that of the vertical one (the $V=0$ contour is only the $x$-axis).',
       show: ['axes', 'ghost', 'real', 'imgA', 'VA'],
+      view: 'home',
     },
     {
       title: 'Image in the second quadrant',
@@ -128,6 +130,8 @@ export default {
       text: 'The effect of the induced charges on $Q$ equals that of the image charges.',
       math: '\\begin{aligned}\\mathbf{F}_1&=-\\mathbf{a}_y\\frac{Q^2}{4\\pi\\epsilon_0(2d_2)^2}\\\\ \\mathbf{F}_2&=-\\mathbf{a}_x\\frac{Q^2}{4\\pi\\epsilon_0(2d_1)^2}\\\\ \\mathbf{F}_3&=\\frac{Q^2(\\mathbf{a}_x2d_1+\\mathbf{a}_y2d_2)}{4\\pi\\epsilon_0[(2d_1)^2+(2d_2)^2]^{3/2}}\\end{aligned}',
       show: ['axes', 'ghost', 'real', 'imgA', 'imgB', 'imgC', 'square', 'Fparts'],
+      // closer: the force arrows are short
+      view: { position: [0.5, -5.6, 0.5], target: [0.25, 0, 0.15] },
     },
     {
       title: 'Net force on $Q$',

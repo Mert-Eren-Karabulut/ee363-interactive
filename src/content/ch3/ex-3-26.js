@@ -3,7 +3,7 @@
 // The separation is Cheng's x, drawn vertically: world z is labelled x (world x → y, world y → z).
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { axesCustom, gridPoints, dots, plateZ, battery, plot2D, sci, EPS0_SI, patchLabels } from './_helpers.js';
+import { axesCustom, gridPoints, dots, plateZ, battery, plot2D, sci, EPS0_SI } from './_helpers.js';
 
 const HX = 1.2, HY = 0.85;
 const SC = 0.4; // drawn units per mm of separation
@@ -26,7 +26,6 @@ Solve it twice: (1) assuming fixed charges, (2) assuming fixed potentials. Fring
   camera: { position: [1.4, -7.6, 2.0], target: [0.85, 0, 0.55] },
 
   build(k, p) {
-    patchLabels(k);
     const g = p.x * SC; // drawn gap
     const t = 0.06;
     const xb = -HX - 0.85;
@@ -40,7 +39,7 @@ Solve it twice: (1) assuming fixed charges, (2) assuming fixed potentials. Fring
     const charges = k.group(
       dots(top, { r: 0.035, color: COLORS.pos }),
       dots(top.map((q) => q.clone().setZ(0.035)), { r: 0.035, color: COLORS.neg }),
-      k.label([-0.7, -HY, g + 0.25], '+Q', { color: COLORS.pos }),
+      k.label([0.05, -HY, g + 0.3], '+Q', { color: COLORS.pos }), // clear of the dx label
       k.label([-0.3, -HY, -0.25], '-Q', { color: COLORS.neg }),
     );
     const fpts = gridPoints([-HX + 0.3, -HY + 0.3, g - 0.05], [2 * HX - 0.6, 0, 0], [0, 2 * HY - 0.6, 0], 5, 2);

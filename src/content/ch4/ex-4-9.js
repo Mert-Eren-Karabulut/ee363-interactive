@@ -44,9 +44,9 @@ The **height** of the surface is $V$. Add Fourier terms with $N$.`,
       k.label([0, -BS - 0.3, 0.1], 'V=-V_0', { color: '#364fc7' }),
       k.dimension([0, 0, 0], [BS * Math.cos(0.5), BS * Math.sin(0.5), 0], 'b', { color: '#333' }),
     );
-    const inside = polarSurface(k, (r, ph) => Vsum(N, r / BS, ph), { r: [0, BS], n: [30, 160], zScale: ZS, map: 'diverging', range: [-1.15, 1.15] });
-    const outside = polarSurface(k, (r, ph) => Vsum(N, r / BS, ph), { r: [BS, RO], n: [40, 160], zScale: ZS, map: 'diverging', range: [-1.15, 1.15] });
-    k.legend('diverging', [-1.15, 1.15], 'V/V_0');
+    const inside = polarSurface(k, (r, ph) => Vsum(N, r / BS, ph), { r: [0, BS], n: [30, 160], zScale: ZS, map: 'diverging', range: [-1.15, 1.15], opacity: 1 });
+    const outside = polarSurface(k, (r, ph) => Vsum(N, r / BS, ph), { r: [BS, RO], n: [40, 160], zScale: ZS, map: 'diverging', range: [-1.15, 1.15], opacity: 1 });
+    for (const layer of ['inside', 'equip']) k.legend('diverging', [-1.15, 1.15], 'V/V_0', { layer });
     const rim = k.group(
       k.line(k.curve((t) => [BS * Math.cos(t), BS * Math.sin(t), ZS * Vsum(N, 1, t) + 0.01], 0, 2 * Math.PI, 600), { color: COLORS.equip, width: 3.5 }),
       k.line(k.curve((t) => [BS * Math.cos(t), BS * Math.sin(t), ZS * square(t)], 0.001, Math.PI - 0.001, 200), { color: '#c92a2a', width: 2, dashed: true, dash: 0.06, gap: 0.05 }),
@@ -107,12 +107,15 @@ The **height** of the surface is $V$. Add Fourier terms with $N$.`,
       text: 'Each term is smaller by $(r/b)^n$: deep inside only the $n=1$ term survives, $V\\approx(4V_0/\\pi)(r/b)\\sin\\phi=(4V_0/\\pi b)\\,y$ — a uniform field. Add terms with $N$.',
       math: 'V(r,\\phi)=\\frac{4V_0}{\\pi}\\sum_{n\\,\\text{odd}}\\frac{1}{n}\\Big(\\frac{r}{b}\\Big)^n\\sin n\\phi',
       add: ['inside'],
+      // the potential surface passes through the tube wall: fade the tube
+      style: { tube: { opacity: 0.3 } },
     },
     {
       title: '(b) Outside, $r>b$',
       text: '$V\\to0$ as $r\\to\\infty$, so no $r^n$ terms. Matching at $r=b$ gives $B_n\'=4V_0b^n/n\\pi$ (odd $n$).',
       math: 'V(r,\\phi)=\\frac{4V_0}{\\pi}\\sum_{n\\,\\text{odd}}\\frac{1}{n}\\Big(\\frac{b}{r}\\Big)^n\\sin n\\phi',
       add: ['outside'],
+      style: { tube: { opacity: 0.3 } },
     },
     {
       title: 'Equipotentials (Fig. 4-19)',

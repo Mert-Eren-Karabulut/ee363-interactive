@@ -1,12 +1,12 @@
 // Example 6-17 (Cheng) — inductance per unit length of a two-wire transmission line.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, MU0, lineCurrentB, sumFields } from '../../engine/math.js';
-import { plot2D, fixBuild } from './_b-helpers.js';
+import { plot2D } from './_b-helpers.js';
 
 const S = 0.3; // scene units per cm
 const HALF = 1.5;
 
-export default fixBuild({
+export default {
   id: '6-17',
   section: '6-11',
   title: 'Inductance of a two-wire transmission line',
@@ -59,7 +59,7 @@ Calculate the internal and external inductances per unit length of the line.`,
       const x = a + ((d - 2 * a) * i) / 200;
       xs.push(x); b1.push(1 / x); b2.push(1 / (d - x)); bt.push(1 / x + 1 / (d - x));
     }
-    const z0 = HALF + 0.35, hh = 1.0;
+    const z0 = HALF + 0.35, hh = 0.85;
     const o = { origin: [0, 0, z0], ex: [1, 0, 0], ey: [0, 0, 1], w: d, h: hh, xr: [0, d], yr: [0, ymax] };
     const P1 = plot2D(k, { ...o, xs, ys: bt, color: COLORS.B, xLabel: 'x', yLabel: '' });
     const P2 = plot2D(k, { ...o, xs, ys: b1, color: '#74a9e8', frame: false, width: 2.2 });
@@ -92,14 +92,14 @@ Calculate the internal and external inductances per unit length of the line.`,
       text: 'In the $xz$-plane, between the wires, both currents produce **B** along $+\\mathbf{a}_y$ only:',
       math: 'B_{y1}=\\frac{\\mu_0I}{2\\pi x},\\qquad B_{y2}=\\frac{\\mu_0I}{2\\pi(d-x)}',
       add: ['lines', 'profile'],
-      view: { position: [3.4, -6.6, 3.4], target: [1.2, 0, 1.1] },
+      view: { position: [3.6, -7.6, 3.0], target: [1.2, 0, 0.8] },
     },
     {
       title: 'Flux linkage per unit length',
       text: 'The external flux crosses the strip between the conductor surfaces, from $x=a$ to $x=d-a$:',
       math: "\\Phi'=\\int_a^{d-a}(B_{y1}+B_{y2})\\,dx=\\frac{\\mu_0I}{\\pi}\\ln\\Big(\\frac{d-a}{a}\\Big)\\cong\\frac{\\mu_0I}{\\pi}\\ln\\frac{d}{a}",
       show: ['axes', 'wires', 'dims', 'strip', 'profile'],
-      view: { position: [1.4, -6.2, 1.9], target: [1.2, 0, 0.9] },
+      view: { position: [1.6, -6.8, 1.9], target: [1.2, 0, 0.7] },
     },
     {
       title: 'External inductance',
@@ -126,4 +126,4 @@ Calculate the internal and external inductances per unit length of the line.`,
   },
 
   answer: "$$L'=\\frac{\\mu_0}{\\pi}\\Big(\\frac14+\\ln\\frac{d}{a}\\Big)\\quad(\\mathrm{H/m})$$ The term $\\mu_0/4\\pi$ is internal (both wires), $(\\mu_0/\\pi)\\ln(d/a)$ is external.",
-});
+};

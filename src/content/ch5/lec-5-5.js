@@ -77,7 +77,7 @@ The second bar has a neck: with the same total current, $J$ is larger where the 
     }, { r: 0.035, color: '#c2410c' });
     const neck = k.group(nbar, ...nlines, dots,
       k.label([0, 0, radius(0, n) + 0.35], 'p=\\dfrac{J^2}{\\sigma}\\ \\text{largest}', { color: '#8f2d00' }));
-    k.legend('heat', [0, 1], 'p/p_{\\max}');
+    k.legend('heat', [0, 1], 'p/p_{\\max}', { layer: 'neck' });
 
     return { uniform, dv, neck };
   },
@@ -95,12 +95,14 @@ The second bar has a neck: with the same total current, $J$ is larger where the 
       text: 'Sum over all carriers in $dv$ and use $\\mathbf{J}=\\sum_iN_iq_i\\mathbf{u}_i$ (Eq. 5-18):',
       math: '\\begin{gathered}dP=\\mathbf{E}\\cdot\\Big(\\sum_iN_iq_i\\mathbf{u}_i\\Big)dv=\\mathbf{E}\\cdot\\mathbf{J}\\,dv\\\\[4pt] \\frac{dP}{dv}=\\mathbf{E}\\cdot\\mathbf{J}\\quad(\\mathrm{W/m^3})\\end{gathered}',
       add: ['dv'],
-      view: { position: [1.0, -4.4, 1.7], target: [0.3, 0, 0.1] },
+      style: { uniform: { opacity: 0.35 } }, // the element dv inside the bar is the topic
+      view: { position: [0.95, -3.1, 1.35], target: [0.45, 0, 0.15] },
     },
     {
       title: 'Joule’s law',
       text: 'The total electric power converted into heat in a volume $V$:',
       math: 'P=\\int_V\\mathbf{E}\\cdot\\mathbf{J}\\,dv\\quad(\\mathrm{W})',
+      style: { uniform: { opacity: 0.35 } },
     },
     {
       title: 'Conductor of constant cross-section',

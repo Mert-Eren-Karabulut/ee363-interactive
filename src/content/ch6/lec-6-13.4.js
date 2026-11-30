@@ -1,7 +1,7 @@
 // Lecture 6-13.4 — Forces and torques in terms of mutual inductance: F = I1 I2 ∇L12, T = I1 I2 ∂L12/∂φ.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI } from '../../engine/math.js';
-import { ringGrid, circlePts, neumann, plot2D, fixBuild } from './_b-helpers.js';
+import { ringGrid, circlePts, neumann, plot2D } from './_b-helpers.js';
 
 const R1 = 1.0, R2 = 0.45, I1 = 10, I2 = 10; // m, A
 const C1 = circlePts([0, 0, 0], R1, [1, 0, 0], 72);
@@ -9,7 +9,7 @@ const c2 = (s, ph) => circlePts([s, 0, 0], R2, [Math.cos(ph), Math.sin(ph), 0], 
 const L12 = (s, ph) => neumann(C1, c2(s, ph));
 const rad = (d) => (d * Math.PI) / 180;
 
-export default fixBuild({
+export default {
   section: '6-13.4',
   title: 'Forces and Torques in Terms of Mutual Inductance',
   statement: `For two rigid circuits the stored energy is $W_m=\\tfrac12L_1I_1^2+L_{12}I_1I_2+\\tfrac12L_2I_2^2$. In a virtual displacement at constant currents only $L_{12}$ changes, so the force and torque follow from how $L_{12}$ depends on position and orientation.
@@ -89,12 +89,15 @@ Coil $C_2$ (radius 0.45 m) sits on the axis of $C_1$ (radius 1 m), at distance $
       text: 'Displace $C_2$ at constant currents: $L_1$ and $L_2$ belong to rigid circuits and do not change, so $\\mathbf{F}_I=\\nabla W_m$ gives (here only the $x$-component, along the axis):',
       math: '\\mathbf{F}_I=I_1I_2(\\nabla L_{12})\\quad(\\mathrm{N})',
       add: ['ft'],
+      dim: ['lines'],
+      view: { position: [2.4, -3.4, 1.7], target: [0.9, 0, 0] },
     },
     {
       title: 'Torque from $\\partial L_{12}/\\partial\\phi$',
       text: 'For a rotation about the $z$-axis, $(T_I)_z=\\partial W_m/\\partial\\phi$. The torque is $I_1I_2$ times the slope of $L_{12}(\\phi)$ (graph).',
       math: '(T_I)_z=I_1I_2\\frac{\\partial L_{12}}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})',
       add: ['plot'],
+      dim: ['lines'],
       view: { position: [1.4, -5.6, 3.2], target: [0.4, 0.6, 1.0] },
     },
     {
@@ -116,4 +119,4 @@ Coil $C_2$ (radius 0.45 m) sits on the axis of $C_1$ (radius 1 m), at distance $
       { label: 'T_z=I_1I_2\\,\\partial L_{12}/\\partial\\phi', value: fmtSI(Tz, 'N\\cdot m') },
     ];
   },
-});
+};

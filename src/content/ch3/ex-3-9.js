@@ -1,7 +1,7 @@
 // Example 3-9 (Cheng) — E on the axis of a uniformly charged circular disk, via the potential.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { plot2D, gridPoints, dots, fan, patchLabels } from './_helpers.js';
+import { plot2D, gridPoints, dots, fan } from './_helpers.js';
 
 const B = 1.0; // disk radius b (drawn)
 const Ez = (z) => 1 - z / Math.sqrt(z * z + B * B); // E_z in units of ρs/(2ε0), z > 0
@@ -22,7 +22,6 @@ No surface with constant $E_n$ exists, so Gauss's law does not help. Find $V$ fi
   camera: { position: [2.1, -4.9, 2.0], target: [0.75, 0, 0.45] },
 
   build(k, p) {
-    patchLabels(k);
     const z = p.z * B;
     const disk = k.group(
       k.disk([0, 0, 0], B, [0, 0, 1], { color: COLORS.pos, opacity: 0.3, depthWrite: false }),
@@ -30,12 +29,12 @@ No surface with constant $E_n$ exists, so Gauss's law does not help. Find $V$ fi
       dots(gridPoints([-B, -B, 0.01], [2 * B, 0, 0], [0, 2 * B, 0], 13, 13).filter((q) => Math.hypot(q.x, q.y) < B * 0.97), { r: 0.022, color: COLORS.pos }),
       k.label([-B * 0.8, -B * 0.6, 0.12], '\\rho_s', { color: COLORS.pos }),
       k.dimension([0, 0, 0.02], [B * Math.cos(-2.2), B * Math.sin(-2.2), 0.02], 'b', { color: '#444' }),
-      k.axes({ length: [1.4, 1.4, 2.8] }),
+      k.axes({ length: [1.4, 1.4, 2.3] }),
     );
     const P = V(0, 0, z);
     const point = k.group(k.sphere(P, 0.05, { color: '#222' }), k.label(P, 'P(0,0,z)', { color: '#222', offset: [-44, 8] }));
     // element ds' = r' dr' dφ' and the ring it belongs to
-    const rp = 0.62, ph = 0.55, dr = 0.1, dph = 0.28;
+    const rp = 0.62, ph = 0.55, dr = 0.16, dph = 0.42;
     const ring = [];
     for (let i = 0; i <= 96; i++) { const t = (2 * Math.PI * i) / 96; ring.push(V(rp * Math.cos(t), rp * Math.sin(t), 0.012)); }
     const patch = [];
@@ -47,10 +46,10 @@ No surface with constant $E_n$ exists, so Gauss's law does not help. Find $V$ fi
       k.line([...patch, patch[0]], { color: COLORS.diff, width: 3 }),
       fan(k, patch, { color: COLORS.diff, opacity: 0.8 }),
       k.line([Q, P], { color: '#555', width: 2 }),
-      k.label(Q.clone().lerp(P, 0.5), 'R=\\sqrt{z^2+r\'^2}', { color: '#555', offset: [56, 0] }),
-      k.label(Q, "ds'=r'dr'd\\phi'", { color: COLORS.diff, offset: [40, -18] }),
+      k.label(Q.clone().lerp(P, 0.55), 'R=\\sqrt{z^2+r\'^2}', { color: '#555', offset: [62, 6] }),
+      k.label(Q, "ds'=r'dr'd\\phi'", { color: COLORS.diff, offset: [58, -26] }),
       k.line([[0, 0, 0.012], Q.clone().setZ(0.012)], { color: COLORS.diff, width: 1.5 }),
-      k.label(Q.clone().multiplyScalar(0.5), "r'", { color: COLORS.diff, offset: [0, 12] }),
+      k.label(Q.clone().multiplyScalar(0.5), "r'", { color: COLORS.diff, offset: [-4, -16] }),
     );
     const Earrow = k.group(
       k.arrow(P, [0, 0, 0.25 + 0.9 * Ez(z)], { color: COLORS.E, glow: true, head: 0.16, label: '\\mathbf{E}', labelOffset: [16, 0] }),
@@ -88,6 +87,9 @@ No surface with constant $E_n$ exists, so Gauss's law does not help. Find $V$ fi
       text: 'Cylindrical coordinates; the distance from the element to $P$:',
       math: "ds'=r'dr'd\\phi',\\qquad R=\\sqrt{z^2+r'^2}",
       add: ['elem'],
+      focus: ['elem', 'point'],
+      style: { disk: { opacity: 0.45 } },
+      view: { position: [1.5, -3.6, 1.9], target: [0.35, 0.1, 0.3] },
     },
     {
       title: 'The potential on the axis',
@@ -99,12 +101,14 @@ No surface with constant $E_n$ exists, so Gauss's law does not help. Find $V$ fi
       text: 'On the axis only $\\partial V/\\partial z$ matters (by symmetry $E$ has no other component there). For $z<0$ the absolute value $|z|$ gives $-\\mathbf{a}_z\\frac{\\rho_s}{2\\epsilon_0}[1+z(z^2+b^2)^{-1/2}]$: the mirror image below the disk.',
       math: '\\begin{aligned}\\mathbf{E}&=-\\mathbf{a}_z\\frac{\\partial V}{\\partial z}\\\\&=\\mathbf{a}_z\\frac{\\rho_s}{2\\epsilon_0}\\big[1-z(z^2+b^2)^{-1/2}\\big],\\ z>0\\end{aligned}',
       show: ['disk', 'point', 'Earrow'],
+      view: 'home',
     },
     {
       title: 'Near and far',
       text: 'Very close to the disk it looks like an infinite sheet, $E\\to\\rho_s/2\\epsilon_0$. Far away ($z\\gg b$) expand $(1+b^2/z^2)^{-1/2}\\cong1-b^2/2z^2$: the disk looks like a point charge $Q=\\pi b^2\\rho_s$.',
       math: '\\mathbf{E}\\cong\\mathbf{a}_z\\frac{\\pi b^2\\rho_s}{4\\pi\\epsilon_0z^2}=\\mathbf{a}_z\\frac{Q}{4\\pi\\epsilon_0z^2},\\quad z\\gg b',
       show: ['disk', 'point', 'Earrow', 'plot'],
+      view: { position: [2.7, -7.0, 1.7], target: [1.55, 0, 0.55] },
     },
   ],
 

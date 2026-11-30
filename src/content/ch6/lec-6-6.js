@@ -69,11 +69,11 @@ The aligned atomic currents of neighbouring atoms flow in opposite directions an
     for (let i = 0; i < NX - 1; i++) {
       for (let j = 0; j < NY; j++) {
         const x = -XW + SP * (i + 1), y = -YW + SP * (j + 0.5);
-        cancel.add(k.arrow([x - (SP / 2 - R0), y - 0.08, 0.02], [0, 0.16, 0], { color: '#e8590c', head: 0.06, shaft: 0.012 }));
-        cancel.add(k.arrow([x + (SP / 2 - R0), y + 0.08, 0.02], [0, -0.16, 0], { color: '#e8590c', head: 0.06, shaft: 0.012 }));
+        cancel.add(k.arrow([x - (SP / 2 - R0), y - 0.12, 0.05], [0, 0.24, 0], { color: '#c2255c', head: 0.09, shaft: 0.02 }));
+        cancel.add(k.arrow([x + (SP / 2 - R0), y + 0.12, 0.05], [0, -0.24, 0], { color: '#c2255c', head: 0.09, shaft: 0.02 }));
       }
     }
-    cancel.add(k.label([0, -YW - 0.35, 0], '\\text{neighbouring currents cancel}', { color: '#e8590c', size: 15 }));
+    cancel.add(k.label([0, -YW - 0.35, 0], '\\text{neighbouring currents cancel}', { color: '#c2255c', size: 15 }));
 
     // surface current around the boundary (M × a_n is counter-clockwise seen from +z)
     const e = 0.03;
@@ -126,7 +126,8 @@ The aligned atomic currents of neighbouring atoms flow in opposite directions an
       title: 'Inside, neighbouring currents cancel',
       text: 'Cross section with $\\mathbf{M}$ out of the page (Fig. 6-10). Where two loops touch, their currents flow in opposite directions. If $\\mathbf{M}$ is uniform they cancel everywhere in the interior.',
       add: ['cancel'],
-      hide: ['moments'],
+      hide: ['moments', 'Mbig'],
+      style: { loops: { opacity: 0.55 } },
       view: 'top',
       onEnter({ layers }) { orient(layers, 1); },
     },
@@ -149,7 +150,7 @@ The aligned atomic currents of neighbouring atoms flow in opposite directions an
       title: 'Non-uniform $\\mathbf{M}$: a volume current $\\mathbf{J}_m=\\nabla\\times\\mathbf{M}$',
       text: 'Drag $\\partial M/\\partial x$: the loops get stronger to one side. Neighbouring currents no longer cancel completely, and a net interior current flows (red).',
       math: '\\mathbf{J}_m=\\nabla\\times\\mathbf{M}\\quad(\\mathrm{A/m^2})',
-      show: ['axes', 'slab', 'loops', 'Jm', 'Mbig'],
+      show: ['axes', 'slab', 'loops', 'Jm'],
       view: 'top',
       onEnter({ layers }) { orient(layers, 1); },
     },

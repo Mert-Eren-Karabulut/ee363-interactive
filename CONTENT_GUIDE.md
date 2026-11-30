@@ -84,7 +84,10 @@ rotate the scene): `"#/example/6-16/3@60,15"` orbits 60° around z and 15° upwa
   camera (`view`), or hide what the step doesn't need.
 * **Solid bodies look solid.** Conductors, cores, magnets, dielectric blocks are opaque with real
   volume. To show the inside, cut them with `k.section(obj, { remove: [{ normal, point }] })` —
-  the cut faces are drawn filled. Never use open half-surfaces (`thetaLength`/`phiLength` spheres,
+  the cut faces are drawn filled. Sections are drawn before other translucent objects, so a
+  translucent overlay on a cut face (strip, colour map) shows on top without special `order`.
+  Planes are world-space: position the object first. For cylindrical/annular cut-aways, closed
+  `k.shell` sectors give exact faces and need no stencil at all. Never use open half-surfaces (`thetaLength`/`phiLength` spheres,
   open cylinders) for solids: they look hollow. `k.shell` sectors are closed solids already.
 * **Translucent only when it helps.** A translucent body is for "something inside matters but the
   body still matters too". Keep opacity ≈ 0.25–0.4, and dim it further in steps about the inside.

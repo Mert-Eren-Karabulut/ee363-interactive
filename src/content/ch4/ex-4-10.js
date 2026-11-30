@@ -2,6 +2,7 @@
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, EPS0 } from '../../engine/math.js';
 import { L, sphereModel, streamLines, farLevels, equipotentials, chargedSphere, surfaceArrows, thetaProbe } from './_sphere.js';
+import { axesXZ } from './_helpers.js';
 
 const EQ = [-2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5];
 
@@ -32,7 +33,7 @@ after the introduction of the sphere, and the induced surface charge density.`,
 
     const conductor = k.sphere([0, 0, 0], 1, { color: COLORS.conductor, metal: true, segments: 64 });
     const { mesh: rhoSphere, range } = chargedSphere(k, 0);
-    k.legend('diverging', range.map((v) => v), '\\rho_s/\\epsilon_0E_0');
+    k.legend('diverging', range, '\\rho_s/\\epsilon_0E_0', { layer: 'rhoSphere' });
 
     // before: uniform field and planar equipotentials V = −E0 z
     const before = k.group(
@@ -40,7 +41,7 @@ after the introduction of the sphere, and the induced surface charge density.`,
       k.fieldLines(() => V(0, 0, 1), [[0, 0, -L]], { color: COLORS.E, width: 2.6, direction: 'forward', step: 0.05, maxSteps: 200, bounds: [[-L, -1, -L], [L, 1, L]], arrows: 2 }),
       ...[-2, -1, 0, 1, 2].map((z) => k.line([[-L, 0, z], [L, 0, z]], { color: COLORS.equip, width: 1.8 })),
       k.label([L - 0.3, 0, L - 0.25], '\\mathbf{E}_0=\\mathbf{a}_zE_0', { color: COLORS.E }),
-      k.label([-L + 0.5, 0, 1.0], 'V=-E_0z', { color: COLORS.equip, size: 15 }),
+      k.label([-L + 0.55, 0, 1.5], 'V=-E_0z', { color: COLORS.equip, size: 15 }),
     );
 
     const lines = streamLines(k, total, farLevels(0));
@@ -61,7 +62,7 @@ after the introduction of the sphere, and the induced surface charge density.`,
     const probe = thetaProbe(k, p.th, 1, `\\rho_s=${(3 * Math.cos(thr)).toFixed(2)}\\,\\epsilon_0E_0`);
 
     return {
-      axes: k.axes({ length: [L + 0.2, 0.01, L + 0.2], labels: true }),
+      axes: axesXZ(k, { lx: L + 0.2, lz: L + 0.2 }),
       before,
       conductor,
       ghost: k.sphere([0, 0, 0], 1, { color: COLORS.conductor, opacity: 0.3, segments: 48 }),
@@ -117,6 +118,8 @@ after the introduction of the sphere, and the induced surface charge density.`,
       math: '\\begin{aligned}E_R&=E_0\\Big[1+2\\Big(\\frac{b}{R}\\Big)^3\\Big]\\cos\\theta\\\\ E_\\theta&=-E_0\\Big[1-\\Big(\\frac{b}{R}\\Big)^3\\Big]\\sin\\theta\\end{aligned}',
       hide: ['equip', 'eqLabels', 'bLabel'],
       add: ['normals'],
+      // the short arrows at the surface are the point of this step: fade the field lines
+      focus: ['normals', 'conductor'],
     },
     {
       title: 'Induced surface charge',

@@ -237,27 +237,3 @@ export function loopWire(k, pts, { radius = 0.03, I = 1, color = '#b08d57', spee
 }
 
 export { MU0 };
-
-// ───────────── work-around: labels with `offset` ─────────────
-// kit.label() translates an inner <span> for the pixel offset but leaves the background on the outer
-// element, so the label box stays behind at the anchor. Move the background onto the translated span.
-export function fixLabels(layers) {
-  for (const o of Object.values(layers ?? {})) {
-    o?.traverse?.((c) => {
-      if (!c.isCSS2DObject) return;
-      const el = c.element, sp = el.firstElementChild;
-      if (!sp || sp.tagName !== 'SPAN' || !sp.style.transform || el.classList.contains('nobg')) return;
-      sp.style.background = 'var(--lbl-bg)';
-      sp.style.padding = '3px 6px';
-      sp.style.borderRadius = '6px';
-      el.classList.add('nobg');
-    });
-  }
-  return layers;
-}
-/** Wrap a content item so that its build() output goes through fixLabels(). */
-export function fixBuild(item) {
-  const b = item.build;
-  if (b) item.build = (k, p) => fixLabels(b(k, p));
-  return item;
-}

@@ -23,13 +23,13 @@ export default {
     { id: 'px', label: 'x_P', min: 0, max: 3, step: 0.05, value: 1, hint: 'part (a): point P' },
     { id: 'py', label: 'y_P', min: 0, max: 4, step: 0.05, value: 1 },
   ],
-  camera: { position: [3.2, -2.6, 2.8], target: [0.75, 1.0, 0.4] },
+  camera: { position: [3.9, -3.2, 3.5], target: [0.75, 1.0, 0.9] },
 
   build(k, p) {
     // ── part (a) ──
     const terrain = k.surfacePlot((x, y) => Vf(x / SC, y / SC), { x: [0, 3 * SC], y: [0, 4 * SC], n: [50, 60], zScale: ZS, z0: Z0, map: 'potential', range: [0, 1], opacity: 0.85 });
     const plane = k.scalarPlane((q) => Vf(q.x / SC, q.y / SC), { origin: [0, 0, 0], u: [3 * SC, 0, 0], v: [0, 4 * SC, 0], n: [60, 80], map: 'potential', range: [0, 1], contours: [0.1, 0.2, 0.35, 0.5, 0.7, 0.9], contourWidth: 1.8 });
-    k.legend('potential', [0, 1], 'V/V_0');
+    k.legend('potential', [0, 1], 'V/V_0', { layer: 'plane' });
     const aLabels = k.group(
       k.label(V(3 * SC + 0.1, 0, 0), 'x=3', { size: 14, color: '#555' }),
       k.label(V(0, 4 * SC + 0.1, 0), 'y=4', { size: 14, color: '#555' }),
@@ -77,6 +77,7 @@ export default {
       title: '(a) The potential $V=V_0e^{-x}\\sin(\\pi y/4)$',
       text: 'Above: $V$ as height (shown for $0\\le x\\le3$, $0\\le y\\le4$). Below: equipotential lines in the $xy$-plane.',
       show: ['axes', 'terrain', 'plane', 'aLabels'],
+      style: { terrain: { opacity: 0.75 } }, // the equipotential plane below stays visible
     },
     {
       title: '(a) Gradient in Cartesian coordinates',

@@ -55,20 +55,22 @@ Determine the resistance between the $R=R_1$ and $R=R_2$ surfaces. The cross-sec
       k.colorMesh(m, (w) => Vn(w.length()), { map: 'potential', range: [0, 1] });
       return m;
     }));
+    // the plain (copper) block gets its own filled cut faces, so it never looks hollow
+    plain.add(...[0, 1.5 * Math.PI].map((phi) => k.mesh(sector(phi), { color: '#c8834a', metal: true, rough: 0.45, side: 'double' })));
 
     // electrodes on the spherical faces
     const cap = (R, color) => lathe(k, arc(R * (R === A ? 0.996 : 1.004), t0), { color, metal: true }, 72, 0, 1.5 * Math.PI);
     const electrodes = k.group(cap(A, '#e8590c'), cap(B, COLORS.conductor),
-      k.label(sph(A, t0, 0).add(V(0.3, 0, -0.05)), 'V_0', { color: '#c2410c' }),
-      k.label(sph(B, 0, 0).add(V(0, 0, 0.25)), 'V=0', { color: '#343a40' }),
+      k.label(sph(A, t0, 0).add(V(0.3, 0, -0.05)), 'V_0', { color: '#c2410c', occlude: true }),
+      k.label(sph(B, 0, 0).add(V(0, 0, 0.25)), 'V=0', { color: '#343a40', occlude: true }),
     );
 
     const dims = k.group(
       k.line([[0, 0, 0], sph(B * 1.15, 0, 0)], { color: '#868e96', width: 1.5, dashed: true }),
       k.line([[0, 0, 0], sph(B, t0, -0.3 * Math.PI)], { color: '#868e96', width: 1.5, dashed: true }),
       k.angleArc([0, 0, 0], [0, 0, 1], sph(1, t0, -0.3 * Math.PI), 0.32, '\\theta_0', { color: '#444' }),
-      k.label(sph(A, t0, -0.3 * Math.PI), 'R_1', { color: '#444', offset: [-22, 0] }),
-      k.label(sph(B, t0, -0.3 * Math.PI), 'R_2', { color: '#444', offset: [-22, 0] }),
+      k.label(sph(A, t0, -0.3 * Math.PI), 'R_1', { color: '#444', offset: [-22, 0], occlude: true }),
+      k.label(sph(B, t0, -0.3 * Math.PI), 'R_2', { color: '#444', offset: [-22, 0], occlude: true }),
       k.label([0, 0, -0.15], 'O', { color: '#444', bg: 'none' }),
       k.unitVectors(sph(0.55 * A + 0.45 * B, t0 * 0.5, -0.25 * Math.PI), 'sph', { length: 0.32 }),
     );
@@ -86,17 +88,17 @@ Determine the resistance between the $R=R_1$ and $R=R_2$ surfaces. The cross-sec
       out.copy(sph(R, th, phi));
     }, { r: 0.035, color: COLORS.J });
     const current = k.group(flow, ...dirs.map(([th, phi]) => k.line([sph(A, th, phi), sph(B, th, phi)], { color: COLORS.J, width: 2, opacity: 0.7 })),
-      k.label(sph(B, t0, 0.1 * Math.PI).add(V(0.45, 0, 0.1)), '\\mathbf{J}=\\mathbf{a}_R\\,J_R(R)', { color: '#b35900' }));
+      k.label(sph(B, t0, 0.1 * Math.PI).add(V(0.45, 0, 0.1)), '\\mathbf{J}=\\mathbf{a}_R\\,J_R(R)', { color: '#b35900', occlude: true }));
 
     // integration surface: spherical cap at radius R
     const Rm = 0.55 * A + 0.45 * B;
     const surf = k.group(
       lathe(k, arc(Rm, t0), { color: COLORS.gauss, opacity: 0.6 }, 72, -0.5 * Math.PI, 0.5 * Math.PI),
-      k.label(sph(Rm, t0, -0.1 * Math.PI).add(V(0.35, 0, 0)), 'S:\\ R=\\text{const}', { color: COLORS.gauss }),
+      k.label(sph(Rm, t0, -0.1 * Math.PI).add(V(0.35, 0, 0)), 'S:\\ R=\\text{const}', { color: COLORS.gauss, occlude: true }),
       k.arrow(sph(Rm, 0.5 * t0, -0.25 * Math.PI), sph(0.5, 0.5 * t0, -0.25 * Math.PI), { color: COLORS.diff, label: 'd\\mathbf{s}', head: 0.1, shaft: 0.016 }),
     );
 
-    k.legend('potential', [0, 1], 'V/V_0');
+    k.legend('potential', [0, 1], 'V/V_0', { layer: 'colored' });
     return { plain, colored, faces, electrodes, dims, current, surf };
   },
 
@@ -125,7 +127,7 @@ Determine the resistance between the $R=R_1$ and $R=R_2$ surfaces. The cross-sec
       title: 'Total current',
       text: 'Integrate $\\mathbf{J}=\\sigma\\mathbf{E}$ over any spherical cap $R=$ const inside the block — the result does not depend on $R$.',
       math: '\\begin{aligned}I&=\\int_S\\sigma\\mathbf{E}\\cdot d\\mathbf{s},\\quad d\\mathbf{s}=\\mathbf{a}_RR^2\\sin\\theta\\,d\\theta\\,d\\phi\\\\ &=\\frac{\\sigma V_0}{1/R_1-1/R_2}\\int_0^{2\\pi}\\!\\!\\int_0^{\\theta_0}\\sin\\theta\\,d\\theta\\,d\\phi\\\\ &=\\frac{2\\pi\\sigma V_0(1-\\cos\\theta_0)}{1/R_1-1/R_2}\\end{aligned}',
-      show: ['colored', 'electrodes', 'current', 'surf'],
+      show: ['colored', 'faces', 'electrodes', 'current', 'surf'],
       view: { position: [2.8, -2.6, 3.0], target: [0, 0, 1.35] },
     },
     {

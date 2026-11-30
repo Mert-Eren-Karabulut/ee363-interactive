@@ -25,6 +25,13 @@ export default {
       k.cylinder([0, 0, -h], [0, 0, h], b, { color: '#5f3dc4', opacity: 0.55 }),
       k.vectorField(() => V(0, 0, 1), [V(0, 0, -h * 0.7)], { color: '#e5dbff', scale: 1.4 * h, mode: 'unit', thickness: 0.5 }),
     );
+    // the same magnet cut open along the yz-plane (the half x > 0 facing the side view is removed;
+    // filled cut face), so the exact flux lines drawn in the yz-plane are seen inside the solid
+    const magnetCut = k.group(
+      k.section(k.cylinder([0, 0, -h], [0, 0, h], b, { color: '#5f3dc4', segments: 64 }), { remove: [{ normal: [1, 0, 0], point: [-0.03, 0, 0] }], cap: '#7950f2' }),
+      k.vectorField(() => V(0, 0, 1), [V(0, 0, -h * 0.7)], { color: '#e5dbff', scale: 1.4 * h, mode: 'unit', thickness: 0.5 }),
+    );
+    magnetCut.traverse((m) => { if (m.isMesh) m.userData.noOcclude = true; });
     const magLbl = k.group(
       k.label([-b - 0.45, 0, 0], '\\mathbf{M}=\\mathbf{a}_zM_0', { color: COLORS.M }),
       k.dimension([b + 0.12, 0, 0], [b + 0.12, 0, h], 'L/2', { color: '#444' }),
@@ -93,7 +100,7 @@ export default {
     }
     rings.add(k.label([0, -b - 0.7, -h - 0.25], '\\mathbf{J}_{ms}=\\mathbf{a}_\\phi M_0', { color: COLORS.J }));
 
-    return { axes: k.axes({ length: [1.0, 2.6, 2.6], labels: true }), magnet, magLbl, point, charges, qm, proj, Bp, field, rings };
+    return { axes: k.axes({ length: [1.0, 2.6, 2.6], labels: true }), magnet, magnetCut, magLbl, point, charges, qm, proj, Bp, field, rings };
   },
 
   steps: [
@@ -113,12 +120,14 @@ export default {
       text: 'The total charge on each face is $\\pm q_m$, at distances $R_+$ and $R_-$ from $P$. This is similar to Eq. (3-50) for an electric dipole.',
       math: '\\begin{gathered}q_m=\\pi b^2\\rho_{ms}=\\pi b^2M_0, \\\\[4pt] V_m=\\frac{q_m}{4\\pi}\\Big(\\frac1{R_+}-\\frac1{R_-}\\Big)\\end{gathered}',
       show: ['axes', 'magnet', 'magLbl', 'point', 'qm'],
+      style: { magnet: { opacity: 0.6 } },
     },
     {
       title: 'Approximate for $R\\gg L$',
       text: 'The two lines are almost parallel to $OP$, so $R_\\pm\\cong R\\mp\\frac L2\\cos\\theta$.',
       math: '\\begin{gathered}\\frac1{R_+}\\cong\\frac1R\\Big(1+\\frac L{2R}\\cos\\theta\\Big) \\\\[4pt] \\frac1{R_-}\\cong\\frac1R\\Big(1-\\frac L{2R}\\cos\\theta\\Big) \\\\[4pt] V_m=\\frac{q_mL\\cos\\theta}{4\\pi R^2}=\\frac{(\\pi b^2M_0)L\\cos\\theta}{4\\pi R^2}\\end{gathered}',
       add: ['proj'],
+      style: { magnet: { opacity: 0.6 } },
       view: { position: [3.2, -3.4, 1.8], target: [0, 0.2, 0.2] },
     },
     {
@@ -126,18 +135,19 @@ export default {
       text: '$M_T=\\pi b^2LM_0$ is the total dipole moment of the magnet: $V_m=M_T\\cos\\theta/4\\pi R^2$. Then $\\mathbf{B}=-\\mu_0\\nabla V_m$.',
       math: '\\begin{gathered}\\mathbf{B}=-\\mu_0\\nabla V_m \\\\[4pt] =\\frac{\\mu_0M_T}{4\\pi R^3}(\\mathbf{a}_R2\\cos\\theta+\\mathbf{a}_\\theta\\sin\\theta)\\ (\\mathrm{T})\\end{gathered}',
       show: ['axes', 'magnet', 'point', 'qm', 'Bp'],
+      style: { magnet: { opacity: 0.6 } },
       view: 'home',
     },
     {
       title: 'Exact flux lines vs. the dipole field',
       text: 'Solid: the exact $\\mathbf{B}$ of the magnet. Dashed: Eq. (6-73). They agree at distant points.',
-      show: ['magnet', 'field'],
+      show: ['magnetCut', 'field'],
       view: { position: [7.6, 0, 0.3], target: [0, 0, 0.1] },
     },
     {
       title: 'Same result with currents',
       text: 'This is the field of a single magnetic dipole of moment $I\\pi b^2$ (Eq. 6-44) with $I\\pi b^2\\to M_T$. With surface currents $\\mathbf{J}_{ms}=\\mathbf{a}_\\phi M_0$ the magnet is a stack of loops with total current $M_0L$ and area $\\pi b^2$: the same moment $M_T=(M_0L)\\pi b^2$.',
-      show: ['magnet', 'rings', 'field'],
+      show: ['magnetCut', 'rings', 'field'],
       view: { position: [7.6, 0, 0.3], target: [0, 0, 0.1] },
     },
   ],

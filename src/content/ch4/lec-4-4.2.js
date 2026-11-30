@@ -31,13 +31,16 @@ Move the point $M$ around the cylinder: the ratio $r_i/r$ stays equal to $a/d$.`
     const cs = [{ l: 1, x: d, y: 0 }, { l: -1, x: di, y: 0 }];
     const E = linesE(cs), Vf = linesV(cs);
 
+    // cut-away: solid below the cross-section plane z = 0 (its top face is the cross-section), a faint
+    // ghost above it (so the image line charge inside the cylinder stays visible)
+    const cylGhost = k.cylinder([0, 0, 0], [0, 0, H], a, { color: COLORS.conductor, opacity: 0.16, depthWrite: false, segments: 96 });
     const cyl = k.group(
-      k.cylinder([0, 0, -H], [0, 0, H], a, { color: COLORS.conductor, metal: true, opacity: 0.45 }),
+      k.cylinder([0, 0, -H], [0, 0, 0], a, { color: COLORS.conductor, metal: true, segments: 96 }),
       k.line(k.circle([0, 0, 0.002], a, [0, 0, 1], 120), { color: '#495057', width: 3 }),
-      k.label([-a * 0.7, -a * 0.7, H + 0.1], '\\text{conducting cylinder}', { color: '#333', size: 14 }),
+      k.label([-a * 0.78 - 0.12, -a * 0.78 - 0.12, 0.02], '\\text{conducting cylinder}', { color: '#333', size: 14, occlude: true }),
     );
     const line = lineCharge(k, [d, 0, -H], [d, 0, H], +1, { label: '\\rho_\\ell' });
-    const image = lineCharge(k, [di, 0, -H], [di, 0, H], -1, { label: '-\\rho_\\ell', labelOffset: [0, 24] });
+    const image = lineCharge(k, [di, 0, -H], [di, 0, H], -1, { label: '-\\rho_\\ell', labelOffset: [-24, 20] });
 
     // geometry of Fig. 4-5b
     const ph = (p.phiM * Math.PI) / 180;
@@ -66,7 +69,7 @@ Move the point $M$ around the cylinder: the ratio $r_i/r$ stays equal to $a/d$.`
       origin: [X0, Y0, -0.003], u: [X1 - X0, 0, 0], v: [0, Y1 - Y0, 0], n: [150, 120], holes: true, map: 'diverging', range: [-2, 2], opacity: 0.75,
       contours: [-0.45, -0.3, -0.15, 0, 0.2, 0.45, 0.8, 1.3], contourColor: COLORS.equip, contourWidth: 2,
     });
-    k.legend('diverging', [-2, 2], 'V\\,/\\,(\\rho_\\ell/2\\pi\\epsilon_0)');
+    for (const layer of ['Vout', 'Vall']) k.legend('diverging', [-2, 2], 'V\\,/\\,(\\rho_\\ell/2\\pi\\epsilon_0)', { layer });
     const seeds = [];
     for (let i = 0; i < 20; i++) { const t = (2 * Math.PI * (i + 0.5)) / 20; seeds.push([d + 0.07 * Math.cos(t), 0.07 * Math.sin(t), 0.005]); }
     const Eout = k.fieldLines(E, seeds, { color: COLORS.E, width: 2.5, direction: 'forward', step: 0.015, maxSteps: 1500, arrows: 1, bounds: [[X0, Y0, -1], [X1, Y1, 1]], stop: (q) => q.x * q.x + q.y * q.y < a * a });
@@ -85,7 +88,7 @@ Move the point $M$ around the cylinder: the ratio $r_i/r$ stays equal to $a/d$.`
 
     return {
       axes: k.axes({ length: [X1, Y1 - 0.2, H + 0.4], labels: true }),
-      cyl, line, image, geo, Vout, Eout, Vall, Eall, yAxisV0,
+      cyl, cylGhost, line, image, geo, Vout, Eout, Vall, Eall, yAxisV0,
     };
   },
 
@@ -93,7 +96,7 @@ Move the point $M$ around the cylinder: the ratio $r_i/r$ stays equal to $a/d$.`
     {
       title: 'Line charge near a conducting cylinder (Fig. 4-5a)',
       text: 'A line charge $\\rho_\\ell$ (C/m) runs parallel to a conducting cylinder of radius $a$, at distance $d$ from its axis.',
-      show: ['axes', 'cyl', 'line'],
+      show: ['axes', 'cyl', 'cylGhost', 'line'],
       view: 'home',
     },
     {

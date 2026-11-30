@@ -91,8 +91,8 @@ Near the sources the two differ: flux lines of the magnetic dipole are continuou
 
     const hb = Math.max(0.12, d / 2);
     const bar = k.group(
-      k.box([XM - 0.09, -0.09, 0], [XM + 0.09, 0.09, hb], { color: COLORS.pos, opacity: 0.85 }),
-      k.box([XM - 0.09, -0.09, -hb], [XM + 0.09, 0.09, 0], { color: COLORS.neg, opacity: 0.85 }),
+      k.box([XM - 0.09, -0.09, 0], [XM + 0.09, 0.09, hb], { color: COLORS.pos }),
+      k.box([XM - 0.09, -0.09, -hb], [XM + 0.09, 0.09, 0], { color: COLORS.neg }),
       k.label([XM, 0, hb + 0.14], '+q_m', { color: COLORS.pos, offset: [26, 0] }),
       k.label([XM, 0, -hb - 0.14], '-q_m', { color: COLORS.neg, offset: [26, 0] }),
       k.label([XM, 0, ZB], '\\text{Bar magnet } \\mathbf{m}=q_m\\mathbf{d}', { color: COLORS.M }),
@@ -107,14 +107,14 @@ Near the sources the two differ: flux lines of the magnetic dipole are continuou
       text: 'A loop of radius $b$ in the $xy$-plane carries $I$. Its moment $\\mathbf{m}$ has magnitude $I\\times$area and the direction of the thumb when the fingers follow $I$.',
       math: '\\begin{gathered}\\mathbf{m}=\\mathbf{a}_zI\\pi b^2, \\\\[4pt] \\mathbf{A}=\\mathbf{a}_\\phi\\frac{\\mu_0Ib^2}{4R^2}\\sin\\theta=\\frac{\\mu_0\\mathbf{m}\\times\\mathbf{a}_R}{4\\pi R^2}\\end{gathered}',
       show: ['magn'],
-      view: { position: [XM, -6.6, 1.0], target: [XM, 0, 0.1] },
+      view: { position: [XM, -5.6, 0.8], target: [XM, 0, 0.1] },
     },
     {
       title: 'Far field of the magnetic dipole',
       text: '$\\mathbf{B}=\\nabla\\times\\mathbf{A}$ gives Eq. (6-48). Dashed: the ideal-dipole lines $R=c\\sin^2\\theta$. Far from the loop the exact lines follow them.',
       math: '\\mathbf{B}=\\frac{\\mu_0m}{4\\pi R^3}(\\mathbf{a}_R2\\cos\\theta+\\mathbf{a}_\\theta\\sin\\theta)',
       add: ['farM'],
-      view: { position: [XM, -6.6, 1.0], target: [XM, 0, 0.1] },
+      view: { position: [XM, -5.6, 0.8], target: [XM, 0, 0.1] },
     },
     {
       title: 'Compare with the electric dipole (Fig. 6-9)',
@@ -134,14 +134,15 @@ Near the sources the two differ: flux lines of the magnetic dipole are continuou
       text: 'Where $\\mathbf{J}=0$, $\\nabla\\times\\mathbf{B}=0$ and $\\mathbf{B}=-\\mu_0\\nabla V_m$. The equipotentials of $V_m$ (violet) cross the flux lines at right angles. Around a current $V_m$ is not single-valued, so it is used only in current-free regions.',
       math: 'V_{m2}-V_{m1}=-\\int_{P_1}^{P_2}\\frac1{\\mu_0}\\mathbf{B}\\cdot d\\boldsymbol{\\ell}',
       show: ['magn', 'farM', 'eq'],
-      view: { position: [XM, -6.6, 1.0], target: [XM, 0, 0.1] },
+      style: { magn: { opacity: 0.45 } },
+      view: { position: [XM, -5.6, 0.8], target: [XM, 0, 0.1] },
     },
     {
       title: 'Fictitious magnetic charges',
       text: 'Traditionally the ends of a bar magnet carry magnetic charges $+q_m$ (N) and $-q_m$ (S), separated by $d$: an equivalent dipole $\\mathbf{m}=q_m\\mathbf{d}$ with the same far field. Isolated magnetic charges have never been observed — Cheng therefore uses the Ampèrian-current picture (Section 6-6).',
       math: 'V_m=\\frac{\\mathbf{m}\\cdot\\mathbf{a}_R}{4\\pi R^2},\\qquad \\mathbf{m}=q_m\\mathbf{d}=\\mathbf{a}_nIS',
       show: ['bar', 'farM', 'eq'],
-      view: { position: [XM, -6.6, 1.0], target: [XM, 0, 0.1] },
+      view: { position: [XM, -5.6, 0.8], target: [XM, 0, 0.1] },
     },
   ],
 

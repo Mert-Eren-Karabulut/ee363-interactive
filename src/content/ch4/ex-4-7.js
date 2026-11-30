@@ -79,7 +79,7 @@ The **height** of the surface in the scene is $V(x,y)$. Compare with Example 4-6
       k.line(k.curve((t) => [0.005, t, ZS * f(0, t) + 0.01], 0, B, 300), { color: COLORS.equip, width: 4 }),
       k.line([[0, 0, ZS], [0, B, ZS]], { color: '#c92a2a', width: 2, dashed: true, dash: 0.06, gap: 0.05 }),
     );
-    k.legend('potential', [0, 1.15], 'V/V_0');
+    for (const layer of ['term1', 'surf', 'equip']) k.legend('potential', [0, 1.15], 'V/V_0', { layer });
 
     // X(x) profile: sinh k(x − a) is zero at x = a (drawn on the wall y = 0, scaled)
     const kk = Math.PI / B;

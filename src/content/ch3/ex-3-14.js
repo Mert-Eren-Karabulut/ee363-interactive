@@ -1,7 +1,7 @@
 // Example 3-14 (Cheng) — lucite sheet perpendicular to a uniform field: E, D, P inside.
 // Follows the slide: D continuous (normal BC, no free charge) → E_i = E_o/εr → P_i = D_i − ε0E_i.
 import { COLORS } from '../../engine/colors.js';
-import { gridPoints, dots, patchLabels } from './_helpers.js';
+import { gridPoints, dots } from './_helpers.js';
 
 const T = 0.62; // half-thickness of the sheet (x)
 const HY = 1.1, HZ = 1.45; // half-sizes of the drawn piece of the sheet
@@ -23,13 +23,13 @@ Determine $\\mathbf{E}_i$, $\\mathbf{D}_i$, and $\\mathbf{P}_i$ inside the lucit
   camera: { position: [1.6, -7.6, 2.2], target: [-0.35, 0, 0.05] },
 
   build(k, p) {
-    patchLabels(k);
     const er = p.er;
     const sheet = k.group(
-      k.box([-T, -HY, -HZ], [T, HY, HZ], { color: COLORS.dielectric, opacity: 0.28, edges: '#1c7c63' }),
-      k.label([0, -HY, HZ + 0.2], '\\text{Lucite},\\ \\epsilon_r=' + er.toFixed(1), { color: '#1c7c63' }),
-      k.label([-1.6, -HY, HZ + 0.2], '\\text{Free space}', { color: '#555', size: 15 }),
-      k.label([1.65, -HY, HZ + 0.2], '\\text{Free space}', { color: '#555', size: 15 }),
+      k.box([-T, -HY, -HZ], [T, HY, HZ], { color: COLORS.dielectric, opacity: 0.2, edges: '#1c7c63' }),
+      // labels in the mid-plane y = 0 above the sheet, so they stay clear of it from any side
+      k.label([0, 0, HZ + 0.25], '\\text{Lucite},\\ \\epsilon_r=' + er.toFixed(1), { color: '#1c7c63' }),
+      k.label([-2.1, 0, HZ + 0.25], '\\text{Free space}', { color: '#555', size: 15 }),
+      k.label([2.1, 0, HZ + 0.25], '\\text{Free space}', { color: '#555', size: 15 }),
     );
 
     const L = 1.0; // drawn length of E_o (and of D, in units of ε0E_o)
@@ -103,6 +103,7 @@ Determine $\\mathbf{E}_i$, $\\mathbf{D}_i$, and $\\mathbf{P}_i$ inside the lucit
       text: 'With no free surface charge, Eq. (3-123) says that the normal component of $\\mathbf{D}$ is continuous (pillbox):',
       math: '\\begin{aligned}\\mathbf{D}_i&=\\mathbf{a}_xD_i=\\mathbf{a}_xD_o\\\\ \\mathbf{D}_i&=\\mathbf{a}_x\\epsilon_0E_o\\end{aligned}',
       add: ['Drow', 'pill'],
+      dim: ['Eout'],
     },
     {
       title: 'Electric field inside the sheet',
@@ -110,6 +111,7 @@ Determine $\\mathbf{E}_i$, $\\mathbf{D}_i$, and $\\mathbf{P}_i$ inside the lucit
       math: '\\mathbf{E}_i=\\frac{1}{\\epsilon}\\mathbf{D}_i=\\frac{1}{\\epsilon_r\\epsilon_0}\\mathbf{D}_i=\\mathbf{a}_x\\frac{E_o}{3.2}',
       hide: ['pill'],
       add: ['Ein'],
+      dim: ['Drow'],
     },
     {
       title: 'Polarization inside',

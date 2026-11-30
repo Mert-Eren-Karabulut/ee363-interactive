@@ -25,7 +25,7 @@ Determine the resistance between the end faces.`,
     { id: 'b', label: 'b', min: 1.2, max: 4, step: 0.05, value: 2.5, unit: '\\text{cm}' },
     { id: 'h', label: 'h', min: 0.2, max: 1, step: 0.05, value: 0.5, unit: '\\text{cm}' },
   ],
-  camera: { position: [3.0, -1.9, 2.8], target: [1.0, 1.0, 0.2] },
+  camera: { position: [3.6, -2.8, 3.5], target: [1.0, 1.0, 0.15] },
 
   build(k, p) {
     const { A, B, H } = geom(p);
@@ -95,7 +95,7 @@ Determine the resistance between the end faces.`,
       k.label([-0.1, rr + dr / 2, H + 0.14], 'dr', { color: COLORS.diff, offset: [-14, 0] }),
     );
 
-    k.legend('potential', [0, 1], 'V/V_0');
+    k.legend('potential', [0, 1], 'V/V_0', { layer: 'colored' });
     const axes = k.axes({ length: [B + 0.6, B + 0.6, 1.1], labels: true });
     return { axes, plain, colored, ends, endLabels, dims, equip, current, Jlabel, surf };
   },
@@ -105,7 +105,7 @@ Determine the resistance between the end faces.`,
       title: 'Geometry',
       text: 'A quarter washer, $a\\le r\\le b$, $0\\le\\phi\\le\\pi/2$, thickness $h$. Current is to flow between the two end faces. The obvious choice is **cylindrical coordinates**.',
       show: ['axes', 'plain', 'dims'],
-      view: { position: [3.0, -1.9, 2.8], target: [1.0, 1.0, 0.2] },
+      view: { position: [3.6, -2.8, 3.5], target: [1.0, 1.0, 0.15] },
     },
     {
       title: 'Assume $V_0$ between the end faces',
@@ -141,7 +141,7 @@ Determine the resistance between the end faces.`,
       text: 'The assumed $V_0$ cancels. Here it is *not* convenient to start from an assumed $I$: we do not know beforehand how $J$ varies with $r$.',
       math: 'R=\\frac{V_0}{I}=\\frac{\\pi}{2\\sigma h\\ln(b/a)}\\quad(\\Omega)',
       show: ['axes', 'colored', 'ends', 'endLabels', 'current', 'Jlabel', 'dims'],
-      view: { position: [3.0, -1.9, 2.8], target: [1.0, 1.0, 0.2] },
+      view: { position: [3.6, -2.8, 3.5], target: [1.0, 1.0, 0.15] },
     },
   ],
 

@@ -55,8 +55,8 @@ Determine (a) the current density between the plates, (b) the electric field int
       k.line([[-W, -W, zi], [W, -W, zi], [W, W, zi], [-W, W, zi], [-W, -W, zi]], { color: '#868e96', width: 1.5, dashed: true }),
     );
     const labels = k.group(
-      k.label([W + 0.45, -W, z1], '\\epsilon_1,\\ \\sigma_1', { color: '#1864ab' }),
-      k.label([W + 0.45, -W, z2], '\\epsilon_2,\\ \\sigma_2', { color: '#d9480f' }),
+      k.label([W + 0.45, -W, z1], '\\epsilon_1,\\ \\sigma_1', { color: '#1864ab', occlude: true }),
+      k.label([W + 0.45, -W, z2], '\\epsilon_2,\\ \\sigma_2', { color: '#d9480f', occlude: true }),
       k.dimension([-W, -W, zi], [-W, -W, zt], 'd_1', { offset: [-0.02, -0.3, 0], color: '#444' }),
       k.dimension([-W, -W, zb], [-W, -W, zi], 'd_2', { offset: [-0.02, -0.3, 0], color: '#444' }),
       k.label([0.3 * W, -0.2 * W, zt + 0.2], '\\text{area } S', { color: '#555' }),
@@ -80,8 +80,8 @@ Determine (a) the current density between the plates, (b) the electric field int
       flows.push(k.flow(pts, { color: '#e67700', size: 0.04, speed: 0.45, count: 5 }));
     }
     const current = k.group(...flows,
-      k.label([0.75, -0.75, z1], '\\mathbf{J}_1', { color: '#b35900', offset: [-22, 0] }),
-      k.label([0.75, -0.75, z2], '\\mathbf{J}_2', { color: '#b35900', offset: [-22, 0] }),
+      k.label([0.75, -0.75, z1], '\\mathbf{J}_1', { color: '#b35900', offset: [-22, 0], occlude: true }),
+      k.label([0.75, -0.75, z2], '\\mathbf{J}_2', { color: '#b35900', offset: [-22, 0], occlude: true }),
     );
 
     // E arrows: length ∝ E, scaled so that the larger one fits its layer
@@ -93,8 +93,8 @@ Determine (a) the current density between the plates, (b) the electric field int
       Ear.push(k.arrow([x, -W - 0.02, z2 + L2 / 2], [0, 0, -L2], { color: COLORS.E, head: Math.min(0.16, L2 * 0.4), shaft: 0.025 }));
     }
     const efield = k.group(...Ear,
-      k.label([0, -W - 0.02, z1], '\\mathbf{E}_1', { color: COLORS.E, offset: [0, 0] }),
-      k.label([0, -W - 0.02, z2], '\\mathbf{E}_2', { color: COLORS.E, offset: [0, 0] }),
+      k.label([0, -W - 0.02, z1], '\\mathbf{E}_1', { color: COLORS.E, offset: [0, 0], occlude: true }),
+      k.label([0, -W - 0.02, z2], '\\mathbf{E}_2', { color: COLORS.E, offset: [0, 0], occlude: true }),
     );
 
     // surface charges: number of balls ∝ |ρs|
@@ -154,6 +154,7 @@ Determine (a) the current density between the plates, (b) the electric field int
       text: 'On a conductor $\\rho_s=D_n=\\epsilon E_n$ with $\\mathbf{a}_n$ the outward normal. At the lower plate $\\mathbf{E}_2$ and $\\mathbf{a}_n$ are opposite, hence the minus sign.',
       math: '\\begin{aligned}\\rho_{s1}&=\\epsilon_1E_1=\\frac{\\epsilon_1\\sigma_2\\mathcal{V}}{\\sigma_2d_1+\\sigma_1d_2}\\\\[4pt] \\rho_{s2}&=-\\epsilon_2E_2=-\\frac{\\epsilon_2\\sigma_1\\mathcal{V}}{\\sigma_2d_1+\\sigma_1d_2}\\end{aligned}',
       add: ['plateCharge', 'normals'],
+      style: { plates: { opacity: 0.35 } }, // see the charge sheets through the plates
       view: { position: [-1.2, -5.8, 3.2], target: [-0.3, 0, -0.1] },
     },
     {
@@ -162,12 +163,14 @@ Determine (a) the current density between the plates, (b) the electric field int
       math: '\\begin{aligned}\\rho_{si}&=\\Big(\\epsilon_2\\frac{\\sigma_1}{\\sigma_2}-\\epsilon_1\\Big)\\frac{\\sigma_2\\mathcal{V}}{\\sigma_2d_1+\\sigma_1d_2}\\\\[4pt] &=\\frac{(\\epsilon_2\\sigma_1-\\epsilon_1\\sigma_2)\\mathcal{V}}{\\sigma_2d_1+\\sigma_1d_2}\\ \\ (\\mathrm{C/m^2})\\end{aligned}',
       hide: ['normals'],
       add: ['interfaceCharge'],
+      style: { plates: { opacity: 0.35 } },
     },
     {
       title: 'Check: total charge is zero',
       text: '$\\rho_{s2}\\neq-\\rho_{s1}$, but the three sheets together are neutral. Set $\\sigma_2/\\sigma_1=\\epsilon_2/\\epsilon_1$ (e.g. $\\sigma_2=2\\sigma_1$ with $\\epsilon_2=2\\epsilon_1$) and the interface charge vanishes.',
       math: '\\rho_{s1}+\\rho_{s2}+\\rho_{si}=0',
       show: ['plates', 'slabs', 'labels', 'circuit', 'efield', 'plateCharge', 'interfaceCharge'],
+      style: { plates: { opacity: 0.35 } },
       view: { position: [-1.2, -5.8, 3.2], target: [-0.3, 0, -0.1] },
     },
   ],

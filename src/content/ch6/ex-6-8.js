@@ -43,7 +43,7 @@ export default {
       ...[0.5, 2.1, 3.7].map((ph) => k.arrow([b * Math.cos(ph), b * Math.sin(ph), 0.55 * L], [0.35 * Math.cos(ph), 0.35 * Math.sin(ph), 0], { color: COLORS.normal, head: 0.09, shaft: 0.012, label: ph === 0.5 ? "\\mathbf{a}_n'=\\mathbf{a}_r" : undefined })),
       k.arrow([0.3 * b, 0.3 * b, L], [0, 0, 0.35], { color: COLORS.normal, head: 0.09, shaft: 0.012, label: '\\mathbf{a}_n=\\mathbf{a}_z', labelOffset: [36, -6] }),
       k.arrow([0.3 * b, 0.3 * b, 0], [0, 0, -0.35], { color: COLORS.normal, head: 0.09, shaft: 0.012 }),
-      k.label([b + 1.0, 0, L + 0.45], '\\mathbf{M}\\parallel\\mathbf{a}_n:\\ \\mathbf{J}_{ms}=0', { color: '#555', size: 15 }),
+      k.label([b + 1.25, 0, L + 0.8], '\\mathbf{M}\\parallel\\mathbf{a}_n:\\ \\mathbf{J}_{ms}=0', { color: '#555', size: 15 }),
     );
     // surface current rings on the side wall
     const rings = k.group();
@@ -112,6 +112,7 @@ export default {
       text: 'The magnet is like a cylindrical sheet with a lineal current density $M_0$ (A/m). A band of height $dz\'$ at $z\'$ carries $I=M_0\\,dz\'$. Use Example 6-6 for a loop of radius $b$, shifted to $z\'$. Drag $z\'/L$ and $z$.',
       math: "\\begin{gathered}\\mathbf{B}_{\\text{loop}}=\\mathbf{a}_z\\frac{\\mu_0Ib^2}{2(z^2+b^2)^{3/2}}\\;\\Rightarrow\\;d\\mathbf{B} \\\\[4pt] =\\mathbf{a}_z\\frac{\\mu_0M_0b^2\\,dz'}{2[(z-z')^2+b^2]^{3/2}}\\end{gathered}",
       show: ['axes', 'body', 'point', 'band'],
+      style: { axes: { opacity: 0.3 } },
     },
     {
       title: 'Stack the loops: integrate from $0$ to $L$',

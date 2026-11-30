@@ -2,7 +2,7 @@
 // Cheng's Fig. 4-1 has y upward; we use the y-up mapping cy(x, y, z) → scene (x, −z, y).
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, EPS0 } from '../../engine/math.js';
-import { cy, chengAxes, graph, chargeRow } from './_helpers.js';
+import { cy, chengAxes, graph, chargeRow, occludeLabels } from './_helpers.js';
 
 const W = 1.5; // half-width of the plates (Cheng x)
 const DZ = 1.0; // half-depth of the plates (Cheng z)
@@ -55,9 +55,9 @@ export default {
         origin: cy(-W, 0, 0), u: [2 * W, 0, 0], v: [0, 0, d], n: [30, 40],
         map: 'potential', range: [0, p.V0], opacity: 0.8, contours: [0.25, 0.5, 0.75].map((f) => f * p.V0), contourColor: COLORS.equip, contourWidth: 2.5,
       }),
-      ...[0.25, 0.5, 0.75].map((f) => k.label(cy(-W + 0.35, f * d, 0), `${f === 0.5 ? '\\tfrac{1}{2}' : f === 0.25 ? '\\tfrac{1}{4}' : '\\tfrac{3}{4}'}V_0`, { color: COLORS.equip, size: 14 })),
+      ...[0.25, 0.5, 0.75].map((f, i) => k.label(cy(-W + 0.3 + 0.55 * i, f * d, 0), `${f === 0.5 ? '\\tfrac{1}{2}' : f === 0.25 ? '\\tfrac{1}{4}' : '\\tfrac{3}{4}'}V_0`, { color: COLORS.equip, size: 14 , occlude: true })),
     );
-    k.legend('potential', [0, p.V0], 'V\\ (\\mathrm{V})');
+    k.legend('potential', [0, p.V0], 'V\\ (\\mathrm{V})', { layer: 'Vslice' });
 
     // V(y) graph to the right of the capacitor
     const G = graph(k, {
@@ -95,11 +95,12 @@ export default {
 
     return {
       axes: chengAxes(k, { origin: cy(-W, 0, DZ + 0.25), length: [0.7, d + 0.5, 0.6] }),
-      plates: k.group(lower, upper),
-      battery, bcLabels,
+      lowerPlate: lower, upperPlate: upper,
+      // labels hide while a plate is in front of them (top-down / bottom-up views)
+      battery: occludeLabels(battery), bcLabels: occludeLabels(bcLabels),
       Vslice, Vgraph,
-      Elines,
-      nNeg, lowerQ, nPos, upperQ,
+      Elines: occludeLabels(Elines),
+      nNeg: occludeLabels(nNeg), lowerQ, nPos: occludeLabels(nPos), upperQ,
     };
   },
 
@@ -108,7 +109,7 @@ export default {
       title: 'Geometry and boundary conditions',
       text: 'The lower plate ($y=0$) is grounded and the upper plate ($y=d$) is held at $V_0$ by a battery. With fringing neglected, the plates behave as if infinitely large: $V$ does not vary with $x$ or $z$.',
       math: '\\text{At } y=0,\\ V=0;\\qquad \\text{at } y=d,\\ V=V_0',
-      show: ['axes', 'plates', 'battery', 'bcLabels'],
+      show: ['axes', 'lowerPlate', 'upperPlate', 'battery', 'bcLabels'],
       view: 'home',
     },
     {
@@ -134,6 +135,7 @@ export default {
       math: '\\mathbf{E}=-\\mathbf{a}_y\\frac{dV}{dy}=-\\mathbf{a}_y\\frac{V_0}{d}',
       hide: ['Vgraph'],
       add: ['Elines'],
+      style: { Vslice: { opacity: 0.4 } },
       view: 'home',
     },
     {
@@ -148,11 +150,14 @@ export default {
       text: 'On the upper plate the outward normal points down, $\\mathbf{a}_n=-\\mathbf{a}_y$.',
       math: 'E_{nu}=\\frac{V_0}{d},\\qquad \\rho_{su}=\\frac{\\epsilon V_0}{d}',
       add: ['nPos', 'upperQ'],
+      style: { upperPlate: { opacity: 0.4 } },
     },
     {
       title: 'Field lines end on charges',
       text: 'Electric field lines in an electrostatic field begin on the positive charges of the upper plate and end on the negative charges of the lower plate. Change $\\epsilon_r$: the field stays $V_0/d$, but the charge densities grow with $\\epsilon$.',
-      show: ['axes', 'plates', 'battery', 'Elines', 'lowerQ', 'upperQ', 'Vslice'],
+      show: ['axes', 'lowerPlate', 'upperPlate', 'battery', 'Elines', 'lowerQ', 'upperQ', 'Vslice'],
+      // see-through upper plate: its + charges sit on its lower face
+      style: { upperPlate: { opacity: 0.4 }, Vslice: { opacity: 0.5 } },
     },
   ],
 

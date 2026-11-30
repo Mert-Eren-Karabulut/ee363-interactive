@@ -1,7 +1,7 @@
 // Lecture 3-8.1 — Dielectric strength: breakdown in a uniform gap, and field concentration at sharp points.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { gridPoints, dots, plateZ, sparkPoints, battery, sci, patchLabels } from './_helpers.js';
+import { gridPoints, dots, plateZ, sparkPoints, battery, sci } from './_helpers.js';
 
 // Table 3-1 (Cheng): dielectric constant and dielectric strength (V/m)
 const MAT = {
@@ -34,7 +34,6 @@ Table 3-1 (dielectric constant; strength in V/m): air 1.0, $3\\times10^6$; miner
   camera: { position: [0.6, -6.4, 1.2], target: [0.3, 0, 0.1] },
 
   build(k, p) {
-    patchLabels(k);
     const m = MAT[p.mat];
     const E = (p.V * 1e3) / (p.d * 1e-3);
     const ratio = E / m.Emax;
@@ -49,7 +48,7 @@ Table 3-1 (dielectric constant; strength in V/m): air 1.0, $3\\times10^6$; miner
       k.line([[-HX, 0, z0 - 0.03], [xb, 0, z0 - 0.03], [xb, 0, -0.06]], { color: '#333', width: 3 }),
       battery(k, [xb, 0, 0], { size: 0.18, label: 'V' }),
       k.dimension([HX + 0.15, -HY, z0], [HX + 0.15, -HY, z1], 'd', { color: '#444' }),
-      k.label([0, -HY, z1 + 0.3], `\\text{${m.name.replace(/ \(.*/, '')}}`, { color: '#1c7c63' }),
+      k.label([0, -HY, z1 + 0.3], `\\text{${m.name.replace(/ \(.*/, '')}}`, { color: '#1c7c63', occlude: true }),
     );
     const fpts = gridPoints([-HX + 0.3, -HY + 0.3, z1 - 0.04], [2 * HX - 0.6, 0, 0], [0, 2 * HY - 0.6, 0], 5, 2);
     const field = k.vectorField(() => V(0, 0, -1), fpts, { color: COLORS.E, scale: g - 0.1, max: 5, thickness: 0.5, mode: 'unit' });
@@ -61,8 +60,8 @@ Table 3-1 (dielectric constant; strength in V/m): air 1.0, $3\\times10^6$; miner
       k.box([GX - 0.09, -0.09, gz], [GX + 0.09, 0.09, gz + GH * 1.25], { color: '#dee2e6', opacity: 0.6, depthWrite: false }),
       fill > 0.005 ? k.box([GX - 0.08, -0.1, gz], [GX + 0.08, 0.1, gz + GH * fill], { color: ratio >= 1 ? COLORS.F : COLORS.E }) : null,
       k.line([[GX - 0.2, -0.1, gz + GH], [GX + 0.2, -0.1, gz + GH]], { color: COLORS.F, width: 3 }),
-      k.label([GX + 0.1, -0.1, gz + GH + 0.08], 'E_{\\max}', { color: COLORS.F, offset: [30, 0] }),
-      k.label([GX, -0.1, gz - 0.16], 'E/E_{\\max}', { color: '#444', size: 15 }),
+      k.label([GX + 0.1, -0.1, gz + GH + 0.08], 'E_{\\max}', { color: COLORS.F, offset: [30, 0], occlude: true }),
+      k.label([GX, -0.1, gz - 0.16], 'E/E_{\\max}', { color: '#444', size: 15, occlude: true }),
     );
 
     // sparks when the field exceeds the dielectric strength

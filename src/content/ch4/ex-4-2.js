@@ -1,4 +1,5 @@
 // Example 4-2 (Cheng) — E field of a spherical electron cloud from Poisson's and Laplace's equations.
+import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, EPS0 } from '../../engine/math.js';
 import { graph } from './_helpers.js';
@@ -34,15 +35,19 @@ export default {
 
     // the cloud: translucent sphere filled with electrons
     const rand = rng(7);
-    const dots = [];
-    while (dots.length < 110) {
+    const pts = [];
+    while (pts.length < 110) {
       const x = (2 * rand() - 1) * b, y = (2 * rand() - 1) * b, z = (2 * rand() - 1) * b;
-      if (x * x + y * y + z * z < (0.93 * b) ** 2) dots.push(k.sphere([x, y, z], 0.028, { color: COLORS.neg }));
+      if (x * x + y * y + z * z < (0.93 * b) ** 2) pts.push([x, y, z]);
     }
+    // the electrons as one instanced mesh (110 separate spheres are slow on a tablet)
+    const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.028, 12, 8), k.material({ color: COLORS.neg }), pts.length);
+    const M4 = new THREE.Matrix4();
+    pts.forEach((q, i) => dots.setMatrixAt(i, M4.makeTranslation(q[0], q[1], q[2])));
     const cloud = k.group(
       k.sphere([0, 0, 0], b, { color: COLORS.neg, opacity: 0.16, depthWrite: false }),
       k.line(k.circle([0, 0, 0], b, [0, 0, 1], 120), { color: COLORS.neg, width: 2.5 }),
-      ...dots,
+      dots,
       k.label([-0.55 * b, -0.2, 0.75 * b], '\\rho=-\\rho_0', { color: COLORS.neg }),
       k.label([-1.45 * b, 0, 1.05 * b], '\\rho=0', { color: '#555' }),
     );
@@ -93,7 +98,7 @@ export default {
     const cloudLite = k.group(
       k.disk([0, 0, 0], b, [0, 1, 0], { color: COLORS.neg, opacity: 0.12, depthWrite: false }),
       k.line(k.circle([0, 0, 0], b, [0, 1, 0], 120), { color: COLORS.neg, width: 2.5 }),
-      k.label([-0.6 * b, 0, 0.75 * b], '\\rho=-\\rho_0', { color: COLORS.neg }),
+      k.label([-0.62 * b, 0, -0.62 * b], '\\rho=-\\rho_0', { color: COLORS.neg }),
     );
 
     return {
@@ -109,7 +114,7 @@ export default {
       title: 'The electron cloud',
       text: 'A sphere of radius $b$ is filled uniformly with electrons, $\\rho=-\\rho_0$. Outside it $\\rho=0$. There is no variation in $\\theta$ or $\\phi$, so $V=V(R)$ and only the $R$-part of the spherical Laplacian (4-9) survives.',
       show: ['axes', 'cloud', 'dims'],
-      view: { position: [1.4, -4.6, 3.0], target: [0.4, 0, 0] },
+      view: { position: [1.1, -3.7, 2.3], target: [0.15, 0, 0] },
     },
     {
       title: 'Inside, $0\\le R\\le b$: Poisson’s equation',
@@ -126,6 +131,8 @@ export default {
       text: '$\\mathbf{E}_i=-\\nabla V_i=-\\mathbf{a}_R\\,dV_i/dR$. Since $\\mathbf{E}_i$ cannot be infinite at $R=0$, $C_1=0$. The field points inward (toward the negative charge) and grows linearly with $R$.',
       math: '\\mathbf{E}_i=-\\mathbf{a}_R\\frac{\\rho_0}{3\\epsilon_0}R,\\qquad 0\\le R\\le b',
       add: ['Ein'],
+      // the arrows sit inside the electron cloud: fade the cloud
+      focus: ['Ein'],
       view: { position: [0.4, -2.4, 3.2], target: [0, 0, 0] },
     },
     {
@@ -133,6 +140,7 @@ export default {
       text: 'With $\\rho=0$ outside, $\\nabla^2V_o=0$.',
       math: '\\frac{1}{R^2}\\frac{d}{dR}\\Big(R^2\\frac{dV_o}{dR}\\Big)=0\\;\\Rightarrow\\;\\frac{dV_o}{dR}=\\frac{C_2}{R^2},\\quad \\mathbf{E}_o=-\\mathbf{a}_R\\frac{C_2}{R^2}',
       add: ['Eout'],
+      focus: ['Ein', 'Eout'],
       view: { position: [0.6, -3.6, 4.4], target: [0, 0, 0] },
     },
     {

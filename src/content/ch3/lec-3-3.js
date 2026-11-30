@@ -1,7 +1,7 @@
 // Lecture 3-3 — Coulomb's law: point charge, charge off the origin, superposition, dipole, continuous charge.
 import { COLORS } from '../../engine/colors.js';
 import { V, toV, pointChargesE, dipoleField } from '../../engine/math.js';
-import { spherePoints, patchLabels } from './_helpers.js';
+import { spherePoints } from './_helpers.js';
 import { K_E, sci } from './_helpers.js';
 
 // three charges (nC) at fixed positions (m) and the field point P
@@ -31,7 +31,6 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
   camera: { position: [4.4, -5.6, 2.8], target: [0, 0, 0.3] },
 
   build(k, p) {
-    patchLabels(k);
     // 1. point charge at the origin with a sphere of radius R
     const R0 = 1.0;
     const single = k.group(
@@ -50,11 +49,11 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
       k.charge(Rq, 1, { r: 0.11 }),
       k.label(Rq.clone().add(V(0.15, 0, -0.2)), 'q', { color: COLORS.pos }),
       k.arrow([0, 0, 0], Rq, { color: '#777', head: 0.12, shaft: 0.016, label: "\\mathbf{R}'", labelOffset: [16, 12] }),
-      k.arrow([0, 0, 0], Rp, { color: '#222', head: 0.12, shaft: 0.016, label: '\\mathbf{R}', labelOffset: [-18, 0] }),
+      k.arrow([0, 0, 0], Rp, { color: '#222', head: 0.12, shaft: 0.016, label: '\\mathbf{R}', labelOffset: [-22, -14] }),
       k.arrow(Rq, rel, { color: COLORS.diff, head: 0.12, shaft: 0.018 }),
       k.label(Rq.clone().addScaledVector(rel, 0.55), "\\mathbf{R}-\\mathbf{R}'", { color: COLORS.diff, offset: [40, 0] }),
       k.sphere(Rp, 0.05, { color: '#222' }),
-      k.label(Rp, 'P', { color: '#222', offset: [-14, -16] }),
+      k.label(Rp, 'P', { color: '#222', offset: [18, 4] }),
       k.arrow(Rp, rel.clone().normalize().multiplyScalar(0.7), { color: COLORS.E, glow: true, head: 0.16, label: '\\mathbf{E}_P', labelOffset: [16, -8] }),
     );
 
@@ -80,7 +79,7 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
       k.sphere(P, 0.05, { color: '#222' }),
       k.label(P, 'P', { color: '#222', offset: [-16, -14] }),
       ...src.map((c) => k.line([c.p, P], { color: '#999', width: 1.4, dashed: true, dash: 0.06, gap: 0.05 })),
-      ...parts.map((e, i) => e.length() < 1e-9 ? null : k.arrow(P, e.clone().multiplyScalar(sc), { color: COLORS.E, opacity: 0.55, head: 0.12, shaft: 0.02, label: `\\mathbf{E}_${i + 1}`, labelOffset: [12, 0] })),
+      ...parts.map((e, i) => e.length() < 1e-9 ? null : k.arrow(P, e.clone().multiplyScalar(sc), { color: COLORS.E, head: 0.12, shaft: 0.022, label: `\\mathbf{E}_${i + 1}`, labelOffset: [12, 0] })),
     );
     // tip-to-tail chain and the resultant
     let tip = P.clone();
@@ -110,7 +109,8 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
     // dipole
     const d = 0.5;
     const dseeds = [];
-    for (let i = 0; i < 12; i++) { const t = (2 * Math.PI * (i + 0.5)) / 12; dseeds.push([0.12 * Math.cos(t), 0, d / 2 + 0.12 * Math.sin(t)]); }
+    // skip the short lines that leave +q straight down into −q (their arrowheads clutter the gap)
+    for (let i = 0; i < 12; i++) { const t = (2 * Math.PI * (i + 0.5)) / 12; if (Math.sin(t) < -0.6) continue; dseeds.push([0.12 * Math.cos(t), 0, d / 2 + 0.12 * Math.sin(t)]); }
     const dipE = pointChargesE([{ q: 1, p: [0, 0, d / 2] }, { q: -1, p: [0, 0, -d / 2] }]);
     const far = dipoleField([0, 0, 1]);
     const ring = [];
@@ -119,7 +119,7 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
       k.charge([0, 0, d / 2], 1, { r: 0.1 }), k.charge([0, 0, -d / 2], -1, { r: 0.1 }),
       k.label([0.22, 0, d / 2], '+q', { color: COLORS.pos }), k.label([0.22, 0, -d / 2], '-q', { color: COLORS.neg }),
       k.arrow([-0.3, 0, -d / 2], [0, 0, d], { color: COLORS.P, head: 0.1, shaft: 0.02, label: '\\mathbf{p}=q\\mathbf{d}', labelOffset: [-40, 0] }),
-      k.fieldLines(dipE, dseeds, { color: COLORS.E, width: 2.2, direction: 'forward', step: 0.03, maxSteps: 800, arrows: 2, bounds: [[-3, -1, -3], [3, 1, 3]], stop: (x) => x.distanceTo(V(0, 0, -d / 2)) < 0.08 }),
+      k.fieldLines(dipE, dseeds, { color: COLORS.E, width: 2.2, direction: 'forward', step: 0.03, maxSteps: 800, arrows: 1, bounds: [[-3, -1, -3], [3, 1, 3]], stop: (x) => x.distanceTo(V(0, 0, -d / 2)) < 0.08 }),
       k.vectorField(far, ring, { color: COLORS.E, scale: 0.35, mode: 'unit' }),
       k.line(k.circle([0, 0, 0], 1.6, [0, 1, 0], 100), { color: '#999', width: 1.2, dashed: true }),
       k.label([1.7, 0, 1.0], '\\propto 1/R^3', { color: COLORS.E }),
@@ -179,6 +179,7 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
       title: 'The vector sum',
       text: 'Add the contributions tip to tail. Change the charges with the sliders: the resultant follows.',
       add: ['total'],
+      style: { contrib: { opacity: 0.45 } },
     },
     {
       title: 'Field lines of the system',
@@ -198,7 +199,7 @@ Set the three charges (in nC; distances in m) with the sliders and watch the vec
       text: 'An element $\\rho\\,dv\'$ acts like a point charge. Integrate over the charged region $V\'$ (a triple vector integral in general).',
       math: '\\mathbf{E}=\\frac{1}{4\\pi\\epsilon_0}\\int_{V\'}\\mathbf{a}_R\\frac{\\rho}{R^2}\\,dv\'',
       show: ['axes', 'cont'],
-      view: { position: [2.8, -4.0, 1.8], target: [0, 0, 0.3] },
+      view: { position: [2.9, -4.3, 2.0], target: [0, 0, 0.5] },
     },
   ],
 

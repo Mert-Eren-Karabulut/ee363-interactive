@@ -2,11 +2,10 @@
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt } from '../../engine/math.js';
 import { interfaceLayers, pillbox, pathABCD, surfaceCurrent, muParam, mu, refract, W, D, T } from './_b-interface.js';
-import { fixBuild } from './_b-helpers.js';
 
 const deg = (x) => (x * 180) / Math.PI;
 
-export default fixBuild({
+export default {
   section: '6-10',
   title: 'Boundary Conditions for Magnetostatic Fields',
   statement: `At the interface of two magnetic media, $\\mathbf{B}$ and $\\mathbf{H}$ must satisfy conditions that follow from the two governing equations $\\nabla\\cdot\\mathbf{B}=0$ and $\\nabla\\times\\mathbf{H}=\\mathbf{J}$, applied to a small **pillbox** and a small **closed path** that straddle the interface.
@@ -90,6 +89,7 @@ The normal component of $\\mathbf{B}$ is always continuous. The tangential compo
       text: 'Take the path $abcda$ with sides $\\Delta w$ parallel to the interface and $bc=da=\\Delta h\\to0$. The only current enclosed is a surface current $J_{sn}$ normal to the path. Try the $J_{sn}$ slider.',
       math: '\\oint_{abcda}\\mathbf{H}\\cdot d\\boldsymbol{\\ell}=\\mathbf{H}_1\\cdot\\Delta\\mathbf{w}+\\mathbf{H}_2\\cdot(-\\Delta\\mathbf{w})=J_{sn}\\Delta w\\;\\Rightarrow\\;H_{1t}-H_{2t}=J_{sn}',
       show: ['axes', 'media', 'normal', 'path', 'Js', 'Ht', 'H'],
+      dim: ['H'],
       view: { position: [1.3, -6.6, 1.4], target: [0.3, 0, 0] },
     },
     {
@@ -97,12 +97,14 @@ The normal component of $\\mathbf{B}$ is always continuous. The tangential compo
       text: 'Direction and magnitude together: the jump of tangential $\\mathbf{H}$ equals the surface current, with $\\mathbf{a}_{n2}$ pointing from medium 2 into medium 1. Positive $J_{sn}$ here flows along $+\\mathbf{a}_y$, into the screen.',
       math: '\\mathbf{a}_{n2}\\times(\\mathbf{H}_1-\\mathbf{H}_2)=\\mathbf{J}_s\\quad(\\mathrm{A/m})',
       view: { position: [3.6, -5.6, 2.6], target: [0, 0, 0] },
+      dim: ['H'],
     },
     {
       title: 'Ordinary media: no surface current',
       text: 'When both conductivities are finite, currents are volume currents and $\\mathbf{J}_s=0$ (set $J_{sn}=0$). Tangential $\\mathbf{H}$ is then continuous — it jumps only at an ideal perfect conductor or a superconductor.',
       math: 'H_{1t}=H_{2t}',
       show: ['axes', 'media', 'normal', 'Blines', 'H'],
+      style: { Blines: { opacity: 0.5 } },
       view: 'home',
     },
     {
@@ -110,6 +112,7 @@ The normal component of $\\mathbf{B}$ is always continuous. The tangential compo
       text: 'Dividing $H_{1t}=H_{2t}$ by $\\mu_1H_{1n}=\\mu_2H_{2n}$ gives the refraction law. The blue lines are **B** lines; each crosses the interface with the same normal flux.',
       math: '\\frac{\\tan\\alpha_2}{\\tan\\alpha_1}=\\frac{\\mu_2}{\\mu_1}',
       add: ['angles'],
+      style: { Blines: { opacity: 0.45 } },
     },
     {
       title: 'Air and iron',
@@ -129,4 +132,4 @@ The normal component of $\\mathbf{B}$ is always continuous. The tangential compo
       { label: 'B_{1n}=B_{2n}', value: `${fmt(f.Bn / f.B1)}\\,B_1` },
     ];
   },
-});
+};

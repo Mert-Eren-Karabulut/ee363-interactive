@@ -2,7 +2,7 @@
 // Follows the instructor's slide: V_R, Q_R, dQ_R, dW = V_R dQ_R, integrate, express in Q.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { plot2D, fillUnder, K_E, sci, patchLabels } from './_helpers.js';
+import { plot2D, fillUnder, K_E, sci } from './_helpers.js';
 
 const B = 1.15; // drawn radius b
 const PX = 1.9, PZ = -1.0; // origin of the dW/dR graph (plane y = 0)
@@ -25,7 +25,6 @@ The sphere is built up by bringing a succession of thin spherical layers of thic
   camera: { position: [1.2, -7.4, 1.6], target: [1.05, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const R = p.u * B;
     const dR = 0.07;
 
@@ -36,7 +35,7 @@ The sphere is built up by bringing a succession of thin spherical layers of thic
     );
     const full = k.group(
       k.sphere([0, 0, 0], B, { color: COLORS.pos, opacity: 0.38 }),
-      k.label([0, 0, B + 0.22], '\\rho', { color: COLORS.pos, size: 20 }),
+      k.label([-B * 0.8, 0, B * 0.8], '\\rho', { color: COLORS.pos, size: 20 }), // off the z axis
     );
 
     // partially assembled sphere of radius R
@@ -117,6 +116,7 @@ The sphere is built up by bringing a succession of thin spherical layers of thic
       math: '\\begin{aligned}dW&=V_R\\,dQ_R=\\frac{\\rho R^2}{3\\epsilon_0}\\,\\rho4\\pi R^2dR\\\\&=\\frac{4\\pi}{3\\epsilon_0}\\rho^2R^4\\,dR\\end{aligned}',
       hide: ['vrLabel'],
       add: ['plot', 'strip'],
+      dim: ['incoming'],
     },
     {
       title: 'Build it up: integrate from $0$ to $b$',

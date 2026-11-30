@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { gridPoints, dots, rng, patchLabels } from './_helpers.js';
+import { gridPoints, dots, rng } from './_helpers.js';
 
 const HX = 1.35, HY = 0.55, HZ = 0.95; // half-sizes of the dielectric slab
 const DM = 0.2; // drawn length of a molecular dipole
@@ -55,10 +55,9 @@ For field calculations a polarized dielectric can be **replaced** by a surface c
   camera: { position: [1.6, -7.4, 1.8], target: [0, 0, 0] },
 
   build(k) {
-    patchLabels(k);
     const slab = k.group(
       k.box([-HX, -HY, -HZ], [HX, HY, HZ], { color: COLORS.dielectric, opacity: 0.16, depthWrite: false, edges: '#1c7c63' }),
-      k.label([-HX + 0.3, -HY, HZ + 0.2], '\\text{dielectric}', { color: '#1c7c63' }),
+      k.label([0.4, -HY, HZ + 0.22], '\\text{dielectric}', { color: '#1c7c63' }),
     );
     const centers = gridPoints([-HX + 0.2, -HY + 0.2, -HZ + 0.18], [2 * HX - 0.4, 0, 0], [0, 0, 2 * HZ - 0.36], 7, 5)
       .flatMap((c) => [c, c.clone().setY(HY - 0.2)]);
@@ -98,7 +97,7 @@ For field calculations a polarized dielectric can be **replaced** by a surface c
 
     // equivalent charges and their field inside (opposing the applied field)
     const equiv = k.group(
-      ...[-0.45, 0.45].map((z) => k.arrow([0.5, 0, z], [-1.0, 0, 0], { color: COLORS.P, opacity: 0.85, head: 0.15, shaft: 0.025 })),
+      ...[-0.45, 0.45].map((z) => k.arrow([0.5, 0, z], [-1.0, 0, 0], { color: COLORS.P, glow: true, head: 0.17, shaft: 0.035 })),
       k.label([0, 0, 0.75], '\\text{field of the bound charges}', { color: COLORS.P, size: 15 }),
     );
 
@@ -128,6 +127,7 @@ For field calculations a polarized dielectric can be **replaced** by a surface c
       text: 'Neighbouring $+$ and $-$ ends cancel in the bulk, but on faces not parallel to $\\mathbf{P}$ a layer of uncancelled charge remains: positive on the right, negative on the left.',
       math: '\\rho_{ps}=\\mathbf{P}\\cdot\\mathbf{a}_n',
       add: ['Pvec', 'surf'],
+      style: { mol: { opacity: 0.4 } }, // let the surface layers and P stand out of the bulk
       onEnter({ layers }) { layers.mol.userData.set(1); },
     },
     {
@@ -135,6 +135,8 @@ For field calculations a polarized dielectric can be **replaced** by a surface c
       text: 'When the bound charges separate by $\\mathbf{d}$, a charge $nq\\,\\mathbf{d}\\cdot\\mathbf{a}_n\\Delta s$ crosses $\\Delta s$ ($n$ molecules per unit volume). Since $nq\\mathbf{d}=\\mathbf{P}$:',
       math: '\\Delta Q=nq(\\mathbf{d}\\cdot\\mathbf{a}_n)\\Delta s=\\mathbf{P}\\cdot\\mathbf{a}_n\\Delta s',
       add: ['patch'],
+      style: { mol: { opacity: 0.3 } },
+      onEnter({ layers }) { layers.mol.userData.set(1); },
       view: { position: [4.4, -5.6, 1.6], target: [HX - 0.3, 0, 0.1] },
     },
     {
@@ -149,6 +151,7 @@ For field calculations a polarized dielectric can be **replaced** by a surface c
       text: 'For field calculations, remove the molecules and keep only $\\rho_{ps}$ and $\\rho_p$ in free space. Here they produce a field opposing the applied one inside the slab, so $\\mathbf{E}$ inside is reduced (see 3-8).',
       math: 'V=\\frac{1}{4\\pi\\epsilon_0}\\Big[\\oint_{S\'}\\frac{\\rho_{ps}}{R}ds\'+\\int_{V\'}\\frac{\\rho_p}{R}dv\'\\Big]',
       show: ['slab', 'Eext', 'surf', 'equiv'],
+      style: { slab: { opacity: 0.5 } },
     },
   ],
 };

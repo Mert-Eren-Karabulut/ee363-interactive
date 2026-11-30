@@ -1,10 +1,10 @@
 // Lecture 3-11 — Electrostatic energy of a system of discrete charges, assembled one at a time.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { K_E, sci, patchLabels } from './_helpers.js';
+import { K_E, sci } from './_helpers.js';
 
 const A = V(-0.85, 0, -0.45), B = V(0.85, 0, -0.45), C = V(0.1, 0, 0.95); // positions (m)
-const FAR2 = V(2.5, 0, -0.45), FAR3 = V(-1.7, 0, 1.85); // "infinity" for Q2 and Q3
+const FAR2 = V(2.25, 0, -0.45), FAR3 = V(-1.7, 0, 1.85); // "infinity" for Q2 and Q3
 const R12 = A.distanceTo(B), R13 = A.distanceTo(C), R23 = B.distanceTo(C);
 
 function energies(p) {
@@ -36,7 +36,6 @@ Set the three charges (nC; distances in m) and step through the assembly.`,
   camera: { position: [0.3, -5.4, 0.9], target: [0.1, 0, 0.3] },
 
   build(k, p) {
-    patchLabels(k);
     const chg = (q, name) => {
       const g = k.charge([0, 0, 0], q, { r: 0.09 + 0.02 * Math.min(4, Math.abs(q)), label: name });
       return g;

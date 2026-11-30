@@ -1,7 +1,7 @@
 // Example 3-7 (Cheng) — E field of a spherical cloud of electrons, ρ = −ρo for R ≤ b, by Gauss's law.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { dots, rng, spherePoints, plot2D, cutSphere, patchLabels } from './_helpers.js';
+import { dots, rng, spherePoints, plot2D, cutSphere } from './_helpers.js';
 
 const B = 0.85; // cloud radius b (drawn)
 const ER = (R) => (R <= B ? -R / B : -(B * B) / (R * R)); // E_R in units of ρo b/(3ε0)
@@ -22,7 +22,6 @@ Move the Gaussian surface with the slider in the last step.`,
   camera: { position: [1.4, -6.6, 0.9], target: [1.05, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const r = rng(11);
     const pts = [];
     while (pts.length < 260) {
@@ -41,7 +40,7 @@ Move the Gaussian surface with the slider in the last step.`,
       return k.group(
         cutSphere(k, Rr, { color: COLORS.gauss, opacity: 0.2, depthWrite: false }, { phi0: 0, phiLen: Math.PI }),
         k.line(k.circle([0, 0, 0], Rr, [0, 1, 0], 120), { color: COLORS.gauss, width: 2.5 }),
-        k.vectorField((x) => x.clone().normalize().negate(), spherePoints(n, Rr, [0, 0, 0], (q) => q.y > -0.2), { color: COLORS.E, scale: 0.12 + 0.35 * Math.abs(ER(Rr)), mode: 'unit' }),
+        k.vectorField((x) => x.clone().normalize().negate(), spherePoints(n, Rr, [0, 0, 0], (q) => q.y > -0.2), { color: COLORS.E, scale: 0.12 + 0.35 * Math.abs(ER(Rr)), thickness: 0.42, mode: 'unit' }),
         k.label([Rr * 0.72, 0, Rr * 0.72], name, { color: COLORS.gauss, offset: [12, 10] }),
       );
     };
@@ -80,6 +79,7 @@ Move the Gaussian surface with the slider in the last step.`,
       text: 'Surface $S_i$ encloses only part of the cloud. $\\mathbf{E}$ points toward the centre and grows linearly with $R$.',
       math: '\\begin{aligned}Q&=\\int_V\\rho\\,dv=-\\rho_o\\frac{4\\pi}{3}R^3\\\\ \\mathbf{E}&=-\\mathbf{a}_R\\frac{\\rho_o}{3\\epsilon_0}R\\end{aligned}',
       add: ['Si'],
+      style: { cloud: { opacity: 0.3 } },
     },
     {
       title: '(b) Outside, $R\\ge b$',
@@ -87,6 +87,7 @@ Move the Gaussian surface with the slider in the last step.`,
       math: '\\begin{aligned}Q&=-\\rho_o\\frac{4\\pi}{3}b^3\\\\ \\mathbf{E}&=-\\mathbf{a}_R\\frac{\\rho_ob^3}{3\\epsilon_0R^2}\\end{aligned}',
       hide: ['Si'],
       add: ['So'],
+      style: { cloud: { opacity: 0.55 } },
     },
     {
       title: '$E_R$ versus $R$',

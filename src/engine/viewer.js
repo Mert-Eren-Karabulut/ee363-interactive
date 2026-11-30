@@ -92,6 +92,9 @@ export class Viewer {
     const BASE = 40, REF = 1.25;
     const aspect = w / h;
     this.camera.fov = aspect >= REF ? BASE : Math.min(80, (2 * Math.atan(Math.tan((BASE * Math.PI) / 360) * (REF / aspect)) * 180) / Math.PI);
+    // keep the scene centre a little below the floating toolbar (top-left of the canvas)
+    const TOP = Math.min(64, h * 0.08);
+    this.camera.setViewOffset(w, h + TOP, 0, 0, w, h);
     this.camera.updateProjectionMatrix();
     for (const m of this.lineMaterials) m.resolution.set(w, h);
   }
@@ -200,7 +203,7 @@ export class Viewer {
       ray.far = dist - 0.02;
       ray.camera = this.camera;
       const ign = L.userData.ignore;
-      const hit = ray.intersectObjects(occ, false).find((h) => h.object !== ign);
+      const hit = ray.intersectObjects(occ, false).find((h) => h.object !== ign && !clippedAway(h));
       L.element.style.visibility = hit ? 'hidden' : '';
     }
   }
@@ -215,6 +218,15 @@ export class Viewer {
     this.renderer.forceContextLoss?.();
     this.container.innerHTML = '';
   }
+}
+
+/** True if the hit point lies in the part of a mesh removed by its clipping planes (k.section). */
+function clippedAway(h) {
+  const m = h.object.material;
+  const planes = m?.clippingPlanes;
+  if (!planes?.length) return false;
+  const out = planes.map((pl) => pl.distanceToPoint(h.point) < 0);
+  return m.clipIntersection ? out.every(Boolean) : out.some(Boolean);
 }
 
 export function disposeTree(obj) {

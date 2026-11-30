@@ -110,6 +110,7 @@ export default {
       text: 'The element diametrically opposite gives the same $z$-part and the opposite radial part. Around the loop the $d\\mathbf{B}$’s form a cone; only the $\\mathbf{a}_z$-components add up.',
       hide: ['dB1'],
       add: ['pair', 'cone'],
+      style: { axes: { opacity: 0.3 } },
       view: { position: [3.2, -3.4, 3.6], target: [0, 0, 0.8] },
     },
     {

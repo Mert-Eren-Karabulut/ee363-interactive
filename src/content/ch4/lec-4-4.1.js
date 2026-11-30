@@ -2,7 +2,7 @@
 // Cheng's cross-sections lie in the xy-plane with y up; scene mapping cy(x, y, z) → (x, −z, y).
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE } from '../../engine/math.js';
-import { cy, chengAxes, imageCharge } from './_helpers.js';
+import { cy, chengAxes, imageCharge, halfPlate, occludeLabels } from './_helpers.js';
 
 const RP = 2.5; // radial size of the plates
 const ZP = 1.2; // half-depth of the plates (Cheng z)
@@ -30,8 +30,8 @@ function buildWedge(k, n, p) {
   };
 
   // conductors: half-planes at φ = 0 and φ = α (for n = 1 these form one infinite plane)
-  const plate = (phi) => k.rect(cy(0, 0, ZP), V(RP * Math.cos(phi), 0, RP * Math.sin(phi)), V(0, 2 * ZP, 0), { color: COLORS.conductor, opacity: 0.55, metal: true, edges: '#6c757d' });
-  const cond = k.group(plate(0), plate(alpha));
+  // solid plates (thickness 0.06) lying outside the wedge, their faces exactly on φ = 0 and φ = α
+  const cond = k.group(halfPlate(k, 0, { len: RP, depth: ZP, side: -1, edges: '#6c757d' }), halfPlate(k, alpha, { len: RP, depth: ZP, side: +1, edges: '#6c757d' }));
 
   // real charge and images
   const real = k.group(k.charge(sc[0].p, 1, { r: 0.1 }), k.label(V(...sc[0].p).add(V(0, 0, 0.24)), 'Q', { color: COLORS.pos }));
@@ -69,7 +69,8 @@ function buildWedge(k, n, p) {
     origin: V(...cy(0, 0, ZP)).add(V(an[0] * 0.006, 0, an[1] * 0.006)), u: V(RP * Math.cos(phi), 0, RP * Math.sin(phi)), v: V(0, 2 * ZP, 0), n: [80, 40], map: 'diverging', range: [-1, 1],
   })));
   const arc = n > 1 ? k.angleArc([0, 0, 0], [1, 0, 0], [Math.cos(alpha), 0, Math.sin(alpha)], 0.5, `\\alpha=${n === 2 ? '90' : n === 3 ? '60' : '45'}^\\circ`, { color: '#333' }) : k.group();
-  return { cond: k.group(cond, arc), real, imgs, lines, Vsl, rho };
+  // labels hide behind the (opaque) plates when the scene is turned around
+  return { cond: occludeLabels(k.group(cond, arc)), real: occludeLabels(real), imgs, lines, Vsl, rho };
 }
 
 export default {
@@ -96,7 +97,7 @@ Move the charge with the sliders; the field lines always meet the conductors at 
       const w = buildWedge(k, n, p);
       for (const [name, obj] of Object.entries(w)) out[name + n] = obj;
     }
-    k.legend('diverging', [-1, 1], '\\rho_s/|\\rho_s|_{\\max}');
+    for (const layer of ['rho1', 'rho2', 'rho3']) k.legend('diverging', [-1, 1], '\\rho_s/|\\rho_s|_{\\max}', { layer });
     return out;
   },
 
@@ -106,6 +107,7 @@ Move the charge with the sliders; the field lines always meet the conductors at 
       text: 'With the image $-Q$ the potential for $y>0$ is (4-37); $\\mathbf{E}=-\\nabla V$ is exactly the field of the pair $\\pm Q$, $2d$ apart. Here $d=r_0\\sin\\phi_0$.',
       math: 'V=\\frac{Q}{4\\pi\\epsilon_0}\\Big(\\frac{1}{R_+}-\\frac{1}{R_-}\\Big)',
       show: ['axes', 'cond1', 'real1', 'imgs1', 'lines1'],
+      style: { cond1: { opacity: 0.35 } },
     },
     {
       title: 'Equipotentials',
@@ -124,6 +126,7 @@ Move the charge with the sliders; the field lines always meet the conductors at 
       title: 'Two perpendicular planes ($\\alpha=90^\\circ$)',
       text: 'One mirror image is not enough: $-Q$ below fixes the horizontal plane but not the vertical one. Mirroring both images again gives a **third** image $+Q$; the four charges make both half-planes zero-potential. (Example 4-3.)',
       show: ['axes', 'cond2', 'real2', 'imgs2', 'lines2'],
+      style: { cond2: { opacity: 0.35 } },
       view: 'home',
     },
     {
@@ -135,6 +138,7 @@ Move the charge with the sliders; the field lines always meet the conductors at 
       title: 'Planes at $\\alpha=60^\\circ$: five images',
       text: 'For $\\alpha=\\pi/n$ the images lie on the circle of radius $r_0$, alternating in sign: $2n-1=5$ images for $n=3$. If $\\pi/\\alpha$ is not an integer, the images would land inside the region and the method fails.',
       show: ['axes', 'cond3', 'real3', 'imgs3', 'lines3'],
+      style: { cond3: { opacity: 0.35 } },
     },
     {
       title: 'Induced charge on the corner',

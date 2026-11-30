@@ -2,11 +2,10 @@
 import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt } from '../../engine/math.js';
-import { fixBuild } from './_b-helpers.js';
 
 const Bb = 1.0; // loop radius b (scene)
 
-export default fixBuild({
+export default {
   section: '6-13.2',
   title: 'Forces and Torques on Current-Carrying Conductors',
   statement: `The force on moving charges in a wire becomes a force on the wire, $d\\mathbf{F}_m=I\\,d\\boldsymbol{\\ell}\\times\\mathbf{B}$. In a **uniform** field the net force on a closed loop is zero — but there can be a **torque**.
@@ -155,4 +154,4 @@ A small circular loop of radius $b$ lies in the $xy$-plane in a uniform $\\mathb
       { label: '\\text{angle to turn}', value: `${fmt((Math.acos(-p.Bn / Math.hypot(p.Bp, p.Bn || 1e-9)) * 180) / Math.PI)}^\\circ` },
     ];
   },
-});
+};

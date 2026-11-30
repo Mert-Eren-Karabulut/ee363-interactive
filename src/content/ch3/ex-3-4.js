@@ -1,7 +1,7 @@
 // Example 3-4 (Cheng) — E of an infinitely long straight line charge by direct (Coulomb) integration.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { plot2D, fillUnder, patchLabels } from './_helpers.js';
+import { plot2D, fillUnder } from './_helpers.js';
 
 const ZL = 2.4; // drawn half-length of the line
 
@@ -21,7 +21,6 @@ Use Eq. (3-36) directly: add up the contributions of the elements $\\rho_\\ell\\
   camera: { position: [2.2, -6.4, 1.2], target: [0.9, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const r = p.r, zp = p.zp;
     const P = V(r, 0, 0);
     const line = k.group(

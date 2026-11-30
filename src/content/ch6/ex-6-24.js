@@ -1,7 +1,7 @@
 // Example 6-24 (Cheng) — force between two coaxial circular coils, from F = I1 I2 ∇L12.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, MU0 } from '../../engine/math.js';
-import { ringGrid, mutualCoax, plot2D, fixBuild } from './_b-helpers.js';
+import { ringGrid, mutualCoax, plot2D } from './_b-helpers.js';
 
 const S = 0.1; // scene units per cm
 const N1 = 100, N2 = 100, I1 = 1, I2 = 1;
@@ -9,7 +9,7 @@ const N1 = 100, N2 = 100, I1 = 1, I2 = 1;
 const L12approx = (b1, b2, z) => (MU0 * N1 * N2 * Math.PI * b1 * b1 * b2 * b2) / (2 * Math.pow(z * z + b2 * b2, 1.5));
 const L12exact = (b1, b2, z) => N1 * N2 * mutualCoax(b1, b2, z);
 
-export default fixBuild({
+export default {
   id: '6-24',
   section: '6-13.4',
   title: 'Force between two coaxial coils',
@@ -32,8 +32,8 @@ Live values use $N_1=N_2=100$ and $I_1=I_2=1$ A, and compare the far-field resul
     );
     const coils = k.group(
       coil(b1, 0, '#b5651d', 1), coil(b2, d, '#8a5a2b', 1),
-      k.label([b1, 0, 0], 'N_1,\\ I_1', { color: '#8a4b12', offset: [44, -10] }),
-      k.label([b2, 0, d], 'N_2,\\ I_2', { color: '#6b3d12', offset: [44, 10] }),
+      k.label([0, -b1, 0], 'N_1,\\ I_1', { color: '#8a4b12', offset: [0, -20] }),
+      k.label([0, -b2, d], 'N_2,\\ I_2', { color: '#6b3d12', offset: [-34, -18] }),
       k.dimension([-Math.max(b1, b2) - 0.3, 0, 0], [-Math.max(b1, b2) - 0.3, 0, d], 'd', { color: '#444' }),
     );
     // field lines of coil 1
@@ -106,7 +106,7 @@ Live values use $N_1=N_2=100$ and $I_1=I_2=1$ A, and compare the far-field resul
       math: 'L_{12}=\\frac{N_2\\Phi_{12}}{I_1}=\\frac{\\mu_0N_1N_2\\pi b_1^2b_2^2}{2(z^2+b_2^2)^{3/2}}\\quad(\\mathrm{H})',
       text: 'Purple: this far-field formula. Grey: the exact $L_{12}$ of two coaxial loops — they agree when $z\\gg b$.',
       show: ['axes', 'coils', 'plot'],
-      view: { position: [4.0, -5.6, 1.8], target: [1.0, 0, 1.4] },
+      view: { position: [4.4, -7.2, 2.3], target: [1.0, 0, 1.75] },
     },
     {
       title: 'Force on coil 2',
@@ -139,4 +139,4 @@ Live values use $N_1=N_2=100$ and $I_1=I_2=1$ A, and compare the far-field resul
   },
 
   answer: '$$\\mathbf{F}_{12}=-\\mathbf{a}_zI_1I_2\\frac{3\\mu_0N_1N_2\\pi b_1^2b_2^2d}{2(d^2+b_2^2)^{5/2}}\\cong-\\mathbf{a}_z\\frac{3\\mu_0m_1m_2}{2\\pi d^4}\\quad(\\mathrm{N})$$ an attraction for currents in the same direction.',
-});
+};

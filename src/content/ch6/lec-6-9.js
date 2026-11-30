@@ -92,10 +92,10 @@ Ferromagnetic materials are made of magnetized **domains**; their $B$–$H$ rela
       { x: 2.1, m: 1.0, name: '\\text{ferromagnetic}', mu: '\\mu_r\\gg1', ex: '\\text{Fe, Co, Ni}', col: '#bcaaa4' },
     ];
     for (const c of cases) {
-      cls.add(k.sphere([c.x, 0, 0], 0.45, { color: c.col, opacity: 0.45 }));
+      cls.add(k.sphere([c.x, 0, 0], 0.45, { color: c.col }));
       cls.add(k.arrow([c.x - 0.75, 0, -0.55], [0, 0, 1.1], { color: COLORS.B, head: 0.14, shaft: 0.025, label: '\\mathbf{B}_0', labelOffset: [-18, 0] }));
-      cls.add(k.arrow([c.x, -0.5, -c.m * 0.5], [0, 0, c.m], { color: COLORS.M, head: Math.min(0.16, Math.abs(c.m) * 0.6), shaft: 0.04, label: c.m > 0.5 ? '\\mathbf{M}' : undefined }));
-      cls.add(k.label([c.x, 0, 0.85], c.name, { color: '#333' }));
+      cls.add(k.arrow([c.x, -0.62, -c.m * 0.5], [0, 0, c.m], { color: COLORS.M, head: Math.min(0.16, Math.abs(c.m) * 0.6), shaft: 0.04, label: c.m > 0.5 ? '\\mathbf{M}' : undefined }));
+      cls.add(k.label([c.x, 0, 0.98], c.name, { color: '#333' }));
       cls.add(k.label([c.x, 0, -0.85], c.mu, { color: '#333' }));
       cls.add(k.label([c.x, 0, -1.2], c.ex, { color: '#666', size: 15 }));
     }

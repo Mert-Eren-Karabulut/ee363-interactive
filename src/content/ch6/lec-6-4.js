@@ -61,16 +61,16 @@ Primed coordinates are source points; unprimed ones are the field point. $\\math
       k.label(C[Math.round(n * 0.62)], "C'", { color: COPPER, offset: [-18, 14] }),
       k.label(C[Math.round(n * 0.3)], 'I', { color: COLORS.J, offset: [0, -18] }),
     );
-    const pointP = k.group(k.sphere(P, 0.05, { color: '#222' }), k.label(P, 'P(x,y,z)', { offset: [-34, -12], bg: 'none' }));
+    const pointP = k.group(k.sphere(P, 0.05, { color: '#222' }), k.label(P, 'P(x,y,z)', { offset: [-46, -14] }));
     const elem = k.group(
       k.sphere(src, 0.04, { color: COLORS.diff }),
       k.arrow(src.clone().addScaledVector(dl, -0.3), dl.clone().multiplyScalar(0.65), { color: COLORS.diff, label: "I\\,d\\boldsymbol{\\ell}'", head: 0.13, shaft: 0.02 }),
-      k.label(src, "(x',y',z')", { offset: [36, 24], size: 14, bg: 'none', color: '#555' }),
+      k.label(src, "(x',y',z')", { offset: [40, -26], size: 14, color: '#555' }),
     );
     const Rv = k.group(
       k.arrow(src, R, { color: '#444', head: 0.12, shaft: 0.012 }),
       k.label(src.clone().lerp(P, 0.5), '\\mathbf{R}', { color: '#444', offset: [-14, 0] }),
-      k.arrow(src, aR.clone().multiplyScalar(0.4), { color: COLORS.normal, head: 0.1, shaft: 0.018, label: '\\mathbf{a}_R', labelOffset: [-22, -12] }),
+      k.arrow(src, aR.clone().multiplyScalar(0.4), { color: COLORS.normal, head: 0.1, shaft: 0.018, label: '\\mathbf{a}_R', labelOffset: [-30, 4] }),
     );
     const dA = k.group(
       k.arrow(P, dl.clone().multiplyScalar(0.5), { color: COLORS.A, label: 'd\\mathbf{A}\\parallel d\\boldsymbol{\\ell}\'', head: 0.13 }),

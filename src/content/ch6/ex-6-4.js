@@ -29,7 +29,7 @@ export default {
       k.line([[0, 0, 0], P], { color: '#444', width: 1.5, dashed: true, dash: 0.05, gap: 0.04 }),
       k.label([r / 2, 0, -0.1], 'r', { color: '#444', bg: 'none' }),
       k.sphere(P, 0.045, { color: '#222' }),
-      k.label(P, 'P(r,0,0)', { offset: [34, -16], bg: 'none' }),
+      k.label(P, 'P(r,0,0)', { offset: [36, -18] }),
     );
 
     // (a) A ∥ a_z at P, B = ∇×A circles

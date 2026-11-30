@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, MU0 } from '../../engine/math.js';
-import { plot2D, fixBuild } from './_b-helpers.js';
+import { plot2D } from './_b-helpers.js';
 
 const S = 0.2; // scene units per cm
 const PH0 = 0, PH1 = 1.5 * Math.PI; // the drawn part of the toroid (a quarter is cut away)
@@ -15,7 +15,7 @@ function cone(pos, dir, size, color) {
   return m;
 }
 
-export default fixBuild({
+export default {
   id: '6-14',
   section: '6-11',
   title: 'Inductance of a toroid with rectangular cross-section',
@@ -35,7 +35,12 @@ Find the self-inductance of the toroidal coil.`,
     const a = p.a * S, b = Math.max(p.b, p.a + 1) * S, h = p.h * S;
     const e = 0.03; // winding clearance
 
-    const frame = k.shell({ a, b, phi0: PH0, phi1: PH1, z0: -h / 2, z1: h / 2 }, { color: '#e9dcc0', opacity: 0.55 });
+    // the frame is a solid (opaque) 3/4 ring; in the steps about the field inside it, the top half is
+    // removed (filled cut face at z = 0) and the contour and the B lines are drawn on that face
+    const FCOL = '#e9dcc0';
+    const frame = k.shell({ a, b, phi0: PH0, phi1: PH1, z0: -h / 2, z1: h / 2 }, { color: FCOL });
+    const frameCut = k.shell({ a, b, phi0: PH0, phi1: PH1, z0: -h / 2, z1: 0 }, { color: FCOL });
+    const ZC = 0.008; // just above the cut face
     // the exposed cross-section at φ = 0 (xz-plane), outlined
     const face = k.rect([a, -0.004, -h / 2], [b - a, 0, 0], [0, 0, h], { color: '#d9c7a0', opacity: 0.6, edges: '#8a6d3b' });
 
@@ -54,9 +59,9 @@ Find the self-inductance of the toroidal coil.`,
     // Ampèrian circle at the mean radius
     const rA = (a + b) / 2;
     const amp = k.group(
-      k.line(k.circle([0, 0, 0], rA, [0, 0, 1], 160), { color: COLORS.amp, width: 4, dashed: true, dash: 0.08, gap: 0.05 }),
+      k.line(k.circle([0, 0, ZC], rA, [0, 0, 1], 160), { color: COLORS.amp, width: 4, dashed: true, dash: 0.08, gap: 0.05 }),
       k.label([rA * Math.cos(0.8 * Math.PI), rA * Math.sin(0.8 * Math.PI), 0], 'C', { color: COLORS.amp, offset: [0, 18] }),
-      k.line([[0, 0, 0], [rA * Math.cos(0.25 * Math.PI), rA * Math.sin(0.25 * Math.PI), 0]], { color: COLORS.amp, width: 2 }),
+      k.line([[0, 0, ZC], [rA * Math.cos(0.25 * Math.PI), rA * Math.sin(0.25 * Math.PI), ZC]], { color: COLORS.amp, width: 2 }),
       k.label([0.5 * rA * Math.cos(0.25 * Math.PI), 0.5 * rA * Math.sin(0.25 * Math.PI), 0], 'r', { color: COLORS.amp, offset: [0, 14] }),
     );
     const ampIn = k.group(
@@ -68,10 +73,10 @@ Find the self-inductance of the toroidal coil.`,
 
     // B lines inside the core: arcs over the drawn part, with arrowheads
     const Blines = k.group();
-    for (const fr of [0.2, 0.5, 0.8]) for (const z of [-h / 4, h / 4]) {
+    for (const fr of [0.15, 0.5, 0.85]) for (const z of [ZC]) {
       const r = a + fr * (b - a);
       const pts = k.curve((t) => [r * Math.cos(t), r * Math.sin(t), z], PH0, PH1, 120);
-      Blines.add(k.line(pts, { color: COLORS.B, width: 3 }));
+      Blines.add(k.line(pts, { color: COLORS.B, width: 3.5 }));
       for (const t of [0.35 * Math.PI, 0.85 * Math.PI, 1.3 * Math.PI]) Blines.add(cone(V(r * Math.cos(t), r * Math.sin(t), z), V(-Math.sin(t), Math.cos(t), 0), 0.11, COLORS.B));
     }
     Blines.add(k.label([(b + 0.25) * Math.cos(0.8 * Math.PI), (b + 0.25) * Math.sin(0.8 * Math.PI), h / 2 + 0.2], '\\mathbf{B}=\\mathbf{a}_\\phi\\dfrac{\\mu_0NI}{2\\pi r}', { color: COLORS.B }));
@@ -106,6 +111,7 @@ Find the self-inductance of the toroidal coil.`,
     return {
       axes: k.axes({ length: [b + 0.5, b + 0.5, h / 2 + 0.6], labels: true }),
       frame: k.group(frame, face),
+      frameCut,
       turns,
       dims,
       amp, ampIn,
@@ -125,7 +131,7 @@ Find the self-inductance of the toroidal coil.`,
       title: 'Ampère’s law, $a<r<b$',
       text: 'Assume a current $I$. By symmetry $\\mathbf{B}=\\mathbf{a}_\\phi B_\\phi$ and $d\\boldsymbol{\\ell}=\\mathbf{a}_\\phi r\\,d\\phi$; the circle $C$ encircles a total current $NI$.',
       math: '\\oint_C\\mathbf{B}\\cdot d\\boldsymbol{\\ell}=\\int_0^{2\\pi}B_\\phi r\\,d\\phi=2\\pi rB_\\phi=\\mu_0NI\\;\\Rightarrow\\;B_\\phi=\\frac{\\mu_0NI}{2\\pi r}',
-      show: ['axes', 'frame', 'turns', 'amp'],
+      show: ['axes', 'frameCut', 'turns', 'amp'],
       view: { position: [2.2, -3.0, 3.8], target: [0, 0, 0] },
     },
     {
@@ -145,7 +151,7 @@ Find the self-inductance of the toroidal coil.`,
       title: 'Flux through the cross-section',
       text: 'Take a strip of height $h$ and width $dr$ on the rectangular cross-section.',
       math: '\\Phi=\\int_S\\mathbf{B}\\cdot d\\mathbf{s}=\\int_a^b\\Big(\\mathbf{a}_\\phi\\frac{\\mu_0NI}{2\\pi r}\\Big)\\cdot(\\mathbf{a}_\\phi h\\,dr)=\\frac{\\mu_0NIh}{2\\pi}\\ln\\frac{b}{a}',
-      show: ['axes', 'frame', 'Blines', 'strip', 'dims'],
+      show: ['axes', 'frame', 'strip', 'dims'],
       view: { position: [3.0, -2.7, 1.5], target: [0.7, 0, 0] },
     },
     {
@@ -158,7 +164,7 @@ Find the self-inductance of the toroidal coil.`,
       title: 'Self-inductance',
       text: '$L$ does not depend on $I$ (constant permeability). The coil must be closely wound so that no flux leaks out between the turns.',
       math: 'L=\\frac{\\Lambda}{I}=\\frac{\\mu_0N^2h}{2\\pi}\\ln\\frac{b}{a}\\quad(\\mathrm{H})',
-      show: ['axes', 'frame', 'turns', 'Blines', 'dims'],
+      show: ['axes', 'frameCut', 'turns', 'Blines', 'dims'],
       view: 'home',
     },
   ],
@@ -175,4 +181,4 @@ Find the self-inductance of the toroidal coil.`,
   },
 
   answer: '$$L=\\frac{\\mu_0N^2h}{2\\pi}\\ln\\frac{b}{a}\\quad(\\mathrm{H})$$ It is proportional to $N^2$: doubling the turns quadruples the inductance.',
-});
+};

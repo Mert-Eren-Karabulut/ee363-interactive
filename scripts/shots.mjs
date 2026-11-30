@@ -18,12 +18,14 @@ for (const r0 of routes) {
   errors = [];
   // optional "@az,el" suffix: orbit the camera az° about the vertical axis and el° up/down
   const [r, orbit] = r0.split('@');
+  await page.goto('about:blank'); // force a fresh page even when only the hash differs
   await page.goto(base + r, { waitUntil: 'load' });
   await page.waitForTimeout(+(process.env.WAIT || 1500));
   if (orbit) {
     const [az, el] = orbit.split(',').map(Number);
     await page.evaluate(([az, el]) => {
       const v = window.__ee363?.viewer; if (!v) return;
+      if (v.camTween) { v.camera.position.copy(v.camTween.p1); v.controls.target.copy(v.camTween.t1); v.camTween = null; }
       const c = v.camera, t = v.controls.target;
       const d = c.position.clone().sub(t);
       const R = d.length();

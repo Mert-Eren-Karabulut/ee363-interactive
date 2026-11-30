@@ -2,7 +2,7 @@
 // The sphere (radius a) is centred at the origin; Q is on the +x axis at distance d (as in Cheng's figure).
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE, fmt } from '../../engine/math.js';
-import { imageCharge } from './_helpers.js';
+import { imageCharge, axesXZ, IMAGE_ORDER } from './_helpers.js';
 
 const B = [[-3.2, -2, -2.6], [4.2, 2, 2.6]];
 
@@ -30,7 +30,9 @@ export default {
     const q = [d, 0, 0], qi = [di, 0, 0];
     const onSphere = (x) => x.length() < a;
 
-    const sphere = k.sphere([0, 0, 0], a, { color: COLORS.conductor, metal: true, opacity: 0.45, segments: 64 });
+    // solid sphere, cut open: the front half (y < 0.12) is removed so that the xz-plane (radius a,
+    // image charge, point M) is visible in front of the filled cut face
+    const sphere = k.section(k.sphere([0, 0, 0], a, { color: COLORS.conductor, metal: true, segments: 64 }), { remove: [{ normal: [0, -1, 0], point: [0, 0.12, 0] }] });
     const ground = k.group(
       k.line([[0, 0, -a], [0, 0, -a - 0.35]], { color: '#444', width: 2 }),
       ...[0.3, 0.2, 0.1].map((w, i) => k.line([[-w / 2, 0, -a - 0.35 - 0.07 * i], [w / 2, 0, -a - 0.35 - 0.07 * i]], { color: '#444', width: 2 })),
@@ -41,7 +43,11 @@ export default {
       k.dimension([0, 0, -a - 0.9], [d, 0, -a - 0.9], 'd', { color: '#333' }),
       k.dimension([0, 0, 0], [a * Math.cos(2.2), 0, a * Math.sin(2.2)], 'a', { color: '#222' }),
     );
-    const image = k.group(imageCharge(k, qi, -1, { r: 0.08, label: 'Q_i', opacity: 0.7 }), k.dimension([0, 0, -0.3], [di, 0, -0.3], 'd_i', { color: COLORS.neg }));
+    const image = k.group(
+      imageCharge(k, qi, -1, { r: 0.1, opacity: 0.85, order: IMAGE_ORDER }),
+      k.label(qi, 'Q_i', { color: COLORS.neg, offset: [0, 26] }),
+      k.dimension([0, -0.02, -0.32], [di, -0.02, -0.32], 'd_i', { color: COLORS.neg }),
+    );
     const qPrime = imageCharge(k, [0, 0, 0], +1, { r: 0.08, label: "Q'", opacity: 0.7 });
 
     // geometry with point M on the sphere
@@ -83,10 +89,10 @@ export default {
     };
     const rhoGs = shell(rhoG);
     const rhoNs = shell((c) => rhoG(c) + 1 / (a * d)); // + Q′/4πa² (in units of Q/4π)
-    k.legend('diverging', [-1, 1], '\\rho_s/|\\rho_s(\\theta=0)|');
+    for (const layer of ['rhoGs', 'rhoNs']) k.legend('diverging', [-1, 1], '\\rho_s/|\\rho_s(\\theta=0)|', { layer });
 
     return {
-      axes: k.axes({ length: [d + 0.8, 0.01, a + 0.8], labels: true }),
+      axes: axesXZ(k, { lx: d + 0.8, lz: a + 0.8 }),
       sphere, ground, charge, dims, image, qPrime, geo, linesG, linesN, rhoGs, rhoNs,
     };
   },
@@ -120,7 +126,8 @@ export default {
       title: 'Field lines and induced charge',
       text: 'Outside the sphere, $\\mathbf{E}$ is that of $Q$ and $Q_i$. Only part of the flux of $Q$ ends on the sphere (the total induced charge is $Q_i$); the induced charge (blue) is densest on the side facing $Q$.',
       show: ['axes', 'rhoGs', 'ground', 'charge', 'linesG'],
-      view: { position: [1.6, -6.4, 2.6], target: [0.6, 0, 0] },
+      // turned toward +x so the dense induced charge facing Q is in view
+      view: { position: [3.4, -6.2, 2.2], target: [0.6, 0, 0] },
     },
     {
       title: 'Neutral, ungrounded sphere',

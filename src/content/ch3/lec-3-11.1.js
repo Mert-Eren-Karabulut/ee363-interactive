@@ -3,7 +3,7 @@
 // the surface term (∝ 1/Rs) vanishes as S' grows, leaving We = ½∫D·E dv; energy-density map.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { cutSphere, gaugeBar, patchLabels } from './_helpers.js';
+import { cutSphere, gaugeBar } from './_helpers.js';
 
 const B = 0.55; // radius of the charged sphere (drawn)
 // In units of Q²/(8πε0 b): total We = 6/5; surface term at Rs = b/Rs; volume term = 6/5 − b/Rs.
@@ -29,7 +29,6 @@ The scene: a uniformly charged sphere (radius $b$, charge $Q$) and a large spher
   camera: { position: [0.9, -7.6, 1.1], target: [0.65, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const charge = k.group(
       k.sphere([0, 0, 0], B, { color: COLORS.pos, opacity: 0.55 }),
       k.label([0, -0.1, B + 0.18], '\\rho', { color: COLORS.pos }),

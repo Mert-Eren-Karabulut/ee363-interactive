@@ -39,7 +39,7 @@ Live values: core $30\\times20$ cm (mean path), $S_c=9\\ \\mathrm{cm^2}$. Move t
   build(k, p) {
     const s = solve(p);
     const xc = p.xc, h = W / 2, y0 = -D / 2 - 0.01;
-    const mat = { color: COLORS.core, opacity: 0.9 };
+    const mat = { color: COLORS.core };
     const core = k.group(
       k.box([-XO - h, -D / 2, -ZT - h], [-XO + h, D / 2, ZT + h], mat),
       k.box([XO - h, -D / 2, -ZT - h], [XO + h, D / 2, ZT + h], mat),
@@ -78,7 +78,7 @@ Live values: core $30\\times20$ cm (mean path), $S_c=9\\ \\mathrm{cm^2}$. Move t
     const legArrow = (x, phiUp, lbl, lp) => {
       const L = 0.15 + 0.75 * (Math.abs(phiUp) / mx);
       const g = k.group();
-      if (Math.abs(phiUp) / mx > 0.01) g.add(k.arrow(V(x, y0 - 0.05, -Math.sign(phiUp) * L / 2), V(0, 0, Math.sign(phiUp) * L), { color: COLORS.B, head: 0.17, shaft: 0.05 }));
+      if (Math.abs(phiUp) / mx > 0.01) g.add(k.arrow(V(x, y0 - 0.17, -Math.sign(phiUp) * L / 2), V(0, 0, Math.sign(phiUp) * L), { color: COLORS.B, head: 0.17, shaft: 0.05 }));
       g.add(k.label(V(lp[0], y0 - 0.1, lp[1]), lbl, { color: COLORS.B, size: 16 }));
       return g;
     };
@@ -150,6 +150,7 @@ Live values: core $30\\times20$ cm (mean path), $S_c=9\\ \\mathrm{cm^2}$. Move t
       text: 'The left leg carries $\\Phi_1+\\Phi_2$ upward, the centre leg $\\Phi_1$ downward, the right leg $\\Phi_2$ downward. At $P_1$ the fluxes satisfy $\\sum_j\\Phi_j=0$. Try $N_2I_2<0$ or move the centre leg. (In practice $\\mu$ depends on $B$: the reluctances are refined by successive approximation from the $B$–$H$ curve.)',
       math: '\\begin{gathered}\\Phi_{\\text{left}}=\\Phi_1+\\Phi_2\\uparrow,\\quad\\Phi_{\\text{centre}}=\\Phi_1\\downarrow \\\\[4pt] \\Phi_{\\text{right}}=\\Phi_2\\downarrow\\end{gathered}',
       show: ['core', 'coils', 'paths', 'flux'],
+      style: { coils: { opacity: 0.45 } },
       view: { position: [0, -6.2, 0.4], target: [0, 0, 0] },
     },
   ],

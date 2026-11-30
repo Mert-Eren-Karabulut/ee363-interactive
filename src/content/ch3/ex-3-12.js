@@ -1,7 +1,6 @@
 // Example 3-12 (Cheng) — point charge +Q at the centre of a dielectric spherical shell: E, V, D, P versus R,
 // and the polarization surface charges on the two shell surfaces.
 import { COLORS } from '../../engine/colors.js';
-import { patchLabels } from './_helpers.js';
 import { ROUT, radial, shellDots, shellBody, gaussCircle, graph } from './_shells.js';
 
 const N = 16;
@@ -34,14 +33,11 @@ Same geometry as Example 3-11, with the conductor replaced by a dielectric. Use 
   camera: { position: [1.3, -6.6, 0.8], target: [1.2, 0, -0.1] },
 
   build(k, p) {
-    patchLabels(k);
     const { Ri, Ro, er, k1, E, D, P, Vf } = fields(p);
     const shell = k.group(
-      shellBody(k, Ri, Ro, { color: COLORS.dielectric, opacity: 0.55 }),
+      shellBody(k, Ri, Ro, { color: COLORS.dielectric, opacity: 0.55 }, '#1c7c63', '#bfeedd'),
       k.charge([0, 0, 0], 1, { r: 0.08 }),
-      k.label([0.12, -0.1, -0.2], '+Q', { color: COLORS.pos }),
-      k.dimension([0, -0.1, 0], [Ri * Math.cos(2.7), -0.1, Ri * Math.sin(2.7)], 'R_i', { color: '#222' }),
-      k.dimension([0, -0.1, 0], [Ro * Math.cos(1.25), -0.1, Ro * Math.sin(1.25)], 'R_o', { color: '#222' }),
+      k.label([0.05, -0.1, 0.17], '+Q', { color: COLORS.pos, offset: [18, 4] }),
       k.label([(Ri + Ro) / 2 * Math.cos(0.3), -0.1, (Ri + Ro) / 2 * Math.sin(0.3)], '\\epsilon_r', { color: '#1c7c63' }),
     );
     // E lines: all pass in air; only ~1/εr of them continue through the dielectric
@@ -53,7 +49,12 @@ Same geometry as Example 3-11, with the conductor replaced by a dielectric. Use 
       k.label([-Ro * 0.8, -0.1, Ro * 0.9], '\\rho_{ps}>0', { color: COLORS.pos, size: 15 })) : k.group();
     const S1 = gaussCircle(k, (Ro + ROUT) / 2 + 0.1, 'S_1');
     const S2 = gaussCircle(k, (Ri + Ro) / 2, 'S_2');
-    const S3 = gaussCircle(k, Ri * 0.6, 'S_3');
+    const S3 = gaussCircle(k, Ri * 0.6, 'S_3', -1.0);
+    // radius dimensions: only in the first steps (later the cavity is full of field lines)
+    const dims = k.group(
+      k.dimension([0, -0.1, 0], [Ri * Math.cos(2.7), -0.1, Ri * Math.sin(2.7)], 'R_i', { color: '#222' }),
+      k.dimension([0, -0.1, 0], [Ro * Math.cos(1.25), -0.1, Ro * Math.sin(1.25)], 'R_o', { color: '#222' }),
+    );
 
     const ticks = [{ x: Ri, tex: 'R_i' }, { x: Ro, tex: 'R_o' }];
     const s = Ri * Ri; // normalise to the value just inside R_i
@@ -65,7 +66,7 @@ Same geometry as Example 3-11, with the conductor replaced by a dielectric. Use 
       ], ticks),
       graph(k, [1.95, 0, -1.25], 'V', [{ fn: (R) => Math.min(1.4, Vf(R) * Ri * 0.75), color: COLORS.equip }], ticks),
     );
-    return { shell, Elines, bound, S1, S2, S3, plots };
+    return { shell, dims, Elines, bound, S1, S2, S3, plots };
   },
 
   steps: [
@@ -73,7 +74,7 @@ Same geometry as Example 3-11, with the conductor replaced by a dielectric. Use 
       title: 'A dielectric shell around $+Q$',
       text: 'Spherical symmetry again: $\\mathbf{E}$, $\\mathbf{D}$ and $\\mathbf{P}$ have only radial components. Three regions.',
       math: '\\mathbf{P}=\\mathbf{D}-\\epsilon_0\\mathbf{E}=\\epsilon_0(\\epsilon_r-1)\\mathbf{E}',
-      show: ['shell'],
+      show: ['shell', 'dims'],
     },
     {
       title: '(a) Outside, $R>R_o$',

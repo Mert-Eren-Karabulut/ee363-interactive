@@ -1,4 +1,5 @@
 // Lecture 6-6.1 — Equivalent magnetization charge densities.
+import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt } from '../../engine/math.js';
 import { magnetizedCylinder } from './_a-helpers.js';
@@ -25,18 +26,27 @@ For field calculations a magnetized body can therefore be replaced by **fictitio
   build(k, p) {
     const b = B0, L = p.L, h = L / 2;
     const { B, H } = magnetizedCylinder(b, L, 0);
+    // solid magnet cut open along the plane y = 0.03 (the half facing the camera is removed, filled
+    // cut face; the removed half drawn as a faint ghost): M, H and B in the xz-plane are seen inside
+    const YC = 0.03;
+    const keepBack = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -YC)];  // keeps y ≥ YC
+    const keepFront = [new THREE.Plane(new THREE.Vector3(0, -1, 0), YC)]; // keeps y ≤ YC
+    const ghost = k.cylinder([0, 0, -h], [0, 0, h], b, { color: '#b197fc', opacity: 0.16, segments: 64 });
+    ghost.material.clippingPlanes = keepFront;
     const body = k.group(
-      k.cylinder([0, 0, -h], [0, 0, h], b, { color: '#b197fc', opacity: 0.22 }),
+      k.section(k.cylinder([0, 0, -h], [0, 0, h], b, { color: '#b197fc', segments: 64 }), { remove: [{ normal: [0, -1, 0], point: [0, YC, 0] }], cap: '#d0bfff' }),
+      ghost,
       k.line(k.circle([0, 0, h], b), { color: COLORS.M, width: 2 }),
       k.line(k.circle([0, 0, -h], b), { color: COLORS.M, width: 2 }),
     );
+    body.traverse((m) => { if (m.isMesh) m.userData.noOcclude = true; });
     const M = k.group(
       k.vectorField(() => V(0, 0, 1), [[-0.22, 0, -h * 0.55], [0.22, 0, -h * 0.55], [0, 0, -h * 0.55]].map((q) => V(...q)), { color: COLORS.M, scale: Math.min(1.1 * h, 0.9), mode: 'unit' }),
       k.label([-b - 0.6, 0, 0], '\\mathbf{M}=\\mathbf{a}_zM_0', { color: COLORS.M }),
     );
     // equivalent surface charges
     const sgn = (z, s) => {
-      const g = k.group(k.disk([0, 0, z], b, [0, 0, 1], { color: s > 0 ? COLORS.pos : COLORS.neg, opacity: 0.75 }));
+      const g = k.group(k.disk([0, 0, z], b, [0, 0, 1], { color: s > 0 ? COLORS.pos : COLORS.neg, opacity: 0.8 }));
       for (const x of [-0.25, 0, 0.25]) g.add(k.label([x, 0, z + 0.04 * s], s > 0 ? '+' : '−', { plain: true, bg: 'none', color: s > 0 ? COLORS.pos : COLORS.neg, size: 20 }));
       return g;
     };
@@ -105,6 +115,7 @@ For field calculations a magnetized body can therefore be replaced by **fictitio
       title: '$\\mathbf{B}$ lines are closed',
       text: '$\\mathbf{B}=\\mu_0(\\mathbf{H}+\\mathbf{M})$ has no divergence: its lines pass through the faces without a break and close on themselves. Outside the magnet $\\mathbf{B}=\\mu_0\\mathbf{H}$.',
       show: ['body', 'M', 'Bl'],
+      style: { M: { opacity: 0.5 } },
     },
     {
       title: 'Two equivalent pictures',

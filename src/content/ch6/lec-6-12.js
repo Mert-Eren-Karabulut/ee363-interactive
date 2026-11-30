@@ -1,7 +1,7 @@
 // Lecture 6-12 — Magnetic energy of a system of current loops.
 import { COLORS } from '../../engine/colors.js';
 import { fmtSI } from '../../engine/math.js';
-import { ringGrid, mutualCoax, loopSelfL, bars, fixBuild } from './_b-helpers.js';
+import { ringGrid, mutualCoax, loopSelfL, bars } from './_b-helpers.js';
 
 const R1 = 1.0, R2 = 0.7, AW = 0.01; // loop radii and wire radius (m)
 const terms = (p) => {
@@ -10,7 +10,7 @@ const terms = (p) => {
 };
 const WREF = 0.5 * loopSelfL(R1, AW) * 4; // energy of loop 1 at 2 A → full bar height
 
-export default fixBuild({
+export default {
   section: '6-12',
   title: 'Magnetic Energy',
   statement: `Work must be done to establish currents in a set of loops against the induced emfs; under **quasi-static** conditions (slowly varying currents, no radiation) this work is stored as **magnetic energy**.
@@ -45,7 +45,7 @@ Two coaxial loops: raise $i_1$ from 0 to $I_1$, then $i_2$ from 0 to $I_2$. The 
         for (const f of [0.25, 0.6]) seeds.push([sg * f * R2, 0, p.h / 2]);
         seeds.push([sg * 1.12 * R1, 0, 0.0]);
       }
-      return k.fieldLines(g.B, seeds, { color: COLORS.B, width: 2.2, step: 0.02, maxSteps: 1500, arrows: 2, bounds: [[-2.55, -0.1, -1.75], [2.55, 0.1, p.h + 1.75]] });
+      return k.fieldLines(g.B, seeds, { color: COLORS.B, width: 2.2, step: 0.02, maxSteps: 1500, arrows: 2, bounds: [[-1.7, -0.1, -1.75], [1.7, 0.1, p.h + 1.75]] });
     };
     const B1 = fl([{ a: R1, z: 0, I: p.I1 }]);
     const Btot = fl([{ a: R1, z: 0, I: p.I1 }, { a: R2, z: p.h, I: p.I2 }]);
@@ -107,4 +107,4 @@ Two coaxial loops: raise $i_1$ from 0 to $I_1$, then $i_2$ from 0 to $I_2$. The 
       { label: 'W_2', value: fmtSI(t.W11 + t.W21 + t.W22, 'J') },
     ];
   },
-});
+};

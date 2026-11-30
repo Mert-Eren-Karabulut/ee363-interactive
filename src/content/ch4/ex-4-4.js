@@ -18,7 +18,7 @@ export default {
     { id: 'a', label: 'a', min: 0.2, max: 5, step: 0.05, value: 1.5, unit: '\\text{mm}' },
     { id: 'D', label: 'D', min: 2, max: 30, step: 0.1, value: 6, unit: '\\text{mm}' },
   ],
-  camera: { position: [0.6, -4.6, 4.2], target: [0, 0, 0] },
+  camera: { position: [0.8, -6.0, 5.4], target: [0, 0, 0] },
 
   build(k, p) {
     const D = Math.max(p.D, 2.05 * p.a);
@@ -28,13 +28,17 @@ export default {
     const cs = [{ l: 1, x: b, y: 0 }, { l: -1, x: -b, y: 0 }];
     const E = linesE(cs), Vf = linesV(cs);
 
-    const wire = (x) => k.cylinder([x, 0, -H], [x, 0, H], a, { color: COLORS.conductor, metal: true, opacity: 0.5 });
+    // cut-away wires: solid below the cross-section plane z = 0, a faint ghost above it (the
+    // equivalent line charges inside stay visible)
+    const wire = (x) => k.cylinder([x, 0, -H], [x, 0, 0], a, { color: COLORS.conductor, metal: true, segments: 96 });
+    const ghost = (x) => k.cylinder([x, 0, 0], [x, 0, H], a, { color: COLORS.conductor, opacity: 0.16, depthWrite: false, segments: 96 });
+    const wireGhost = k.group(ghost(c), ghost(-c));
     const wires = k.group(
       wire(c), wire(-c),
       k.line(k.circle([c, 0, 0.003], a, [0, 0, 1], 100), { color: '#495057', width: 3 }),
       k.line(k.circle([-c, 0, 0.003], a, [0, 0, 1], 100), { color: '#495057', width: 3 }),
-      k.label([c, a + 0.25, H], '1', { color: '#333' }),
-      k.label([-c, a + 0.25, H], '2', { color: '#333' }),
+      k.label([c + 0.75 * a, a * 0.75 + 0.15, 0.02], '1', { color: '#333' }),
+      k.label([-c - 0.75 * a, a * 0.75 + 0.15, 0.02], '2', { color: '#333' }),
     );
     const dims = k.group(
       k.dimension([-c, -a - 0.45, 0], [c, -a - 0.45, 0], 'D', { color: '#333' }),
@@ -62,16 +66,16 @@ export default {
       k.label([c, -a - 0.2, 0.01], 'V_1', { color: COLORS.pos }),
       k.label([-c, -a - 0.2, 0.01], 'V_2', { color: COLORS.neg }),
     );
-    k.legend('diverging', [-1.3 * V1, 1.3 * V1], 'V\\,/\\,(\\rho_\\ell/2\\pi\\epsilon_0)');
+    k.legend('diverging', [-1.3 * V1, 1.3 * V1], 'V\\,/\\,(\\rho_\\ell/2\\pi\\epsilon_0)', { layer: 'field' });
 
-    return { axes: k.axes({ length: [c + a + 0.6, a + 1.2, H + 0.3], labels: true }), wires, dims, charges, field };
+    return { axes: k.axes({ length: [c + a + 0.6, a + 1.2, H + 0.3], labels: true }), wires, wireGhost, dims, charges, field };
   },
 
   steps: [
     {
       title: 'Two-wire line (Fig. 4-6)',
       text: 'Two long parallel wires of radius $a$; their axes are $D$ apart. We need the potential difference produced by charges $\\pm\\rho_\\ell$ per unit length on the wires.',
-      show: ['axes', 'wires', 'dims'],
+      show: ['axes', 'wires', 'wireGhost', 'dims'],
       view: 'home',
     },
     {
@@ -84,7 +88,8 @@ export default {
       title: 'Potentials of the wires',
       text: 'From Eqs. (4-40) and (4-42), evaluated on each wire surface ($r_i/r=a/d$). $V_1>0$ and $V_2<0$ because $a<d$.',
       math: '\\begin{aligned}V_1&=-\\frac{\\rho_\\ell}{2\\pi\\epsilon_0}\\ln\\frac{a}{d}\\\\ V_2&=\\frac{\\rho_\\ell}{2\\pi\\epsilon_0}\\ln\\frac{a}{d}\\end{aligned}',
-      hide: ['dims'],
+      // the field is drawn in the cross-section plane z = 0: drop the ghost upper halves of the wires
+      hide: ['dims', 'wireGhost'],
       add: ['field'],
     },
     {

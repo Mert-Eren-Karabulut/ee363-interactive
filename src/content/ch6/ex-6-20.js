@@ -1,11 +1,10 @@
 // Example 6-20 (Cheng) — inductance of an air coaxial line from the stored magnetic energy.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, MU0 } from '../../engine/math.js';
-import { fixBuild } from './_b-helpers.js';
 
 const HALF = 1.3;
 
-export default fixBuild({
+export default {
   id: '6-20',
   section: '6-12.1',
   title: 'Coaxial-line inductance from stored energy',
@@ -17,24 +16,25 @@ This is the line of Example 6-16; here we use $L=2W_m/I^2$ instead of flux linka
     { id: 'a', label: 'a', min: 0.2, max: 0.8, step: 0.01, value: 0.42 },
     { id: 'b', label: 'b', min: 0.6, max: 2.0, step: 0.01, value: 1.25 },
   ],
-  camera: { position: [3.8, -3.9, 3.0], target: [0.1, 0, 0.3] },
+  camera: { position: [4.6, -4.7, 3.2], target: [0.2, 0, 0.1] },
 
   build(k, p) {
     const a = p.a, b = Math.max(p.b, a + 0.15);
     // energy density relative to its maximum at r = a:  w/w(a) = (r/a)² inside, (a/r)² between
     const w = (r) => (r <= a ? (r / a) ** 2 : r <= b ? (a / r) ** 2 : NaN);
+    // inner conductor: an opaque solid with the front quadrant (x > 0, y < 0) cut away (filled cut faces);
+    // the thin outer conductor is translucent and has the same opening (as in Example 6-16)
     const conductors = k.group(
-      k.cylinder([0, 0, -HALF], [0, 0, HALF], a, { color: '#c8834a', opacity: 0.35 }),
-      k.shell({ a: b, b: b + 0.035, phi0: 0, phi1: 1.5 * Math.PI, z0: -HALF, z1: HALF }, { color: COLORS.conductor, metal: true, opacity: 0.35 }),
+      k.shell({ a: 0, b: a, phi0: 0, phi1: 1.5 * Math.PI, z0: -HALF, z1: HALF }, { color: '#c8834a', metal: true }),
+      k.shell({ a: b, b: b + 0.035, phi0: 0, phi1: 1.5 * Math.PI, z0: -HALF, z1: HALF }, { color: COLORS.conductor, metal: true, opacity: 0.3, order: 3 }),
     );
     const current = k.group();
-    for (const [r, n] of [[0, 1], [0.6 * a, 5]]) for (let i = 0; i < n; i++) {
-      const ph = (2 * Math.PI * i) / n;
-      current.add(k.flow([[r * Math.cos(ph), r * Math.sin(ph), -HALF], [r * Math.cos(ph), r * Math.sin(ph), HALF]], { I: 1, count: 4, size: 0.028 }));
-    }
+    const fz = (x, y, I) => k.flow([[x, y, -HALF], [x, y, HALF]], { I, count: 4, size: 0.028 });
+    current.add(fz(0.012, -0.012, 1));
+    for (const f of [0.4, 0.8]) current.add(fz(f * a, -0.012, 1), fz(0.012, -f * a, 1));
     for (let i = 0; i < 9; i++) {
-      const ph = (1.5 * Math.PI * (i + 0.5)) / 9, r = b + 0.018;
-      current.add(k.flow([[r * Math.cos(ph), r * Math.sin(ph), -HALF], [r * Math.cos(ph), r * Math.sin(ph), HALF]], { I: -1, count: 4, size: 0.028 }));
+      const ph = (1.5 * Math.PI * (i + 0.5)) / 9, r = b + 0.05;
+      current.add(fz(r * Math.cos(ph), r * Math.sin(ph), -1));
     }
     const dims = k.group(
       k.dimension([0, 0, -HALF - 0.05], [a * Math.cos(-0.6), a * Math.sin(-0.6), -HALF - 0.05], 'a', { color: '#444' }),
@@ -51,8 +51,9 @@ This is the line of Example 6-16; here we use $L=2W_m/I^2$ instead of flux linka
     // energy density maps: end face and the meridian half-plane y = 0, x > 0
     const R = b + 0.02;
     const face = k.scalarPlane((q) => w(Math.hypot(q.x, q.y)), { origin: [-R, -R, HALF + 0.008], u: [2 * R, 0, 0], v: [0, 2 * R, 0], n: [120, 120], map: 'heat', range: [0, 1], holes: true, contours: [0.1, 0.25, 0.5, 0.75], contourColor: '#7a2e00' });
-    const side = k.scalarPlane((q) => w(Math.abs(q.x)), { origin: [0, -0.004, -HALF], u: [R, 0, 0], v: [0, 0, 2 * HALF], n: [100, 4], map: 'heat', range: [0, 1], holes: true });
-    k.legend('heat', [0, 1], 'w_m/w_m(a)');
+    const side = k.scalarPlane((q) => w(Math.abs(q.x)), { origin: [0, -0.014, -HALF], u: [R, 0, 0], v: [0, 0, 2 * HALF], n: [100, 4], map: 'heat', range: [0, 1], holes: true });
+    side.traverse((o) => { if (o.isMesh) o.renderOrder = 1e7; }); // in front of the conductor's cut face (caps use renderOrder ≥ 1000)
+    k.legend('heat', [0, 1], 'w_m/w_m(a)', { layer: 'energy' });
     const energy = k.group(face, side,
       k.label([a, 0, HALF + 0.05], '\\text{max at } r=a', { color: '#8f2d00', size: 14, offset: [60, 16] }));
 
@@ -82,7 +83,7 @@ This is the line of Example 6-16; here we use $L=2W_m/I^2$ instead of flux linka
       text: 'The colour shows $w_m=B^2/2\\mu_0$. It grows as $r^2$ inside the conductor, is largest at its surface, and falls as $1/r^2$ between the conductors. Outside the line $B=0$.',
       math: 'w_m=\\frac{B^2}{2\\mu_0}\\quad(\\mathrm{J/m^3})',
       show: ['axes', 'conductors', 'energy', 'dims'],
-      view: { position: [2.6, -3.0, 4.2], target: [0.1, 0, 0.6] },
+      view: { position: [3.3, -3.8, 4.4], target: [0.2, 0, 0.4] },
     },
     {
       title: 'Energy inside the inner conductor',
@@ -116,4 +117,4 @@ This is the line of Example 6-16; here we use $L=2W_m/I^2$ instead of flux linka
   },
 
   answer: "$$L'=\\frac{\\mu_0}{8\\pi}+\\frac{\\mu_0}{2\\pi}\\ln\\frac{b}{a}\\quad(\\mathrm{H/m})$$",
-});
+};

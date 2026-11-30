@@ -1,7 +1,7 @@
 // Lecture 4-7 — Boundary-value problems in spherical coordinates (no φ-variation): Legendre polynomials.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt } from '../../engine/math.js';
-import { legendre, graph } from './_helpers.js';
+import { legendre, graph, axesXZ } from './_helpers.js';
 
 const PTEX = ['1', '\\cos\\theta', '\\tfrac12(3\\cos^2\\theta-1)', '\\tfrac12(5\\cos^3\\theta-3\\cos\\theta)', '\\tfrac18(35\\cos^4\\theta-30\\cos^2\\theta+3)', '\\tfrac18(63\\cos^5\\theta-70\\cos^3\\theta+15\\cos\\theta)'];
 
@@ -44,7 +44,8 @@ Change $n$ to see $P_n(\\cos\\theta)$ painted on a sphere (red $>0$, blue $<0$; 
     const n = p.n;
     const s = k.sphere([0, 0, 0], 1, { segments: 96, rough: 0.55 });
     k.colorMesh(s, (x) => legendre(n, x.z / x.length()), { map: 'diverging', range: [-1, 1] });
-    k.legend('diverging', [-1, 1], 'P_n(\\cos\\theta)');
+    k.legend('diverging', [-1, 1], 'P_n(\\cos\\theta)', { layer: 'legSphere' });
+    k.legend('diverging', [-1, 1], 'V_n', { layer: 'slice' });
     const zs = zeros(n);
     const nodal = k.group(...zs.map((c) => {
       const th = Math.acos(c);
@@ -77,7 +78,7 @@ Change $n$ to see $P_n(\\cos\\theta)$ painted on a sphere (red $>0$, blue $<0$; 
       k.label([1.5, -0.02, 1.55], 'R^{-(n+1)}P_n', { color: '#222' }),
     );
 
-    return { axes: k.axes({ length: [1.5, 0.01, 1.6], labels: true }), legSphere, legGraph, slice };
+    return { axes: axesXZ(k, { lx: 1.25, lz: 1.6 }), legSphere, legGraph, slice };
   },
 
   steps: [
@@ -86,7 +87,8 @@ Change $n$ to see $P_n(\\cos\\theta)$ painted on a sphere (red $>0$, blue $<0$; 
       text: 'The general spherical case is involved, so we restrict ourselves to potentials independent of $\\phi$ (axial symmetry about $z$).',
       math: '\\begin{aligned}&\\frac{1}{R^2}\\frac{\\partial}{\\partial R}\\Big(R^2\\frac{\\partial V}{\\partial R}\\Big)\\\\&+\\frac{1}{R^2\\sin\\theta}\\frac{\\partial}{\\partial\\theta}\\Big(\\sin\\theta\\frac{\\partial V}{\\partial\\theta}\\Big)=0\\end{aligned}',
       show: ['axes', 'legSphere'],
-      view: 'home',
+      // the graph comes in step 4; until then frame the sphere
+      view: { position: [0.5, -6.4, 1.3], target: [0, 0, 0] },
     },
     {
       title: 'Separate: $V=\\Gamma(R)\\Theta(\\theta)$',
@@ -103,6 +105,7 @@ Change $n$ to see $P_n(\\cos\\theta)$ painted on a sphere (red $>0$, blue $<0$; 
       text: 'With $k^2=n(n+1)$ the $\\theta$-equation is Legendre’s equation. For the full range $0\\le\\theta\\le\\pi$ its solutions are the Legendre polynomials in $\\cos\\theta$. $P_n$ has $n$ zeros (black circles on the sphere). Change $n$.',
       math: '\\begin{aligned}&\\frac{d}{d\\theta}\\Big[\\sin\\theta\\frac{d\\Theta}{d\\theta}\\Big]+n(n+1)\\Theta\\sin\\theta=0\\\\&\\Rightarrow\\ \\Theta_n(\\theta)=P_n(\\cos\\theta)\\end{aligned}',
       show: ['axes', 'legSphere', 'legGraph'],
+      view: 'home',
     },
     {
       title: 'Product solutions',

@@ -87,17 +87,22 @@ Find the vector expression for the lineal velocity of a point $P$ on the disk at
       text: 'Let $\\mathbf{R}$ be the position vector of $P$ from $O$, at angle $\\theta$ from the axis. Then $d=R\\sin\\theta$.',
       math: '|\\mathbf{v}|=\\omega d=\\omega R\\sin\\theta',
       add: ['pos'],
+      // O lies below the disk: look from a lower angle and thin the disk so R is seen whole
+      style: { disk: { opacity: 0.45 } },
+      view: { position: [4.3, -4.7, 1.6], target: [0, 0, -0.05] },
     },
     {
       title: '$\\mathbf{v}$ is perpendicular to the plane of $\\boldsymbol{\\omega}$ and $\\mathbf{R}$',
       text: 'Wherever $P$ is, $\\mathbf{v}$ is normal to the plane containing $\\boldsymbol{\\omega}$ and $\\mathbf{R}$, and its magnitude is $\\omega R\\sin\\theta$ — exactly a cross product, with the right-hand rule giving the correct sense.',
       math: '\\mathbf{v}=\\boldsymbol{\\omega}\\times\\mathbf{R}',
       add: ['plane'],
+      style: { disk: { opacity: 0.45 } },
     },
     {
       title: 'Any origin on the axis works',
       text: 'Move $O$ with the slider $h$: $\\mathbf{R}$ and $\\theta$ change, but $R\\sin\\theta=d$ does not, so $\\mathbf{v}=\\boldsymbol{\\omega}\\times\\mathbf{R}$ is unchanged.',
       hide: ['plane'],
+      style: { disk: { opacity: 0.45 } },
     },
   ],
 

@@ -3,7 +3,7 @@
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
 import { colormap } from '../../engine/colormap.js';
-import { gridPoints, dots, plateZ, battery, sci, EPS0_SI, patchLabels } from './_helpers.js';
+import { gridPoints, dots, plateZ, battery, sci, EPS0_SI } from './_helpers.js';
 
 const HX = 1.25, HY = 0.9;
 
@@ -25,7 +25,6 @@ Find the stored electrostatic energy.`,
   camera: { position: [0.8, -6.6, 2.4], target: [-0.6, 0, 0.35] },
 
   build(k, p) {
-    patchLabels(k);
     const d = 0.32 * p.d + 0.25; // drawn gap (schematic)
     const t = 0.06;
     const E = p.V / (p.d * 1e-3);
@@ -36,8 +35,6 @@ Find the stored electrostatic energy.`,
     const xb = -HX - 1.0; // battery position
     const circuit = k.group(
       plateZ(k, [0, 0, -t / 2], HX, HY, t),
-      plateZ(k, [0, 0, d + t / 2], HX, HY, t),
-      k.box([-HX, -HY, 0], [HX, HY, d], { color: COLORS.dielectric, opacity: 0.16, depthWrite: false }),
       k.line([[-HX, 0, d + t / 2], [xb, 0, d + t / 2], [xb, 0, d / 2 + 0.06]], { color: '#333', width: 3 }),
       k.line([[-HX, 0, -t / 2], [xb, 0, -t / 2], [xb, 0, d / 2 - 0.06]], { color: '#333', width: 3 }),
       battery(k, [xb, 0, d / 2], { axis: [0, 0, 1], across: [1, 0, 0], size: 0.2, label: 'V' }),
@@ -45,6 +42,9 @@ Find the stored electrostatic energy.`,
       k.dimension([HX + 0.15, -HY, 0], [HX + 0.15, -HY, d], 'd', { color: '#444' }),
       k.label([HX - 0.25, -HY, d * 0.5], '\\epsilon', { color: '#1c7c63', size: 20 }),
     );
+    // upper plate and dielectric on their own layers (see-through plate / no colour mixing per step)
+    const upper = plateZ(k, [0, 0, d + t / 2], HX, HY, t);
+    const diel = k.box([-HX, -HY, 0], [HX, HY, d], { color: COLORS.dielectric, opacity: 0.16, depthWrite: false });
     const top = gridPoints([-HX + 0.12, -HY + 0.12, d - 0.035], [2 * HX - 0.24, 0, 0], [0, 2 * HY - 0.24, 0], 9, 5);
     const charges = k.group(
       dots(top, { r: 0.035, color: COLORS.pos }),
@@ -64,37 +64,41 @@ Find the stored electrostatic energy.`,
       k.label([0.75, -HY, d * 0.5], '\\text{volume } Sd', { color: '#8f2d00', size: 15 }),
     );
 
-    return { circuit, charges, field, volume };
+    return { circuit, top: upper, diel, charges, field, volume };
   },
 
   steps: [
     {
       title: 'Capacitor charged by a battery',
       text: 'With the d-c source connected, the upper plate is charged to $+Q$ and the lower to $-Q$. The fringing of the field at the edges is neglected.',
-      show: ['circuit', 'charges'],
+      show: ['circuit', 'top', 'diel', 'charges'],
     },
     {
       title: 'The field between the plates',
       text: 'Uniform over the plate and constant across the dielectric:',
       math: 'E=\\frac{V}{d}',
       add: ['field'],
+      style: { top: { opacity: 0.4 } },
     },
     {
       title: 'Energy from the field',
       text: 'Use Eq. (3-176b). The integrand is constant, so the integral is just $w_e$ times the volume $Sd$.',
       math: '\\begin{aligned}W_e&=\\frac12\\int_{V\'}\\epsilon E^2\\,dv=\\frac12\\int_{V\'}\\epsilon\\Big(\\frac Vd\\Big)^2dv\\\\&=\\frac12\\epsilon\\Big(\\frac Vd\\Big)^2(Sd)\\end{aligned}',
-      show: ['circuit', 'volume'],
+      show: ['circuit', 'top', 'volume'],
+      style: { top: { opacity: 0.4 } },
     },
     {
       title: 'Recognise the capacitance',
       text: 'The bracket is the capacitance of the parallel-plate capacitor, $C=\\epsilon S/d$ (Example 3-17).',
       math: 'W_e=\\frac12\\underbrace{\\Big(\\epsilon\\frac Sd\\Big)}_{C}V^2=\\frac12CV^2',
+      style: { top: { opacity: 0.4 } },
     },
     {
       title: 'Three equivalent forms',
       text: 'Since $Q=CV$. These hold for any two-conductor capacitor.',
       math: 'W_e=\\frac12CV^2=\\frac12QV=\\frac{Q^2}{2C}\\quad(\\mathrm{J})',
-      show: ['circuit', 'charges', 'field'],
+      show: ['circuit', 'top', 'diel', 'charges', 'field'],
+      style: { top: { opacity: 0.4 } },
     },
   ],
 

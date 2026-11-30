@@ -57,17 +57,17 @@ So $\\mathbf{A}$ points along the current. Its line integral around a closed pat
     };
     const BwL = k.group(
       ...[-0.8, 0.2, 1.0].map((z) => k.fieldLines(Bw, [0.35, 0.75, 1.3].map((r) => [r, 0, z]), { color: COLORS.B, width: 2.6, arrows: 3, step: 0.03, maxSteps: 900 })),
-      k.label([-0.75, -0.2, 1.0], '\\mathbf{B}=\\nabla\\times\\mathbf{A}', { color: COLORS.B }),
+      k.label([-1.35, 0.2, 1.6], '\\mathbf{B}=\\nabla\\times\\mathbf{A}', { color: COLORS.B }),
     );
 
     // ── long solenoid: flux = circulation of A ──
     const wpts = helix([0, 0, -HS], [0, 0, HS], AS * 1.03, 22, 20);
     const sol = k.group(
       k.cylinder([0, 0, -HS], [0, 0, HS], AS, { color: '#dfe7ef', opacity: 0.22, open: true }),
-      k.line(wpts, { color: COPPER, width: 2.4 }),
+      k.line(wpts, { color: COPPER, width: 1.8 }),
       k.flow(wpts, { count: 60, speed: 1.0, size: 0.028 }),
-      k.vectorField(() => V(0, 0, 1), [[0, 0, -0.9], [0.25, 0, 0.1], [-0.25, 0, 0.1], [0, 0.25, -0.5], [0, -0.25, 0.7]].map((q) => V(...q)), { color: COLORS.B, scale: 0.5, mode: 'unit' }),
-      k.label([0, 0, HS + 0.25], '\\mathbf{B}\\ \\text{inside only}', { color: COLORS.B }),
+      k.vectorField(() => V(0, 0, 1), [[0, 0, -0.9], [0.25, 0, 0.1], [-0.25, 0, 0.1], [0, 0.25, -0.5], [0, -0.25, 0.7]].map((q) => V(...q)), { color: COLORS.B, scale: 0.55, mode: 'unit', thickness: 0.95 }),
+      k.label([0.95, 0, HS + 0.2], '\\mathbf{B}\\ \\text{inside only}', { color: COLORS.B }),
     );
     const Aphi = (r) => (r < AS ? r / 2 : (AS * AS) / (2 * r)); // units μ0 n I
     const Asol = (x) => fromCyl(x, 0, Aphi(Math.hypot(x.x, x.y)), 0);

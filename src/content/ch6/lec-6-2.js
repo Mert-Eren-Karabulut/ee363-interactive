@@ -83,10 +83,10 @@ Move the irregular path $C_2$ with the slider $d$ and watch its circulation.`,
     const bar = (x, z0, z1) => {
       const zm = (z0 + z1) / 2;
       return k.group(
-        k.box([x - 0.16, -0.16, zm], [x + 0.16, 0.16, z1], { color: COLORS.pos, opacity: 0.9 }),
-        k.box([x - 0.16, -0.16, z0], [x + 0.16, 0.16, zm], { color: COLORS.neg, opacity: 0.9 }),
-        k.label([x, 0, z1 - 0.12], 'N', { plain: true, bg: 'none', cls: 'sign' }),
-        k.label([x, 0, z0 + 0.12], 'S', { plain: true, bg: 'none', cls: 'sign' }),
+        k.box([x - 0.16, -0.16, zm], [x + 0.16, 0.16, z1], { color: COLORS.pos }),
+        k.box([x - 0.16, -0.16, z0], [x + 0.16, 0.16, zm], { color: COLORS.neg }),
+        k.label([x, -0.17, z1 - 0.12], 'N', { plain: true, bg: 'none', cls: 'sign', occlude: true }),
+        k.label([x, -0.17, z0 + 0.12], 'S', { plain: true, bg: 'none', cls: 'sign', occlude: true }),
       );
     };
     const X0 = -3.4;
@@ -115,6 +115,7 @@ Move the irregular path $C_2$ with the slider $d$ and watch its circulation.`,
       text: 'Every flux line that enters a closed surface also leaves it. The net outward flux is zero: there are no magnetic flow sources (no magnetic charges).',
       math: '\\nabla\\cdot\\mathbf{B}=0\\;\\xrightarrow{\\text{div. thm.}}\\;\\oint_S\\mathbf{B}\\cdot d\\mathbf{s}=0',
       add: ['surf'],
+      style: { lines: { opacity: 0.45 } },
       view: { position: [3.4, -3.6, 2.4], target: [0.9, 0, 0.3] },
     },
     {

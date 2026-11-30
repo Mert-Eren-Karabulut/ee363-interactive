@@ -2,7 +2,7 @@
 // (a) by Gauss's law, (b) by pairs of elementary cones (solid angle argument).
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { fan, spherePoints, dots, patchLabels } from './_helpers.js';
+import { fan, spherePoints, dots } from './_helpers.js';
 
 const B = 1.3; // shell radius
 const BETA = 0.13; // half-angle of the (exaggerated) elementary cone
@@ -37,7 +37,6 @@ Solve it in two ways: (a) with Gauss's law, (b) with Coulomb's law and pairs of 
   camera: { position: [0.5, -5.4, 1.1], target: [0, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const { P, u, h1, h2, cosA } = geom(p);
     const shell = k.group(
       k.sphere([0, 0, 0], B, { color: COLORS.pos, opacity: 0.1, depthWrite: false }),
@@ -76,15 +75,16 @@ Solve it in two ways: (a) with Gauss's law, (b) with Coulomb's law and pairs of 
       k.line([h1.X, h2.X], { color: '#666', width: 1.5, dashed: true, dash: 0.06, gap: 0.05 }),
       k.label(h1.X.clone().multiplyScalar(1.1), 'ds_1', { color: COLORS.diff }),
       k.label(h2.X.clone().multiplyScalar(1.1), 'ds_2', { color: COLORS.diff }),
-      k.label(P.clone().lerp(h1.X, 0.55), 'r_1', { color: '#444', offset: [0, 16] }),
-      k.label(P.clone().lerp(h2.X, 0.55), 'r_2', { color: '#444', offset: [0, 16] }),
-      k.label(P.clone().addScaledVector(u, 0.32), 'd\\Omega', { color: COLORS.diff, offset: [0, -18] }),
+      // r and dΩ labels above the chord, the dE labels (next step) below it
+      k.label(P.clone().lerp(h1.X, 0.6), 'r_1', { color: '#444', offset: [0, 20] }),
+      k.label(P.clone().lerp(h2.X, 0.55), 'r_2', { color: '#444', offset: [0, 20] }),
+      k.label(P.clone().addScaledVector(u, -0.24), 'd\\Omega', { color: COLORS.diff, offset: [0, 22] }),
     );
     // contributions at P: equal and opposite
-    const L = 0.6;
+    const L = 0.45;
     const dE = k.group(
-      k.arrow(P, u.clone().multiplyScalar(-L), { color: COLORS.E, glow: true, head: 0.14, label: 'd\\mathbf{E}_1', labelOffset: [0, -18] }),
-      k.arrow(P, u.clone().multiplyScalar(L), { color: COLORS.E, glow: true, head: 0.14, label: 'd\\mathbf{E}_2', labelOffset: [-6, 24] }),
+      k.arrow(P, u.clone().multiplyScalar(-L), { color: COLORS.E, glow: true, head: 0.14, shaft: 0.03, label: 'd\\mathbf{E}_1', labelOffset: [0, -22] }),
+      k.arrow(P, u.clone().multiplyScalar(L), { color: COLORS.E, glow: true, head: 0.14, shaft: 0.03, label: 'd\\mathbf{E}_2', labelOffset: [0, -22] }),
     );
     // angle α between the chord and the normal at ds1
     const n1 = h1.X.clone().normalize();
@@ -110,23 +110,27 @@ Solve it in two ways: (a) with Gauss's law, (b) with Coulomb's law and pairs of 
       text: 'Draw any closed surface $S$ inside the hollow shell. It encloses no charge, and since the surface is arbitrary, $\\mathbf{E}=0$ everywhere inside.',
       math: '\\oint_S\\mathbf{E}\\cdot d\\mathbf{s}=\\frac{Q_{\\text{enc}}}{\\epsilon_0}=0\\;\\Rightarrow\\;\\mathbf{E}=0',
       add: ['gauss'],
+      style: { shell: { opacity: 0.6 } },
     },
     {
       title: '(b) A pair of elementary cones',
       text: 'Cones of solid angle $d\\Omega$ with vertex at $P$ extend both ways and cut the shell in $ds_1$ and $ds_2$, at distances $r_1$ and $r_2$ (the cones are exaggerated here).',
       show: ['axes', 'shell', 'pt', 'cones'],
+      style: { shell: { opacity: 0.6 } },
     },
     {
       title: 'Their fields at $P$',
       text: 'The two patches push a positive test charge in opposite directions:',
       math: 'dE=\\frac{\\rho_s}{4\\pi\\epsilon_0}\\Big(\\frac{ds_1}{r_1^2}-\\frac{ds_2}{r_2^2}\\Big)',
       add: ['dE'],
+      style: { shell: { opacity: 0.5 }, cones: { opacity: 0.55 } },
     },
     {
       title: 'Same solid angle on both sides',
       text: 'The chord makes the same angle $\\alpha$ with the normal at both ends. So the two terms are equal and the pair contributes nothing. Every pair cancels: $\\mathbf{E}=0$.',
       math: '\\begin{aligned}d\\Omega&=\\frac{ds_1}{r_1^2}\\cos\\alpha=\\frac{ds_2}{r_2^2}\\cos\\alpha\\\\ dE&=\\frac{\\rho_s}{4\\pi\\epsilon_0}\\Big(\\frac{d\\Omega}{\\cos\\alpha}-\\frac{d\\Omega}{\\cos\\alpha}\\Big)=0\\end{aligned}',
       add: ['alpha'],
+      style: { shell: { opacity: 0.5 } },
     },
     {
       title: 'It works only for $1/R^2$',

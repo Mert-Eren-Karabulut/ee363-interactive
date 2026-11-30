@@ -3,7 +3,7 @@
 // Sphere (radius a) centred at (−c, 0); grounded plane x = 0.
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE, fmt } from '../../engine/math.js';
-import { cy, chengAxes, imageCharge } from './_helpers.js';
+import { cy, chengAxes, imageCharge, IMAGE_ORDER } from './_helpers.js';
 
 const C = 1.5; // c in scene units
 
@@ -41,10 +41,10 @@ Use $N$ to add image pairs: the colour on the sphere shows how far its potential
   build(k, p) {
     const a = p.a * C, N = p.N;
     const plane = k.group(
-      k.box(cy(0, -1.9, 1.6), cy(0.08, 1.9, -1.6), { color: COLORS.conductor, metal: true, opacity: 0.8 }),
+      k.box(cy(0, -1.9, 1.6), cy(0.08, 1.9, -1.6), { color: COLORS.conductor, metal: true }),
       k.label(cy(0.45, 1.75, 0), 'V=0', { color: '#333' }),
     );
-    const sphere = k.sphere(cy(-C, 0), a, { color: COLORS.conductor, metal: true, opacity: 0.4, segments: 64 });
+    const sphere = k.sphere(cy(-C, 0), a, { color: COLORS.conductor, metal: true, segments: 64 });
     const dims = k.group(k.dimension(cy(-C, -a - 0.3), cy(0, -a - 0.3), 'c', { color: '#333' }));
 
     const charges = (n) => {
@@ -57,19 +57,21 @@ Use $N$ to add image pairs: the colour on the sphere shows how far its potential
     };
     const markers = (cs) => k.group(...cs.map((c) => {
       const r = 0.035 + 0.075 * Math.cbrt(Math.abs(c.q));
-      const g = imageCharge(k, c.p, c.q, { r, opacity: c.n === 0 && c.q > 0 ? 1 : 0.7 });
+      const g = imageCharge(k, c.p, c.q, { r, opacity: c.n === 0 && c.q > 0 ? 1 : 0.7, order: IMAGE_ORDER });
       if (c.n < 2) g.add(k.label(V(...c.p), `${c.q < 0 ? '-' : ''}Q_${c.n}`, { color: c.q > 0 ? COLORS.pos : COLORS.neg, offset: c.n === 0 ? [0, 24] : [0, -26] }));
       return g;
     }));
 
     // potential on the sphere relative to V0 = Q0/(4πε0 a)
-    const colourSphere = (cs) => {
+    const colourSphere = (cs, cut = true) => {
       const s = k.sphere(cy(-C, 0), a * 1.002, { segments: 64, rough: 0.5 });
       k.colorMesh(s, (x) => cs.reduce((sum, c) => sum + c.q / x.distanceTo(V(...c.p)), 0) * a - 1, { map: 'diverging', range: [-0.6, 0.6] });
-      return s;
+      // cut away the upper front quarter (filled cut faces) so the images inside the sphere are visible
+      if (!cut) return s;
+      return k.section(s, { remove: [{ normal: [0, -1, 0], point: [-C, 0.13, 0] }, { normal: [0, 0, 1], point: [-C, 0, -0.13] }], cap: '#adb5bd' });
     };
     const cs1 = charges(1), csN = charges(N);
-    k.legend('diverging', [-0.6, 0.6], '(V-V_0)/V_0');
+    for (const layer of ['sph1', 'sphN', 'sphNfull']) k.legend('diverging', [-0.6, 0.6], '(V-V_0)/V_0', { layer });
 
     // field lines (with N pairs) from the sphere to the plane, in the Cheng xy-plane
     const E = pointChargesE(csN);
@@ -90,7 +92,7 @@ Use $N$ to add image pairs: the colour on the sphere shows how far its potential
       plane, sphere, dims,
       q0: markers(cs1.slice(0, 1)), pair1: markers(cs1.slice(1)),
       images: markers(csN),
-      sph1: colourSphere(cs1), sphN: colourSphere(csN),
+      sph1: colourSphere(cs1), sphN: colourSphere(csN), sphNfull: colourSphere(csN, false),
       lines, equip,
     };
   },
@@ -106,27 +108,31 @@ Use $N$ to add image pairs: the colour on the sphere shows how far its potential
       title: '$Q_0$ and its image $-Q_0$',
       text: 'A charge $Q_0$ at the centre makes the sphere equipotential by itself. To make the plane $V=0$ we need $-Q_0$ at $(c,0)$ — but then the sphere is no longer an equipotential (the colour on the sphere shows $(V-V_0)/V_0$).',
       show: ['axes', 'plane', 'q0', 'pair1', 'sph1'],
+      style: { plane: { opacity: 0.3 } },
     },
     {
       title: 'Successive images',
       text: 'The image of $-Q_0$ in the sphere is $Q_1=(a/2c)Q_0$ at $-c+a^2/2c$ (Eqs. 4-65, 4-66). It spoils the plane, so it needs $-Q_1$ behind the plane, and so on. Increase $N$: the sphere becomes an equipotential.',
       math: 'Q_1=\\frac{a}{2c}Q_0=\\alpha Q_0,\\qquad Q_2=\\frac{\\alpha^2}{1-\\alpha^2}Q_0',
       show: ['axes', 'plane', 'images', 'sphN'],
+      style: { plane: { opacity: 0.3 } },
     },
     {
       title: 'Total charge and potential',
+      style: { plane: { opacity: 0.3 } },
       text: 'The pairs $(-Q_0,Q_1),(-Q_1,Q_2),\\dots$ give zero potential on the sphere, so only $Q_0$ sets its potential. The series converges quickly ($\\alpha<1/2$).',
       math: '\\begin{aligned}Q&=Q_0\\Big(1+\\alpha+\\frac{\\alpha^2}{1-\\alpha^2}+\\cdots\\Big)\\\\ V_0&=\\frac{Q_0}{4\\pi\\epsilon_0a}\\end{aligned}',
     },
     {
       title: 'Capacitance',
+      style: { plane: { opacity: 0.3 } },
       text: 'Larger than the capacitance $4\\pi\\epsilon_0a$ of an isolated sphere, as expected: the nearby plane pulls more charge onto the sphere for the same potential.',
       math: 'C=\\frac{Q}{V_0}=4\\pi\\epsilon_0a\\Big(1+\\alpha+\\frac{\\alpha^2}{1-\\alpha^2}+\\cdots\\Big)',
     },
     {
       title: 'Field between sphere and plane',
       text: 'With the image charges, $V$ and $\\mathbf{E}$ are found anywhere between the sphere and the plane. The lines leave the sphere normally — crowded on the side facing the plane — and end normally on the plane.',
-      show: ['axes', 'plane', 'sphN', 'lines', 'equip'],
+      show: ['axes', 'plane', 'sphNfull', 'lines', 'equip'],
     },
   ],
 

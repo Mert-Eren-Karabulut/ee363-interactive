@@ -1,13 +1,12 @@
 // Example 6-23 (Cheng) — lifting force of an electromagnet by virtual displacement.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt, fmtSI, MU0 } from '../../engine/math.js';
-import { fixBuild } from './_b-helpers.js';
 
 const W = 0.4;   // leg width (scene)
 const XL = 1.2;  // half-width of the core
 const D = 0.25;  // half-depth (y in the scene)
 
-export default fixBuild({
+export default {
   id: '6-23',
   section: '6-13.3',
   title: 'Lifting force of an electromagnet',
@@ -25,9 +24,9 @@ export default fixBuild({
   build(k, p) {
     const g = 0.08 + p.y * 0.06; // drawn gap
     const core = k.group(
-      k.box([-XL, -D, 0.8], [XL, D, 0.8 + W], { color: '#a1887f', opacity: 0.85 }),
-      k.box([-XL, -D, 0], [-XL + W, D, 0.8], { color: '#a1887f', opacity: 0.85 }),
-      k.box([XL - W, -D, 0], [XL, D, 0.8], { color: '#a1887f', opacity: 0.85 }),
+      k.box([-XL, -D, 0.8], [XL, D, 0.8 + W], { color: '#a1887f' }),
+      k.box([-XL, -D, 0], [-XL + W, D, 0.8], { color: '#a1887f' }),
+      k.box([XL - W, -D, 0], [XL, D, 0.8], { color: '#a1887f' }),
     );
     const zc = 0.8 + W / 2;
     const coilPts = [];
@@ -40,8 +39,8 @@ export default fixBuild({
       k.flow(coilPts, { I: 1, count: 40, size: 0.028, speed: 1 }),
       k.label([0, -D - 0.1, zc + W / 2 + 0.25], 'N\\ \\text{turns},\\ I', { color: '#8a4b12' }),
     );
-    const arm = (dz, o = {}) => k.box([-XL, -D, -g - W - dz], [XL, D, -g - dz], { color: o.color ?? '#7d6b5d', opacity: o.opacity ?? 0.9 });
-    const armature = k.group(arm(0), k.label([0, -D, -g - W / 2], '\\text{armature}', { color: '#fff', bg: 'none', size: 15 }));
+    const arm = (dz, o = {}) => k.box([-XL, -D, -g - W - dz], [XL, D, -g - dz], { color: o.color ?? '#7d6b5d', opacity: o.opacity ?? 1 });
+    const armature = k.group(arm(0), k.label([0, -D, -g - W / 2], '\\text{armature}', { color: '#fff', bg: 'none', size: 15, occlude: true }));
     const dy = 0.12;
     const moved = k.group(
       k.box([-XL, -D, -g - W - dy], [XL, D, -g - dy], { color: '#7d6b5d', opacity: 0.25 }),
@@ -87,7 +86,7 @@ export default fixBuild({
       text: 'Each gap gains a volume $S\\,dy$ with energy density $B^2/2\\mu_0$ (Eq. 6-172b), $B=\\Phi/S$:',
       math: 'dW_m=d(W_m)_{\\text{air gap}}=2\\Big(\\frac{B^2}{2\\mu_0}S\\,dy\\Big)=\\frac{\\Phi^2}{\\mu_0S}\\,dy',
       add: ['extra'],
-      view: { position: [0.5, -4.4, 0.1], target: [0, 0, -0.1] },
+      view: { position: [0.5, -5.0, 0.2], target: [0, 0, -0.05] },
     },
     {
       title: 'The lifting force',
@@ -115,4 +114,4 @@ export default fixBuild({
   },
 
   answer: '$$\\mathbf{F}_\\Phi=-\\mathbf{a}_y\\frac{\\Phi^2}{\\mu_0S}\\quad(\\mathrm{N})$$ a force of attraction that tends to close the air gaps; at constant $\\Phi$ it does not depend on the gap length.',
-});
+};

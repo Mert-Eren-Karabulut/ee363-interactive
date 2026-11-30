@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt } from '../../engine/math.js';
-import { loopWire, fixBuild } from './_b-helpers.js';
+import { loopWire } from './_b-helpers.js';
 
 const I = 1; // A
 
@@ -11,7 +11,7 @@ function corners(b1, b2) {
   return [V(-b1 / 2, b2 / 2, 0), V(b1 / 2, b2 / 2, 0), V(b1 / 2, -b2 / 2, 0), V(-b1 / 2, -b2 / 2, 0)];
 }
 
-export default fixBuild({
+export default {
   id: '6-22',
   section: '6-13.2',
   title: 'Force and torque on a rectangular loop',
@@ -26,7 +26,7 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
     { id: 'b1', label: 'b_1', min: 0.6, max: 2.4, step: 0.05, value: 1.8, unit: '\\text{m}' },
     { id: 'b2', label: 'b_2', min: 0.6, max: 2.0, step: 0.05, value: 1.2, unit: '\\text{m}' },
   ],
-  camera: { position: [2.7, -3.6, 2.7], target: [0, 0, 0.1] },
+  camera: { position: [3.2, -4.3, 3.0], target: [0, 0, 0.05] },
 
   build(k, p) {
     const { Bx, By, Bz, b1, b2 } = p;
@@ -53,7 +53,7 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
     for (const x of [-1.6, 0, 1.6]) for (const y of [-1.3, 0, 1.3]) for (const z of [-0.9, 0.9]) pts.push(V(x, y, z));
     const Bmag = Bv.length() || 1;
     const field = k.group(
-      k.vectorField(() => Bv.clone(), pts, { color: COLORS.B, scale: 0.55, mode: 'unit', opacity: 0.55 }),
+      k.vectorField(() => Bv.clone(), pts, { color: COLORS.B, scale: 0.45, mode: 'unit', opacity: 0.45 }),
       k.label(V(1.6, 1.3, 0.9).addScaledVector(Bv, 0.6 / Bmag), '\\mathbf{B}', { color: COLORS.B }),
     );
     const O = V(0, 0, 0);
@@ -119,6 +119,7 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
       math: '\\mathbf{F}_1=Ib_1\\mathbf{a}_x\\times(\\mathbf{a}_xB_x+\\mathbf{a}_yB_y)=\\mathbf{a}_zIb_1B_y=-\\mathbf{F}_3,\\quad \\mathbf{F}_2=Ib_2(-\\mathbf{a}_y)\\times(\\cdots)=\\mathbf{a}_zIb_2B_x=-\\mathbf{F}_4',
       text: 'These are normal to the loop: equal and opposite on opposite sides.',
       show: ['axes', 'loop', 'dims', 'Fpar', 'decomp'],
+      dim: ['decomp'],
       view: 'home',
     },
     {
@@ -132,6 +133,7 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
       text: 'The loop’s magnetic moment is $\\mathbf{m}=-\\mathbf{a}_zIb_1b_2$ (clockwise current). The result is exactly $\\mathbf{m}\\times\\mathbf{B}$ — Eq. (6-195), derived for a circular loop, holds for a rectangular one too (for any planar loop in a uniform field).',
       math: '\\mathbf{T}=\\mathbf{T}_{13}+\\mathbf{T}_{24}=Ib_1b_2(\\mathbf{a}_xB_y-\\mathbf{a}_yB_x)=\\mathbf{m}\\times\\mathbf{B}',
       show: ['axes', 'loop', 'torque', 'mArrow', 'field'],
+      dim: ['field'],
     },
     {
       title: 'Let the loop turn',
@@ -162,4 +164,4 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
   },
 
   answer: '$$\\mathbf{F}=0,\\qquad \\mathbf{T}=Ib_1b_2(\\mathbf{a}_xB_y-\\mathbf{a}_yB_x)=\\mathbf{m}\\times\\mathbf{B}\\quad(\\mathrm{N\\cdot m}),\\quad \\mathbf{m}=-\\mathbf{a}_zIb_1b_2$$',
-});
+};

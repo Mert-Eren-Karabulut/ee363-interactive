@@ -55,9 +55,9 @@ Move and tilt $C_2$ with the sliders and watch $L_{12}$ change.`,
     // B1 field lines in two meridian planes
     const seeds = [];
     for (const phi of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) {
-      for (const r of [0.12, 0.4, 0.65, 1.15, 1.45]) seeds.push([r * Math.cos(phi), r * Math.sin(phi), 0]);
+      for (const r of [0.15, 0.45, 1.25]) seeds.push([r * Math.cos(phi), r * Math.sin(phi), 0]);
     }
-    const lines = k.fieldLines(B1, seeds, { color: COLORS.B, width: 2, step: 0.03, maxSteps: 900, arrows: 2, bounds: [[-4, -4, -3], [4, 4, 4]] });
+    const lines = k.fieldLines(B1, seeds, { color: COLORS.B, width: 2.4, step: 0.03, maxSteps: 900, arrows: 2, bounds: [[-4, -4, -3], [4, 4, 4]] });
 
     // turns of coil 2 (stacked slightly along its normal)
     const turns = [];
@@ -99,9 +99,9 @@ Move and tilt $C_2$ with the sliders and watch $L_{12}$ change.`,
   steps: [
     { title: 'Two circuits', text: 'Loop $C_1$ carries a steady current $I_1$; loop $C_2$ is nearby.', show: ['axes', 'C1', 'C2'] },
     { title: 'Field of $I_1$', text: 'From the Biot–Savart law, $\\mathbf{B}_1$ is proportional to $I_1$. Its field lines are closed loops around the wire.', math: '\\mathbf{B}_1=\\frac{\\mu_0 I_1}{4\\pi}\\oint_{C_1}\\frac{d\\boldsymbol{\\ell}_1\\times\\mathbf{a}_R}{R^2}', add: ['B1lines'] },
-    { title: 'Mutual flux through $S_2$', text: 'Only the part of $\\mathbf{B}_1$ that passes through $S_2$ counts. Tilt $C_2$ with the slider: when its normal is perpendicular to $\\mathbf{B}_1$ the flux drops.', math: '\\Phi_{12}=\\int_{S_2}\\mathbf{B}_1\\cdot d\\mathbf{s}_2', add: ['S2'] },
-    { title: 'Flux linkage and mutual inductance', text: 'With $N_2$ turns, the flux links the circuit $N_2$ times.', math: '\\Lambda_{12}=N_2\\Phi_{12},\\qquad L_{12}=\\frac{\\Lambda_{12}}{I_1}\\ (\\mathrm{H})' },
-    { title: 'Self-inductance', text: 'The flux of $\\mathbf{B}_1$ through its own loop $S_1$ gives the self-inductance.', math: 'L_{11}=\\frac{\\Lambda_{11}}{I_1}=\\frac{N_1}{I_1}\\int_{S_1}\\mathbf{B}_1\\cdot d\\mathbf{s}_1', hide: ['S2'], add: ['S1'] },
+    { title: 'Mutual flux through $S_2$', text: 'Only the part of $\\mathbf{B}_1$ that passes through $S_2$ counts. Tilt $C_2$ with the slider: when its normal is perpendicular to $\\mathbf{B}_1$ the flux drops.', math: '\\Phi_{12}=\\int_{S_2}\\mathbf{B}_1\\cdot d\\mathbf{s}_2', add: ['S2'], style: { B1lines: { opacity: 0.5 } } },
+    { title: 'Flux linkage and mutual inductance', text: 'With $N_2$ turns, the flux links the circuit $N_2$ times.', math: '\\Lambda_{12}=N_2\\Phi_{12},\\qquad L_{12}=\\frac{\\Lambda_{12}}{I_1}\\ (\\mathrm{H})', style: { B1lines: { opacity: 0.5 } } },
+    { title: 'Self-inductance', text: 'The flux of $\\mathbf{B}_1$ through its own loop $S_1$ gives the self-inductance.', math: 'L_{11}=\\frac{\\Lambda_{11}}{I_1}=\\frac{N_1}{I_1}\\int_{S_1}\\mathbf{B}_1\\cdot d\\mathbf{s}_1', hide: ['S2'], add: ['S1'], style: { B1lines: { opacity: 0.5 } } },
     {
       title: 'Procedure for finding $L$',
       text: '- Choose a coordinate system suited to the geometry.\n- Assume a current $I$ in the conducting wire.\n- Find $\\mathbf{B}$ from $I$ (Ampère’s law if symmetric, otherwise Biot–Savart).\n- Find the flux linking each turn, $\\Phi=\\int_S\\mathbf{B}\\cdot d\\mathbf{s}$.\n- Find the flux linkage $\\Lambda=N\\Phi$.\n- Divide: $L=\\Lambda/I$.',

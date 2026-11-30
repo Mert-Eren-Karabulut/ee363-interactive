@@ -49,19 +49,20 @@ Here a *flow source* $g$ (red core, left) and a *vortex source* $G$ (violet core
       k.label(VTX.clone().add(V(0, -0.5, 0)), '\\mathbf{G}=\\nabla\\times\\mathbf{F}', { color: COLORS.M, size: 15 }));
 
     const lineOpts = { width: 2.4, step: 0.03, maxSteps: 500, arrows: 2, bounds, closeLoops: true };
-    const iLines = Math.abs(p.g) > 0.01 ? k.fieldLines(fi, circSeeds(SRC, 0.25, 14), { ...lineOpts, color: COLORS.E, direction: p.g > 0 ? 'forward' : 'backward' }) : k.group();
-    const sLines = Math.abs(p.G) > 0.01 ? k.fieldLines(fs, [0.2, 0.45, 0.75, 1.1, 1.5].map((r) => VTX.clone().add(V(r, 0, 0))), { ...lineOpts, color: COLORS.M, arrows: 3 }) : k.group();
+    // built by functions: an Object3D has only one parent, so each layer needs its own copy
+    const iLines = () => (Math.abs(p.g) > 0.01 ? k.fieldLines(fi, circSeeds(SRC, 0.25, 14), { ...lineOpts, color: COLORS.E, direction: p.g > 0 ? 'forward' : 'backward' }) : k.group());
+    const sLines = () => (Math.abs(p.G) > 0.01 ? k.fieldLines(fs, [0.2, 0.45, 0.75, 1.1, 1.5].map((r) => VTX.clone().add(V(r, 0, 0))), { ...lineOpts, color: COLORS.M, arrows: 3 }) : k.group());
     const seedsF = [...circSeeds(SRC, 0.25, 12), ...[0.35, 0.8, 1.3].map((r) => VTX.clone().add(V(0, r, 0)))];
     const sumLines = k.fieldLines(F, seedsF, { ...lineOpts, color: '#212529', direction: 'both' });
 
     return {
       cores,
-      Fi: k.group(k.vectorField(fi, pts, { color: COLORS.E, scale: 0.28, mode: 'log', max: 0.4, opacity: 0.7 }), iLines,
+      Fi: k.group(k.vectorField(fi, pts, { color: COLORS.E, scale: 0.28, mode: 'log', max: 0.4, opacity: 0.7 }), iLines(),
         k.label(V(-2.2, 1.85, 0), '\\mathbf{F}_i=-\\nabla V', { color: COLORS.E })),
-      Fs: k.group(k.vectorField(fs, pts, { color: COLORS.M, scale: 0.28, mode: 'log', max: 0.4, opacity: 0.7 }), sLines,
+      Fs: k.group(k.vectorField(fs, pts, { color: COLORS.M, scale: 0.28, mode: 'log', max: 0.4, opacity: 0.7 }), sLines(),
         k.label(V(2.2, 1.85, 0), '\\mathbf{F}_s=\\nabla\\times\\mathbf{A}', { color: COLORS.M })),
-      FiLines: k.group(iLines, k.label(V(-2.2, 1.85, 0), '\\mathbf{F}_i=-\\nabla V', { color: COLORS.E })),
-      FsLines: k.group(sLines, k.label(V(2.2, 1.85, 0), '\\mathbf{F}_s=\\nabla\\times\\mathbf{A}', { color: COLORS.M })),
+      FiLines: k.group(iLines(), k.label(V(-2.2, 1.85, 0), '\\mathbf{F}_i=-\\nabla V', { color: COLORS.E })),
+      FsLines: k.group(sLines(), k.label(V(2.2, 1.85, 0), '\\mathbf{F}_s=\\nabla\\times\\mathbf{A}', { color: COLORS.M })),
       F: k.group(k.vectorField(F, pts, { color: '#495057', scale: 0.28, mode: 'log', max: 0.4, opacity: 0.8 }), sumLines,
         k.label(V(0, 1.85, 0), '\\mathbf{F}=\\mathbf{F}_i+\\mathbf{F}_s', { color: '#212529' })),
     };

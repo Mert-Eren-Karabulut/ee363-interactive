@@ -3,7 +3,7 @@
 // drawn on the back walls; and the hyperbolic/exponential functions of Fig. 4-14.
 import { COLORS } from '../../engine/colors.js';
 import { fmt } from '../../engine/math.js';
-import { graph } from './_helpers.js';
+import { graph, surfaceGrid } from './_helpers.js';
 
 const W = 2.4; // x and y range [0, W]
 
@@ -46,8 +46,12 @@ Pick a product solution: if it oscillates in one direction it must be hyperbolic
     for (let i = 0; i <= 200; i++) { const t = (W * i) / 200; mx = Math.max(mx, Math.abs(Xf(t))); my = Math.max(my, Math.abs(Yf(t))); }
     const zs = 1.2;
     const f = (x, y) => (Xf(x) / mx) * (Yf(y) / my);
-    const surf = k.surfacePlot(f, { x: [0, W], y: [0, W], n: [60, 60], zScale: zs, map: 'diverging', range: [-1, 1], opacity: 0.92 });
-    k.legend('diverging', [-1, 1], 'V\\ (\\text{normalised})');
+    // opaque surface + a light grid on it (the near-zero part is white and would vanish into the background)
+    const surf = k.group(
+      k.surfacePlot(f, { x: [0, W], y: [0, W], n: [60, 60], zScale: zs, map: 'diverging', range: [-1, 1], opacity: 1 }),
+      surfaceGrid(k, f, { x: [0, W], y: [0, W], nx: 8, ny: 8, zScale: zs, z0: 0.008, color: '#495057', opacity: 0.35, width: 1.2 }),
+    );
+    k.legend('diverging', [-1, 1], 'V\\ (\\text{normalised})', { layer: 'surf' });
 
     // the two factors, drawn on the walls y = W (X(x)) and x = 0 (Y(y))
     const factors = k.group(

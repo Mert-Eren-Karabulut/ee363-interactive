@@ -201,10 +201,16 @@ export function lineCharge(k, p0, p1, sign, { radius = 0.035, label, labelOffset
   return g;
 }
 
-/** Signed image-charge marker: like k.charge but translucent with a dashed ring (to tell images apart). */
-export function imageCharge(k, pos, q, { r = 0.12, label, opacity = 0.55 } = {}) {
+/**
+ * Signed image-charge marker: like k.charge but translucent (to tell images apart).
+ * `order` (renderOrder): pass a large value (e.g. IMAGE_ORDER) when the image sits in front of the
+ * filled cut face of a k.section solid — the caps are drawn late, and a translucent ball drawn
+ * before them would be painted over.
+ */
+export const IMAGE_ORDER = 1e7;
+export function imageCharge(k, pos, q, { r = 0.12, label, opacity = 0.55, order } = {}) {
   const col = q >= 0 ? COLORS.pos : COLORS.neg;
-  const g = k.group(k.sphere(pos, r, { color: col, opacity }));
+  const g = k.group(k.sphere(pos, r, { color: col, opacity, order }));
   g.add(k.label(toV(pos), q >= 0 ? '+' : '−', { plain: true, cls: 'sign', color: '#fff', bg: 'none' }));
   if (label) g.add(k.label(toV(pos).add(V(0, 0, r * 2.2)), label, { color: col }));
   return g;
@@ -224,3 +230,35 @@ export function linesE(cs) {
   };
 }
 export const linesV = (cs) => (x, y) => cs.reduce((s, c) => s - c.l * 0.5 * Math.log((x - c.x) ** 2 + (y - c.y) ** 2 + 1e-12), 0);
+
+/** k.axes with only the x- and z-axes (for scenes drawn in the xz-plane; no stray y-arrowhead at the origin). */
+export function axesXZ(k, { lx = 2, lz = 2, labels = true } = {}) {
+  const g = k.axes({ length: [lx, 0.01, lz], labels });
+  // k.axes adds [line, head, label] per axis in the order x, y, z
+  const per = labels ? 3 : 2;
+  g.children.slice(per, 2 * per).forEach((o) => g.remove(o));
+  // axis letters hide behind solids (spheres) when the scene is turned
+  g.traverse((o) => { if (o.isCSS2DObject) o.userData.occlude = true; });
+  return g;
+}
+
+/**
+ * Solid conducting half-plane of thickness t in Cheng's xy cross-section (scene xz-plane): it starts
+ * at the origin, runs along the angle φ (from Cheng's x toward y) for `len`, spans scene y ∈ [−depth, depth],
+ * and lies on the side `side` (+1: counter-clockwise of the line, −1: clockwise) so that its face is
+ * exactly on the line φ.
+ */
+export function halfPlate(k, phi, { len = 2.5, depth = 1.2, t = 0.06, side = -1, ...mat } = {}) {
+  const m = k.mesh(new THREE.BoxGeometry(len, 2 * depth, t), { color: COLORS.conductor, metal: true, ...mat });
+  const n = V(-Math.sin(phi), 0, Math.cos(phi)); // counter-clockwise normal in the scene xz-plane
+  m.position.set((len / 2) * Math.cos(phi), 0, (len / 2) * Math.sin(phi)).addScaledVector(n, (side * t) / 2);
+  m.rotation.set(0, -phi, 0);
+  if (mat.edges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: mat.edges })));
+  return m;
+}
+
+/** Mark every CSS label inside obj as occludable (hidden while an opaque mesh is in front of it). */
+export function occludeLabels(obj) {
+  obj.traverse((o) => { if (o.isCSS2DObject) o.userData.occlude = true; });
+  return obj;
+}

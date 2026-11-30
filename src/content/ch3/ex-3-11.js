@@ -1,6 +1,5 @@
 // Example 3-11 (Cheng) — point charge +Q at the centre of a conducting spherical shell: E and V versus R.
 import { COLORS } from '../../engine/colors.js';
-import { patchLabels } from './_helpers.js';
 import { ROUT, radial, shellDots, shellBody, gaussCircle, graph } from './_shells.js';
 
 const N = 16;
@@ -29,14 +28,11 @@ Spherical symmetry: find $\\mathbf{E}=\\mathbf{a}_RE_R$ with Gauss's law in thre
   camera: { position: [1.3, -6.6, 0.8], target: [1.2, 0, -0.1] },
 
   build(k, p) {
-    patchLabels(k);
     const { Ri, Ro, E, Vf } = fields(p);
     const shell = k.group(
       shellBody(k, Ri, Ro, { color: COLORS.conductor, metal: true }, '#333'),
       k.charge([0, 0, 0], 1, { r: 0.08 }),
-      k.label([0.12, -0.1, -0.2], '+Q', { color: COLORS.pos }),
-      k.dimension([0, -0.1, 0], [Ri * Math.cos(2.7), -0.1, Ri * Math.sin(2.7)], 'R_i', { color: '#222' }),
-      k.dimension([0, -0.1, 0], [Ro * Math.cos(1.25), -0.1, Ro * Math.sin(1.25)], 'R_o', { color: '#222' }),
+      k.label([0.05, -0.1, 0.17], '+Q', { color: COLORS.pos, offset: [18, 4] }),
     );
     const induced = k.group(shellDots(Ri + 0.015, 60, COLORS.neg), shellDots(Ro + 0.015, 140, COLORS.pos),
       k.label([-Ri * 0.75, -0.1, -Ri * 0.45], '-Q', { color: COLORS.neg }), k.label([-Ro * 0.75, -0.1, Ro * 0.85], '+Q', { color: COLORS.pos }));
@@ -44,21 +40,26 @@ Spherical symmetry: find $\\mathbf{E}=\\mathbf{a}_RE_R$ with Gauss's law in thre
     const inner = radial(k, N, 0.1, Ri, all);
     const S1 = gaussCircle(k, (Ro + ROUT) / 2 + 0.1, 'S_1');
     const S2 = gaussCircle(k, (Ri + Ro) / 2, 'S_2');
-    const S3 = gaussCircle(k, Ri * 0.6, 'S_3');
+    const S3 = gaussCircle(k, Ri * 0.6, 'S_3', -1.0);
+    // radius dimensions: only in the first steps (later the cavity is full of field lines)
+    const dims = k.group(
+      k.dimension([0, -0.1, 0], [Ri * Math.cos(2.7), -0.1, Ri * Math.sin(2.7)], 'R_i', { color: '#222' }),
+      k.dimension([0, -0.1, 0], [Ro * Math.cos(1.25), -0.1, Ro * Math.sin(1.25)], 'R_o', { color: '#222' }),
+    );
 
     const ticks = [{ x: Ri, tex: 'R_i' }, { x: Ro, tex: 'R_o' }];
     const plots = k.group(
       graph(k, [1.95, 0, 0.25], 'E_R', [{ fn: (R) => Math.min(1.4, E(R) * Ri * Ri), color: COLORS.E }], ticks),
       graph(k, [1.95, 0, -1.25], 'V', [{ fn: (R) => Math.min(1.4, Vf(R) * Ri * 0.75), color: COLORS.equip }], ticks),
     );
-    return { shell, induced, outer, inner, S1, S2, S3, plots };
+    return { shell, dims, induced, outer, inner, S1, S2, S3, plots };
   },
 
   steps: [
     {
       title: 'The geometry',
       text: 'Three regions: (a) $R>R_o$, (b) $R_i<R<R_o$ (inside the conductor), (c) $R<R_i$. Use concentric spherical Gaussian surfaces.',
-      show: ['shell'],
+      show: ['shell', 'dims'],
     },
     {
       title: '(a) Outside, $R>R_o$',
@@ -70,7 +71,7 @@ Spherical symmetry: find $\\mathbf{E}=\\mathbf{a}_RE_R$ with Gauss's law in thre
       title: '(b) In the conductor, $R_i<R<R_o$',
       text: '$\\mathbf{E}=0$ inside a conductor, so $S_2$ must enclose zero net charge: $-Q$ is induced on the inner surface and $+Q$ on the outer surface. The shell is an equipotential body.',
       math: 'E_{R2}=0,\\qquad V_2=V_1\\big|_{R=R_o}=\\frac{Q}{4\\pi\\epsilon_0R_o}',
-      hide: ['S1'],
+      hide: ['S1', 'dims'],
       add: ['induced', 'S2'],
     },
     {

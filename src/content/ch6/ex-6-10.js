@@ -1,4 +1,5 @@
 // Example 6-10 (Cheng, solved in the slides) — toroidal ferromagnetic core with an air gap.
+import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fromCyl, fmtSI, fmt, MU0 } from '../../engine/math.js';
 import { ampPath, resistor, source, COPPER } from './_a-helpers.js';
@@ -37,14 +38,32 @@ Live values use $r_o=10$ cm and $a=1$ cm.`,
     const s = solve(p);
     const gap = Math.max(0.03, p.lg * 0.013 * GAPX); // scene length of the gap
     const ga = gap / R0; // angular width of the gap, centred at φ = 0
-    const core = k.torus(R0, AS, { color: COLORS.core, opacity: 0.55, arc: 2 * Math.PI - ga, radial: 140 });
+    const core = k.torus(R0, AS, { color: COLORS.core, arc: 2 * Math.PI - ga, radial: 140 });
     core.rotation.z = ga / 2;
     // gap faces
     const faceN = (ph) => V(-Math.sin(ph), Math.cos(ph), 0);
     const faces = k.group(
-      k.disk(V(R0 * Math.cos(ga / 2), R0 * Math.sin(ga / 2), 0), AS, faceN(ga / 2), { color: '#5d4037', opacity: 0.8 }),
-      k.disk(V(R0 * Math.cos(-ga / 2), R0 * Math.sin(-ga / 2), 0), AS, faceN(-ga / 2), { color: '#5d4037', opacity: 0.8 }),
+      k.disk(V(R0 * Math.cos(ga / 2), R0 * Math.sin(ga / 2), 0), AS, faceN(ga / 2), { color: '#5d4037', polygonOffset: -1 }),
+      k.disk(V(R0 * Math.cos(-ga / 2), R0 * Math.sin(-ga / 2), 0), AS, faceN(-ga / 2), { color: '#5d4037', polygonOffset: -1 }),
     );
+    // the core cut open along its mid-plane z = 0 (top half removed, filled cut face; the removed
+    // half is drawn as a faint ghost) so that C and the flux lines in the mid-plane are visible
+    const ZC = -0.012;
+    const keepTop = [new THREE.Plane(new THREE.Vector3(0, 0, 1), -ZC)];   // keeps z ≥ ZC
+    const keepBot = [new THREE.Plane(new THREE.Vector3(0, 0, -1), ZC)];   // keeps z ≤ ZC
+    const solid = k.torus(R0, AS, { color: COLORS.core, arc: 2 * Math.PI - ga, radial: 140 });
+    solid.rotation.z = ga / 2;
+    k.section(solid, { remove: [{ normal: [0, 0, 1], point: [0, 0, ZC] }], cap: '#a1887f' });
+    const ghost = k.torus(R0, AS, { color: COLORS.core, opacity: 0.18, arc: 2 * Math.PI - ga, radial: 140 });
+    ghost.rotation.z = ga / 2;
+    ghost.material.clippingPlanes = keepTop;
+    const cutFaces = k.group(
+      k.disk(V(R0 * Math.cos(ga / 2), R0 * Math.sin(ga / 2), 0), AS, faceN(ga / 2), { color: '#5d4037' }),
+      k.disk(V(R0 * Math.cos(-ga / 2), R0 * Math.sin(-ga / 2), 0), AS, faceN(-ga / 2), { color: '#5d4037' }),
+    );
+    cutFaces.traverse((m) => { if (m.isMesh) m.material.clippingPlanes = keepBot; });
+    const coreCut = k.group(solid, ghost, cutFaces);
+    coreCut.traverse((m) => { if (m.isMesh) m.userData.noOcclude = true; });
     // winding on the left half (ψ = −n t → B along +a_φ for current along +t)
     const n = Math.max(12, Math.min(70, Math.round(p.N / 10)));
     const t0 = 0.55 * Math.PI, t1 = 1.45 * Math.PI, ra = AS * 1.12;
@@ -124,7 +143,7 @@ Live values use $r_o=10$ cm and $a=1$ cm.`,
       k.label([(xl2 + xr2) / 2, 0, zc - 1.1], '\\text{(b) electric circuit}', { color: '#555', size: 14 }),
     );
 
-    return { axes: k.axes({ length: [R0 + 0.7, R0 + 0.7, 0.8], labels: true }), core, faces, winding, dims, C, Bl, fr, Hset, circ };
+    return { axes: k.axes({ length: [R0 + 0.7, R0 + 0.7, 0.8], labels: true }), core, faces, coreCut, winding, dims, C, Bl, fr, Hset, circ };
   },
 
   steps: [
@@ -137,7 +156,8 @@ Live values use $r_o=10$ cm and $a=1$ cm.`,
       title: 'Ampère’s circuital law around $C$',
       text: 'The contour $C$ of mean radius $r_o$ links all $N$ turns.',
       math: '\\oint_C\\mathbf{H}\\cdot d\\boldsymbol{\\ell}=NI_o',
-      add: ['C'],
+      hide: ['core', 'faces'],
+      add: ['coreCut', 'C'],
     },
     {
       title: 'Neglect leakage and fringing',
@@ -157,7 +177,7 @@ Live values use $r_o=10$ cm and $a=1$ cm.`,
       title: '(a) Substitute into Ampère’s law',
       text: 'The path in the core has length $2\\pi r_o-\\ell_g$, the path in the gap $\\ell_g$.',
       math: '\\begin{gathered}\\frac{B_f}{\\mu}(2\\pi r_o-\\ell_g)+\\frac{B_f}{\\mu_0}\\ell_g=NI_o \\\\[4pt] \\mathbf{B}_f=\\mathbf{a}_\\phi\\frac{\\mu_0\\mu NI_o}{\\mu_0(2\\pi r_o-\\ell_g)+\\mu\\ell_g}\\end{gathered}',
-      show: ['axes', 'core', 'faces', 'winding', 'Bl'],
+      show: ['axes', 'coreCut', 'winding', 'Bl'],
     },
     {
       title: '(b), (c) $\\mathbf{H}_f$ and $\\mathbf{H}_g$',
@@ -170,7 +190,7 @@ Live values use $r_o=10$ cm and $a=1$ cm.`,
       text: 'With $a\\ll r_o$, $\\Phi\\cong B_fS$. Dividing gives the form of Ohm’s law: mmf $\\mathcal{V}_m=NI_o$ drives the flux $\\Phi$ through the **reluctances** of the core and of the gap in series (Fig. 6-14).',
       math: '\\begin{gathered}\\Phi=\\frac{\\mathcal{V}_m}{\\mathcal{R}_f+\\mathcal{R}_g},\\quad I=\\frac{\\mathcal{V}}{R_f+R_g} \\\\[4pt] \\mathcal{R}_f=\\frac{2\\pi r_o-\\ell_g}{\\mu S}=\\frac{\\ell_f}{\\mu S},\\quad\\mathcal{R}_g=\\frac{\\ell_g}{\\mu_0S}\\end{gathered}',
       show: ['circ'],
-      view: { position: [0.1, -6.2, 2.5], target: [0.1, 0, 2.5] },
+      view: { position: [-0.15, -6.9, 2.5], target: [-0.15, 0, 2.5] },
     },
   ],
 

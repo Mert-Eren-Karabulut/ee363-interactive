@@ -1,14 +1,14 @@
 // Example 6-15 (Cheng) — inductance per unit length of a long air-core solenoid (assigned as homework).
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI, MU0 } from '../../engine/math.js';
-import { ringGrid, solenoidRings, helixPts, plot2D, fixBuild } from './_b-helpers.js';
+import { ringGrid, solenoidRings, helixPts, plot2D } from './_b-helpers.js';
 
 const S = 0.1; // scene units per cm
 
 /** On-axis B_z / (μ0 n I) of a finite solenoid of length l, radius a (centred at 0). */
 const axial = (z, a, l) => 0.5 * ((z + l / 2) / Math.hypot(z + l / 2, a) - (z - l / 2) / Math.hypot(z - l / 2, a));
 
-export default fixBuild({
+export default {
   id: '6-15',
   section: '6-11',
   title: 'Inductance per unit length of a long solenoid',
@@ -30,7 +30,22 @@ export default fixBuild({
     const coil = k.group(
       k.tube(helix, { radius: 0.018, color: '#b5651d' }),
       k.flow(helix, { I: 1, count: Math.round(turnsDrawn * 2.5), size: 0.026, speed: 1.2 }),
-      k.cylinder([0, 0, -l / 2], [0, 0, l / 2], a * 0.985, { color: '#dfe6ee', opacity: 0.25, open: true }),
+    );
+    // cut-away coil for the steps about the inside: the back half of every turn (local y ≥ 0, away from
+    // the camera) as wire, the front half only as a faint thin line
+    const halves = (keep) => {
+      const segs = [];
+      let cur = [];
+      for (const q of helix) {
+        if (keep(q)) cur.push(q);
+        else if (cur.length) { segs.push(cur); cur = []; }
+      }
+      if (cur.length) segs.push(cur);
+      return segs.filter((c) => c.length > 2);
+    };
+    const coilCut = k.group(
+      ...halves((q) => q.y >= -0.004).flatMap((c) => [k.tube(c, { radius: 0.018, color: '#b5651d' }), k.flow(c, { I: 1, count: 1, size: 0.026, speed: 1.2, closed: false })]),
+      ...halves((q) => q.y <= 0.004).map((c) => k.line(c, { color: '#b5651d', width: 1.4, opacity: 0.3 })),
     );
 
     // field of the finite solenoid (rings), normalised so that B∞ = μ0 n I → 1
@@ -89,7 +104,7 @@ export default fixBuild({
 
     // the coil is built along z and then laid horizontally (its axis along the screen)
     const layers = {
-      coil, ideal, amp, Sdisk, piece, lines, profile,
+      coil, coilCut, ideal, amp, Sdisk, piece, lines, profile,
       dims: k.group(k.dimension([0, 0, l / 2 + 0.1], [-a, 0, l / 2 + 0.1], 'a', { color: '#444' })),
     };
     for (const [n, o] of Object.entries(layers)) { layers[n] = k.group(o); layers[n].rotation.y = Math.PI / 2; }
@@ -106,7 +121,8 @@ export default fixBuild({
       title: 'Field inside (Example 6-3)',
       text: 'Apply Ampère’s law to the rectangular path $C$ with one side of length $L$ inside and one outside, where $B\\approx0$. The path encloses $nL$ turns.',
       math: '\\oint_C\\mathbf{B}\\cdot d\\boldsymbol{\\ell}=BL=\\mu_0nLI\\;\\Rightarrow\\;B=\\mu_0nI',
-      add: ['ideal', 'amp'],
+      hide: ['coil'],
+      add: ['coilCut', 'ideal', 'amp'],
       view: { position: [0.6, -5.0, 0.6], target: [0, 0, -0.2] },
     },
     {
@@ -126,20 +142,20 @@ export default fixBuild({
       title: 'Inductance per unit length',
       text: 'Divide by $I$. Like the toroid, $L\\propto(\\text{turns})^2$.',
       math: "L'=\\frac{\\Lambda'}{I}=\\mu_0n^2S\\quad(\\mathrm{H/m})",
-      show: ['coil', 'ideal', 'Sdisk', 'dims'],
+      show: ['coilCut', 'ideal', 'Sdisk', 'dims'],
       view: 'home',
     },
     {
       title: 'A real, finite solenoid',
       text: 'The computed **B** lines of a coil of finite length $\\ell$: inside they are nearly uniform, but near the ends they spread out and leak around the outside.',
-      show: ['coil', 'lines', 'dims'],
+      show: ['coilCut', 'lines', 'dims'],
       view: { position: [0.6, -7.4, 1.0], target: [0, 0, 0] },
     },
     {
       title: 'B on the axis',
       text: 'At the ends $B$ drops to about half of $\\mu_0nI$. The flux linkage of the end turns is smaller, so the true inductance is somewhat less than $L\'\\ell$ (see the live values). Shorten $\\ell$ with the slider.',
       show: ['coil', 'profile', 'dims'],
-      view: { position: [0.6, -6.6, 2.4], target: [0, 0, 0.9] },
+      view: { position: [0.6, -7.8, 2.6], target: [0, 0, 0.8] },
     },
   ],
 
@@ -157,4 +173,4 @@ export default fixBuild({
   },
 
   answer: "$$L'=\\mu_0n^2S\\quad(\\mathrm{H/m})$$ An approximate formula: a finite solenoid has a total inductance somewhat less than $L'$ times its length (Wheeler's empirical formula $L\\approx L'\\ell/(1+0.9a/\\ell)$ is used for the live value).",
-});
+};

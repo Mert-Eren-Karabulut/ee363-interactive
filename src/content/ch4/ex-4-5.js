@@ -2,7 +2,7 @@
 // Sphere of radius a at the origin, Q on the +x axis; θ is measured from the line OQ.
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE, fmt, integrate } from '../../engine/math.js';
-import { imageCharge, graph } from './_helpers.js';
+import { imageCharge, graph, axesXZ, IMAGE_ORDER } from './_helpers.js';
 
 const B = [[-3.2, -2, -2.6], [4.2, 2, 2.6]];
 
@@ -29,12 +29,13 @@ export default {
     const q = [d, 0, 0], qi = [di, 0, 0];
     const th = (p.th * Math.PI) / 180;
 
-    const sphere = k.sphere([0, 0, 0], a, { color: COLORS.conductor, metal: true, opacity: 0.4, segments: 64 });
+    // solid sphere cut open in front (y < 0.12 removed): the image and the lines to it lie in the xz-plane
+    const sphere = k.section(k.sphere([0, 0, 0], a, { color: COLORS.conductor, metal: true, segments: 64 }), { remove: [{ normal: [0, -1, 0], point: [0, 0.12, 0] }] });
     const charge = k.group(k.charge(q, 1, { r: 0.1 }), k.label(V(d, 0, 0.3), 'Q', { color: COLORS.pos }));
     const image = k.group(
-      imageCharge(k, qi, -1, { r: 0.08, opacity: 0.75 }),
-      k.label(V(di, 0, -0.5), 'Q_i', { color: COLORS.neg }),
-      k.dimension([0, 0, -0.25], [di, 0, -0.25], '\\frac{a^2}{d}', { color: COLORS.neg }),
+      imageCharge(k, qi, -1, { r: 0.1, opacity: 0.85, order: IMAGE_ORDER }),
+      k.label(V(di, 0, 0), 'Q_i', { color: COLORS.neg, offset: [24, 16] }),
+      k.dimension([0, -0.02, -0.34], [di, -0.02, -0.34], '\\frac{a^2}{d}', { color: COLORS.neg }),
       k.dimension([0, 0, -a - 0.25], [d, 0, -a - 0.25], 'd', { color: '#333' }),
     );
 
@@ -62,7 +63,7 @@ export default {
     const M0 = Math.abs(rho(1));
     const rs = k.sphere([0, 0, 0], a, { segments: 72, rough: 0.5 });
     k.colorMesh(rs, (x) => rho(x.x / x.length()) / M0, { map: 'diverging', range: [-1, 1] });
-    k.legend('diverging', [-1, 1], '\\rho_s/|\\rho_s(0)|');
+    k.legend('diverging', [-1, 1], '\\rho_s/|\\rho_s(0)|', { layer: 'rs' });
     const probeP = V(a * Math.cos(th), -0.02, a * Math.sin(th));
     const probe = k.group(
       k.sphere(probeP, 0.045, { color: '#111' }),
@@ -81,7 +82,7 @@ export default {
     const rhoGraph = k.group(G.group, k.sphere(G.at(th, yv), 0.045, { color: '#111' }));
 
     return {
-      axes: k.axes({ length: [d + 0.8, 0.01, a + 0.8], labels: true }),
+      axes: axesXZ(k, { lx: d + 0.8, lz: a + 0.8 }),
       sphere, charge, image, fig, lines, rs, probe, rhoGraph,
     };
   },
@@ -112,6 +113,8 @@ export default {
       text: 'Set $R=a$: $\\rho_s=\\epsilon_0E_R(a,\\theta)$. It is negative everywhere; its magnitude is largest at $\\theta=0$ (facing $Q$) and smallest at $\\theta=\\pi$. Move $\\theta$ and change $d$.',
       math: '\\rho_s=-\\frac{Q(d^2-a^2)}{4\\pi a(a^2+d^2-2ad\\cos\\theta)^{3/2}}',
       show: ['axes', 'rs', 'charge', 'lines', 'probe', 'rhoGraph'],
+      // turned a little toward +x so the dense (blue) charge facing Q is in view
+      view: { position: [3.0, -7.2, 1.1], target: [0.7, 0, -0.4] },
     },
     {
       title: '(b) Total induced charge',

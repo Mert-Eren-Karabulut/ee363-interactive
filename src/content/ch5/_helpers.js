@@ -148,11 +148,12 @@ export function plot2D(k, { o, ex = [1, 0, 0], ey = [0, 0, 1], w = 1.6, h = 1.6,
   for (const c of curves) {
     const pts = c.pts.map(([x, y]) => at(x, y));
     g.add(k.line(pts, { color: c.color ?? '#333', width: c.width ?? 3.5, dashed: c.dashed, dash: 0.07, gap: 0.05, opacity: c.opacity }));
-    if (c.label) g.add(k.label(at(...(c.labelAt ?? c.pts[c.pts.length - 1])), c.label, { color: c.color, offset: c.labelOffset ?? [14, 0], size: c.labelSize ?? 15 }));
+    if (c.label) g.add(k.label(at(...(c.labelAt ?? c.pts[c.pts.length - 1])), c.label, { color: c.color, offset: c.labelOffset ?? [14, 0], size: c.labelSize ?? 15, occlude: true }));
   }
-  if (xLabel) g.add(k.label(at(1.16, 0), xLabel, { color, bg: 'none', size: 15 }));
-  if (yLabel) g.add(k.label(at(0, 1.17), yLabel, { color, bg: 'none', size: 15 }));
-  for (const t of ticks) g.add(k.label(at(...t.at), t.tex, { color, bg: 'none', size: 13, offset: t.offset ?? [0, 0] }));
+  // plot labels hide while a solid (plate, conductor) is in front of them
+  if (xLabel) g.add(k.label(at(1.16, 0), xLabel, { color, bg: 'none', size: 15, occlude: true }));
+  if (yLabel) g.add(k.label(at(0, 1.17), yLabel, { color, bg: 'none', size: 15, occlude: true }));
+  for (const t of ticks) g.add(k.label(at(...t.at), t.tex, { color, bg: 'none', size: 13, offset: t.offset ?? [0, 0], occlude: true }));
   g.userData.at = at;
   return g;
 }

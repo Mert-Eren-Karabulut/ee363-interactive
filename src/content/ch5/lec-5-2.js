@@ -84,7 +84,9 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
       const pts = [[-HALF, y, z], [HALF, y, z]];
       jl.push(k.line(pts, { color: COLORS.J, width: 2.4, opacity: 0.85 }), k.flow(pts, { color: '#e67700', size: 0.035, speed: 0.5, count: 9 }));
     }
-    const conductor = k.group(cond, ...jl, k.label([HALF + 0.3, 0, 0.35], '\\mathbf{J}', { color: '#b35900' }));
+    const conductor = k.group(cond);
+    // J lines in their own layer, so the electron-drift step can thin them out
+    const jlines = k.group(...jl, k.label([HALF + 0.3, 0, 0.35], '\\mathbf{J}', { color: '#b35900' }));
     const ell = Array.from({ length: 64 }, (_, i) => {
       const t = (2 * Math.PI * i) / 64;
       return V(-RAD * Math.sin(t) * Math.tan(th), RAD * Math.cos(t), RAD * Math.sin(t));
@@ -98,7 +100,8 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
     );
 
     // ── C: conduction, Ohm's law and resistance ──
-    const Earr = [-1.2, 0, 1.2].map((x) => k.arrow([x - 0.3, -RAD - 0.25, 0], [0.6, 0, 0], { color: COLORS.E, head: 0.16, shaft: 0.03 }));
+    // E drawn above the wire (in front of it, it looked as if it were inside)
+    const Earr = [-1.2, 0, 1.2].map((x) => k.arrow([x - 0.3, 0, RAD + 0.3], [0.6, 0, 0], { color: COLORS.E, head: 0.16, shaft: 0.03 }));
     const rnd = rng(5);
     const eBase = Array.from({ length: 40 }, () => [rnd() * 2 * HALF, (rnd() * 2 - 1) * 0.42, (rnd() * 2 - 1) * 0.42, rnd() * 6.28]);
     const electrons = particles(k, eBase.length, (i, t, out) => {
@@ -107,8 +110,8 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
       out.set(x + 0.05 * Math.sin(9 * t + ph), y + 0.05 * Math.cos(7 * t + ph), z + 0.05 * Math.sin(8 * t + 2 * ph));
     }, { r: 0.03, color: COLORS.neg });
     const ohm = k.group(...Earr, electrons,
-      k.label([0, -RAD - 0.25, 0.25], '\\mathbf{E}', { color: COLORS.E }),
-      k.label([-0.7, 0, RAD + 0.25], '\\text{electrons drift along }-\\mathbf{E}', { color: COLORS.neg, size: 14 }),
+      k.label([1.2 + 0.45, 0, RAD + 0.32], '\\mathbf{E}', { color: COLORS.E }),
+      k.label([-0.4, 0, RAD + 0.7], '\\text{electrons drift along }-\\mathbf{E}', { color: COLORS.neg, size: 14 }),
     );
     const terminals = k.group(
       k.disk([-HALF - 0.01, 0, 0], RAD, [-1, 0, 0], { color: COLORS.pos, opacity: 0.6 }),
@@ -118,10 +121,10 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
       k.dimension([-HALF, 0, -RAD - 0.35], [HALF, 0, -RAD - 0.35], '\\ell', { color: '#444' }),
       k.label([0, 0, -RAD - 0.75], 'V_{12}=E\\ell', { color: '#444' }),
       k.label([-HALF - 0.1, -0.2, -0.15], 'S', { color: '#444', offset: [-16, 0] }),
-      k.label([0, 0.9, 0.7], '\\sigma', { color: '#8a5a2b' }),
+      k.label([-1.3, 0, 0], '\\sigma', { color: '#8a5a2b', size: 20 }),
     );
 
-    return { patch, prism, partA, conductor, surface, ohm, terminals };
+    return { patch, prism, partA, conductor, jlines, surface, ohm, terminals };
   },
 
   steps: [
@@ -146,21 +149,23 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
       title: 'Current through a surface',
       text: 'The total current through $S$ is the flux of $\\mathbf{J}$. Tilt the cut with $\\theta$: the area grows as $1/\\cos\\theta$ but $\\mathbf{J}\\cdot d\\mathbf{s}$ shrinks as $\\cos\\theta$ — the same $I$ crosses every cut of the wire.',
       math: 'I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}\\quad(\\mathrm{A})',
-      show: ['conductor', 'surface'],
+      show: ['conductor', 'jlines', 'surface'],
       view: { position: [3.2, -4.6, 2.4], target: [0, 0, 0] },
     },
     {
       title: 'Conduction current: $\\mathbf{J}=\\sigma\\mathbf{E}$',
       text: 'In a metal the atoms stay neutral ($\\rho=0$); electrons drift with $\\mathbf{u}=-\\mu_e\\mathbf{E}$ ($\\mu_e$: mobility, m²/V·s; copper $3.2\\times10^{-3}$). For semiconductors $\\sigma=-\\rho_e\\mu_e+\\rho_h\\mu_h$.',
       math: '\\mathbf{J}=-\\rho_e\\mu_e\\mathbf{E}=\\sigma\\mathbf{E}\\quad(\\mathrm{A/m^2})',
-      show: ['conductor', 'ohm'],
+      show: ['conductor', 'jlines', 'ohm'],
+      style: { jlines: { opacity: 0.3 } },
       view: { position: [1.2, -5.6, 1.6], target: [0, 0, 0] },
     },
     {
       title: 'Resistance of a uniform conductor',
       text: 'Length $\\ell$, cross-section $S$, conductivity $\\sigma$ (Fig. 5-3). Inside, $E=V_{12}/\\ell$ and $J=I/S$; insert into $J=\\sigma E$:',
       math: '\\begin{gathered}\\frac{I}{S}=\\sigma\\frac{V_{12}}{\\ell}\\;\\Rightarrow\\;V_{12}=\\Big(\\frac{\\ell}{\\sigma S}\\Big)I=RI\\\\[4pt] R=\\frac{\\ell}{\\sigma S}\\quad(\\Omega)\\end{gathered}',
-      show: ['conductor', 'ohm', 'terminals'],
+      show: ['conductor', 'jlines', 'ohm', 'terminals'],
+      style: { jlines: { opacity: 0.45 } },
       view: { position: [1.2, -5.6, 1.6], target: [0, 0, -0.1] },
     },
   ],

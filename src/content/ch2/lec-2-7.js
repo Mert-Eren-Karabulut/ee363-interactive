@@ -105,6 +105,7 @@ Pick a field, then shrink the box around the point $P$ with the slider $\\Delta$
       text: 'Enclose $P(x_0,y_0,z_0)$ in a box with sides $\\Delta x,\\Delta y,\\Delta z$ and add up the outward flux through its six faces.',
       math: '\\oint_S\\mathbf{A}\\cdot d\\mathbf{s}=\\sum_{\\text{6 faces}}\\int_{\\text{face}}\\mathbf{A}\\cdot d\\mathbf{s}',
       add: ['box', 'dims', 'facesX', 'facesY', 'facesZ'],
+      style: { field: { opacity: 0.35 } }, // the box and its face fluxes are the topic
       view: { position: [2.6, -2.6, 2.0], target: [0.3, 0.25, 0.2] },
     },
     {
@@ -121,6 +122,7 @@ Pick a field, then shrink the box around the point $P$ with the slider $\\Delta$
     },
     {
       title: 'Shrink the box to the point',
+      style: { field: { opacity: 0.45 } },
       text: 'Choose the field $\\mathbf{a}_x\\sin3x+\\mathbf{a}_y\\cos3y$ and drag $\\Delta$ to small values: the ratio in the live panel tends to $\\nabla\\cdot\\mathbf{A}$ at $P$. (For the other fields the ratio happens to be exact for any box size, because their components are at most quadratic.)',
       math: '\\nabla\\cdot\\mathbf{A}\\triangleq\\lim_{\\Delta v\\to0}\\frac{\\oint_S\\mathbf{A}\\cdot d\\mathbf{s}}{\\Delta v}',
       add: ['field'],

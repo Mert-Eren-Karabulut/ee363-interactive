@@ -30,19 +30,27 @@ Scene: a straight wire with current $I$ inside a thick sleeve of a linear magnet
       k.wire([[0, 0, -HZ], [0, 0, HZ]], { radius: 0.05, color: COPPER, I: 1, count: 7, dotSize: 0.06 }),
       k.label([0, 0, HZ + 0.2], 'I', { color: COLORS.J }),
     );
-    const sleeve = k.group(
-      k.shell({ a: A, b: C, phi0: 0, phi1: 1.5 * Math.PI, z0: -HZ, z1: HZ }, { color: COLORS.core, opacity: 0.35 }),
+    // solid sleeve (front quadrant open). `sleeveCut`: the same sleeve cut at z = 0, the removed top
+    // drawn as a faint ghost, so that C and the H lines in that plane are seen inside the material.
+    const shellOf = (z0, z1, mat) => k.shell({ a: A, b: C, phi0: 0, phi1: 1.5 * Math.PI, z0, z1 }, { color: COLORS.core, ...mat });
+    const sleeveCut = k.group(
+      k.section(shellOf(-HZ, HZ, {}), { remove: [{ normal: [0, 0, 1], point: [0, 0, -0.012] }], cap: '#a1887f' }),
+      shellOf(0, HZ, { opacity: 0.16 }),
+    );
+    sleeveCut.traverse((m) => { if (m.isMesh) m.userData.noOcclude = true; });
+    const sleeve = shellOf(-HZ, HZ, {});
+    const sleeveLbl = k.group(
       k.label([C * Math.cos(-0.9) + 0.35, C * Math.sin(-0.9), -HZ - 0.1], '\\mu=\\mu_0\\mu_r', { color: '#6d4c41' }),
       k.dimension([0, 0, HZ + 0.02], [A * Math.cos(-0.4), A * Math.sin(-0.4), HZ + 0.02], 'a', { color: '#444' }),
       k.dimension([0, 0, -HZ - 0.02], [C * Math.cos(-1.1), C * Math.sin(-1.1), -HZ - 0.02], 'c', { color: '#444' }),
     );
     const Hlines = k.group(
-      ...[-0.6, 0.5].map((z) => k.fieldLines(H, [0.3, 0.85, 1.5].map((r) => [r, 0, z]), { color: COLORS.H, width: 2.6, arrows: 3, step: 0.03, maxSteps: 900 })),
-      k.label([-1.5 * Math.SQRT1_2, -1.5 * Math.SQRT1_2, 0.5], '\\mathbf{H}=\\mathbf{a}_\\phi\\frac{I}{2\\pi r}', { color: COLORS.H }),
+      ...[0.004, 0.75].map((z) => k.fieldLines(H, [0.3, 0.85, 1.5].map((r) => [r, 0, z]), { color: COLORS.H, width: 2.6, arrows: 3, step: 0.03, maxSteps: 900 })),
+      k.label([-1.5 * Math.SQRT1_2, -1.5 * Math.SQRT1_2, 0.75], '\\mathbf{H}=\\mathbf{a}_\\phi\\frac{I}{2\\pi r}', { color: COLORS.H }),
     );
     const rc = (A + C) / 2;
     const Cp = k.group(
-      ampPath(k, k.circle([0, 0, 0], rc, [0, 0, 1], 120)),
+      ampPath(k, k.circle([0, 0, 0.006], rc, [0, 0, 1], 120)),
       k.label([rc * Math.cos(-2.2), rc * Math.sin(-2.2), 0], 'C', { color: COLORS.amp, offset: [-14, -10] }),
     );
     // magnetization surface currents: inner +a_z χm I/2πa, outer −a_z χm I/2πc (totals ±χm I)
@@ -77,7 +85,7 @@ Scene: a straight wire with current $I$ inside a thick sleeve of a linear magnet
     pl.group.add(k.label(pl.P(C + 0.08, p.mur / C + 0.3), 'B/\\mu_0', { color: COLORS.B, size: 15, bg: 'none' }));
     if (Math.abs(chi) > 0.02) pl.group.add(k.label(pl.P((A + C) / 2, chi / ((A + C) / 2) - 0.35 * Math.sign(chi)), 'M', { color: COLORS.M, size: 15, bg: 'none' }));
 
-    return { axes: k.axes({ length: [1.9, 1.6, HZ + 0.25], labels: true }), wire, sleeve, Hlines, Cp, ms, profile: pl.group };
+    return { axes: k.axes({ length: [1.9, 1.6, HZ + 0.25], labels: true }), wire, sleeve, sleeveLbl, sleeveCut, Hlines, Cp, ms, profile: pl.group };
   },
 
   steps: [
@@ -85,13 +93,14 @@ Scene: a straight wire with current $I$ inside a thick sleeve of a linear magnet
       title: 'Free current and magnetization current',
       text: 'Include the magnetization current in the curl equation of $\\mathbf{B}$ and collect the curls on one side.',
       math: '\\begin{gathered}\\frac1{\\mu_0}\\nabla\\times\\mathbf{B}=\\mathbf{J}+\\mathbf{J}_m \\\\[4pt] =\\mathbf{J}+\\nabla\\times\\mathbf{M}\\;\\Rightarrow\\;\\nabla\\times\\Big(\\frac{\\mathbf{B}}{\\mu_0}-\\mathbf{M}\\Big)=\\mathbf{J}\\end{gathered}',
-      show: ['axes', 'wire', 'sleeve'],
+      show: ['axes', 'wire', 'sleeve', 'sleeveLbl'],
     },
     {
       title: 'Define $\\mathbf{H}$',
       text: 'With $\\mathbf{H}=\\mathbf{B}/\\mu_0-\\mathbf{M}$ we no longer have to deal with $\\mathbf{M}$ or $\\mathbf{J}_m$ explicitly. $\\nabla\\cdot\\mathbf{B}=0$ and $\\nabla\\times\\mathbf{H}=\\mathbf{J}$ are the two fundamental equations of magnetostatics.',
       math: '\\mathbf{H}=\\frac{\\mathbf{B}}{\\mu_0}-\\mathbf{M},\\qquad\\nabla\\times\\mathbf{H}=\\mathbf{J}',
-      add: ['Hlines'],
+      hide: ['sleeve'],
+      add: ['sleeveCut', 'Hlines'],
     },
     {
       title: 'Ampère’s law for $\\mathbf{H}$',
@@ -104,20 +113,20 @@ Scene: a straight wire with current $I$ inside a thick sleeve of a linear magnet
       title: 'Linear material: $\\mathbf{B}=\\mu\\mathbf{H}$',
       text: 'In a linear, isotropic medium $\\mathbf{M}=\\chi_m\\mathbf{H}$. Then $\\mathbf{B}$ in the sleeve is $\\mu_r$ times larger than in air, while $\\mathbf{H}$ is continuous (graph above; $\\mathbf{B}/\\mu_0$ dashed in air).',
       math: '\\begin{gathered}\\mathbf{B}=\\mu_0(1+\\chi_m)\\mathbf{H}=\\mu_0\\mu_r\\mathbf{H}=\\mu\\mathbf{H}, \\\\[4pt] \\mu_r=1+\\chi_m\\end{gathered}',
-      show: ['axes', 'wire', 'sleeve', 'Hlines', 'profile'],
+      show: ['axes', 'wire', 'sleeveCut', 'sleeveLbl', 'Hlines', 'profile'],
       view: { position: [1.4, -6.4, 2.6], target: [0.8, 0, 1.2] },
     },
     {
       title: 'Where does the extra $\\mathbf{B}$ come from?',
       text: 'From the magnetization currents. $\\mathbf{M}=\\mathbf{a}_\\phi\\chi_mI/2\\pi r$ has $\\nabla\\times\\mathbf{M}=0$ inside the sleeve, but on its surfaces $\\mathbf{J}_{ms}=\\mathbf{M}\\times\\mathbf{a}_n$: a total $+\\chi_mI$ on the inner surface and $-\\chi_mI$ on the outer one. For $a<r<c$, $\\mathbf{B}$ "sees" $I+\\chi_mI=\\mu_rI$.',
       math: '\\oint_C\\mathbf{B}\\cdot d\\boldsymbol{\\ell}=\\mu_0(I+\\chi_mI)=\\mu_0\\mu_rI',
-      show: ['axes', 'wire', 'sleeve', 'ms', 'Cp', 'profile'],
+      show: ['axes', 'wire', 'sleeveCut', 'sleeveLbl', 'ms', 'Cp', 'profile'],
     },
     {
       title: 'Electrostatics ↔ magnetostatics',
       text: 'Top row: electrostatics; bottom row: the analogous magnetostatic quantity. With this table most equations of electrostatics convert into magnetostatic ones.',
       math: '\\begin{array}{cccccccc}\\mathbf{E}&\\mathbf{D}&\\epsilon&\\mathbf{P}&\\rho&V&\\cdot&\\times\\\\\\hline\\mathbf{B}&\\mathbf{H}&1/\\mu&-\\mathbf{M}&\\mathbf{J}&\\mathbf{A}&\\times&\\cdot\\end{array}',
-      show: ['axes', 'wire', 'sleeve', 'Hlines'],
+      show: ['axes', 'wire', 'sleeveCut', 'sleeveLbl', 'Hlines'],
       view: 'home',
     },
   ],

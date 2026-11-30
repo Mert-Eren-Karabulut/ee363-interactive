@@ -1,12 +1,11 @@
 // Lecture 6-13.1 — Hall effect in a conducting slab (n- and p-type carriers).
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI } from '../../engine/math.js';
-import { fixBuild } from './_b-helpers.js';
 
 const D = 1.4, Y = 1.8, BT = 0.5; // slab: 0 ≤ x ≤ d, |y| ≤ Y, |z| ≤ b/2
 const NC = 1e22, QE = 1.602e-19, DM = 0.01; // carrier density (m⁻³), electron charge, d = 1 cm for live values
 
-export default fixBuild({
+export default {
   section: '6-13.1',
   title: 'Hall Effect',
   statement: `A conducting material with a $d\\times b$ rectangular cross-section lies in a uniform field $\\mathbf{B}=\\mathbf{a}_zB_0$, and a uniform current $\\mathbf{J}=\\mathbf{a}_yJ_0=Nq\\mathbf{u}$ flows along it ($N$ carriers per m³, charge $q$, velocity $\\mathbf{u}$).
@@ -31,7 +30,8 @@ The magnetic force pushes the carriers sideways until the charge piled up on the
     const uy = n ? -1 : 1;        // carriers move along −y (electrons) or +y (holes)
     const cc = n ? COLORS.neg : COLORS.pos;
     const slab = k.group(
-      k.box([0, -Y, -BT / 2], [D, Y, BT / 2], { color: '#c5d3e0', opacity: 0.35, edges: '#5c7080' }),
+      // far walls only (side: 'back') + edges: the carriers, charges and arrows inside are never washed out
+      k.box([0, -Y, -BT / 2], [D, Y, BT / 2], { color: '#a9bccf', opacity: 0.45, side: 'back', edges: '#5c7080', order: 0 }),
       k.label([0, -Y, -BT / 2], 'O', { color: '#444', offset: [-14, -10], bg: 'none' }),
       k.dimension([0, -Y - 0.15, -BT / 2], [D, -Y - 0.15, -BT / 2], 'd', { color: '#444' }),
       k.dimension([D + 0.12, -Y, -BT / 2], [D + 0.12, -Y, BT / 2], 'b', { color: '#444' }),
@@ -122,6 +122,7 @@ The magnetic force pushes the carriers sideways until the charge piled up on the
       text: 'Carriers pile up on the face $x=d$ and leave the opposite charge on $x=0$. The resulting transverse field grows until it stops the sideways drift. In the steady state the net force on a carrier is zero:',
       math: 'q\\mathbf{E}_h+q\\mathbf{u}\\times\\mathbf{B}=0\\;\\Rightarrow\\;\\mathbf{E}_h=-\\mathbf{u}\\times\\mathbf{B}',
       show: ['slab', 'Bf', 'J', 'drift', 'charges', 'Eh', 'bal'],
+      dim: ['drift'],
       view: 'home',
     },
     {
@@ -129,18 +130,21 @@ The magnetic force pushes the carriers sideways until the charge piled up on the
       text: 'This is the **Hall effect**; $\\mathbf{E}_h$ is the **Hall field**. For conductors and n-type semiconductors with $J_0>0$:',
       math: '\\mathbf{E}_h=-(-\\mathbf{a}_yu_0)\\times\\mathbf{a}_zB_0=\\mathbf{a}_xu_0B_0',
       hide: ['bal'],
+      dim: ['drift'],
     },
     {
       title: 'Hall voltage',
       text: 'A transverse voltage appears across the sides of the slab, with the reference polarity shown. Its size and sign are in the live values.',
       math: 'V_h=-\\int_0^dE_h\\,dx=u_0B_0d',
       add: ['meter'],
+      dim: ['drift'],
       view: { position: [3.4, -4.6, 3.8], target: [0.7, 0, 0.5] },
     },
     {
       title: 'Hall coefficient; n- or p-type?',
       text: 'With $E_x=u_0B_0$ and $J_yB_z=Nqu_0B_0$ the ratio depends only on the material. For holes (p-type) the Hall field is reversed and $V_h$ is negative with these reference polarities — so the Hall effect tells the sign of the predominant carriers, and it is used to measure $\\mathbf{B}$.',
       math: '\\frac{E_x}{J_yB_z}=\\frac{1}{Nq}\\quad(\\text{Hall coefficient})',
+      dim: ['drift'],
     },
   ],
 
@@ -155,4 +159,4 @@ The magnetic force pushes the carriers sideways until the charge piled up on the
       { label: '1/Nq', value: `${s > 0 ? '-' : ''}${fmtSI(1 / (NC * QE), 'm^3/C')}` },
     ];
   },
-});
+};

@@ -93,6 +93,7 @@ along the quarter circle of radius 3 in the first quadrant, from $A(3,0)$ to $B(
       text: 'With $d\\boldsymbol{\\ell}=\\mathbf{a}_xdx+\\mathbf{a}_ydy+\\mathbf{a}_zdz$ (Eq. 2-44), and the path $x^2+y^2=9$:',
       math: '\\mathbf{F}\\cdot d\\boldsymbol{\\ell}=xy\\,dx-2x\\,dy',
       add: ['dl'],
+      style: { field: { opacity: 0.35 } },
     },
     {
       title: '(a) Cartesian: the two integrals',
@@ -117,6 +118,7 @@ along the quarter circle of radius 3 in the first quadrant, from $A(3,0)$ to $B(
       title: 'Running value',
       text: 'Drag $\\phi_{\\text{end}}$ to watch the integral build up along the path. $\\mathbf{F}$ opposes the motion everywhere on the arc, so the integral keeps decreasing.',
       show: ['axes', 'field', 'path', 'dl', 'progress'],
+      style: { field: { opacity: 0.35 } },
     },
   ],
 

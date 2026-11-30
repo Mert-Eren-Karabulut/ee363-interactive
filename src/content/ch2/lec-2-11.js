@@ -103,9 +103,11 @@ Both follow from Stokes's theorem and the divergence theorem. Their converses ar
       math: '\\oint_C(\\nabla V)\\cdot d\\boldsymbol{\\ell}=\\oint_C dV=0',
       show: ['axes', 'terrain', 'plane', 'grad', 'loop', 'hike'],
       view: 'home',
+      style: { plane: { opacity: 0.5 }, grad: { opacity: 0.4 } }, // the hike on the terrain is the topic
     },
     {
       title: 'Hence $\\nabla\\times(\\nabla V)\\equiv0$',
+      style: { plane: { opacity: 0.5 }, grad: { opacity: 0.4 } },
       text: 'By Stokes’s theorem the flux of $\\nabla\\times(\\nabla V)$ through **every** surface bounded by **every** $C$ is zero — so the integrand itself must vanish. Conversely, a curl-free (irrotational, conservative) field is the gradient of a scalar: $\\mathbf{E}=-\\nabla V$.',
       math: '\\begin{gathered}\\int_S[\\nabla\\times(\\nabla V)]\\cdot d\\mathbf{s}=\\oint_C(\\nabla V)\\cdot d\\boldsymbol{\\ell}=0\\\\ \\Rightarrow\\;\\nabla\\times(\\nabla V)\\equiv0\\end{gathered}',
     },

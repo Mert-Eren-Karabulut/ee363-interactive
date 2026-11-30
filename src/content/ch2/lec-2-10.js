@@ -61,7 +61,7 @@ Here $C$ is the unit circle in the $xy$-plane and $\\mathbf{A}=\\mathbf{a}_x(z^2
       opacity: 0.72, depthWrite: false, map: 'diverging', range: [-2.6, 2.6],
       colorFn: (q, t, f) => { const n = Nrm(h, t, f); const L = n.length(); return L < 1e-9 ? 2 : curlA(q).dot(n) / L; },
     });
-    k.legend('diverging', [-2.6, 2.6], '(\\nabla\\times\\mathbf{A})\\cdot\\mathbf{a}_n');
+    k.legend('diverging', [-2.6, 2.6], '(\\nabla\\times\\mathbf{A})\\cdot\\mathbf{a}_n', { layer: 'surface' });
     const top = S(h, 0.001, 0);
     const surface = k.group(surf,
       k.arrow(top, V(0, 0, 0.5), { color: COLORS.normal, shaft: 0.02, head: 0.1, label: 'd\\mathbf{s}' }),
@@ -129,7 +129,7 @@ Here $C$ is the unit circle in the $xy$-plane and $\\mathbf{A}=\\mathbf{a}_x(z^2
       text: 'For each cell, $(\\nabla\\times\\mathbf{A})\\cdot\\Delta\\mathbf{s}_j$ is its own small circulation. Neighbouring cells traverse their **common edge in opposite directions**, so those parts cancel. Only the outer edges — the contour $C$ — survive.',
       math: '\\sum_j(\\nabla\\times\\mathbf{A})_j\\cdot\\Delta\\mathbf{s}_j=\\sum_j\\oint_{C_j}\\mathbf{A}\\cdot d\\boldsymbol{\\ell}',
       show: ['axes', 'contour', 'surface', 'cells'],
-      view: { position: [3.2, -1.2, 2.2], target: [0.3, -0.2, 0.5] },
+      view: { position: [3.7, -1.4, 2.6], target: [0.2, -0.2, 0.6] },
     },
     {
       title: "Stokes's theorem",

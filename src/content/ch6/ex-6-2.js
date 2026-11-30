@@ -1,4 +1,5 @@
 // Example 6-2 (Cheng) — B inside a closely wound toroidal coil with an air core.
+import * as THREE from 'three';
 import { COLORS } from '../../engine/colors.js';
 import { V, fromCyl, fmtSI, MU0 } from '../../engine/math.js';
 import { ampPath, plot2D, COPPER } from './_a-helpers.js';
@@ -25,6 +26,14 @@ export default {
     const B = (x) => fromCyl(x, 0, Bphi(Math.hypot(x.x, x.y), x.z), 0);
 
     const core = k.torus(b, a, { color: '#dfe7ef', opacity: 0.25, radial: 120 });
+    // the core cut open along the mid-plane z = 0 (filled cut face, top half as a faint ghost):
+    // the path C and the flux lines in that plane are seen inside the core
+    const coreCut = k.group(
+      k.section(k.torus(b, a, { color: '#dfe7ef', radial: 120 }), { remove: [{ normal: [0, 0, 1], point: [0, 0, -0.012] }], cap: '#c5d3e0' }),
+      k.torus(b, a, { color: '#dfe7ef', opacity: 0.18, radial: 120 }),
+    );
+    coreCut.children[1].material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.012)];
+    coreCut.traverse((m) => { if (m.isMesh) m.userData.noOcclude = true; });
     // winding: ψ = −N t so that current along +t gives B along +a_φ (right-hand rule)
     const N = p.N, ra = a * 1.04;
     const pts = [];
@@ -74,7 +83,7 @@ export default {
 
     return {
       axes: k.axes({ length: [b + a + 0.6, b + a + 0.6, 1.0], labels: true }),
-      core, winding, dims, C, Cz, Blines, profile: pl.group,
+      core, coreCut, winding, dims, C, Cz, Blines, profile: pl.group,
     };
   },
 
@@ -88,7 +97,9 @@ export default {
       title: 'Ampère’s law on a circle of radius $r$',
       text: 'Cylindrical symmetry: $\\mathbf{B}$ has only a $\\phi$-component, constant on any circle about the axis. The contour $C$ inside the core links all $N$ turns, so it encloses the current $NI$.',
       math: '\\begin{gathered}\\oint_C\\mathbf{B}\\cdot d\\boldsymbol{\\ell}=2\\pi rB_\\phi=\\mu_0NI \\\\[4pt] \\Rightarrow\\;\\mathbf{B}=\\mathbf{a}_\\phi\\frac{\\mu_0NI}{2\\pi r} \\\\[4pt] (b-a)<r<(b+a)\\end{gathered}',
-      add: ['C'],
+      hide: ['core'],
+      add: ['coreCut', 'C'],
+      style: { winding: { opacity: 0.3 } },
       view: { position: [2.2, -2.6, 3.2], target: [0, 0, 0] },
     },
     {
@@ -96,6 +107,7 @@ export default {
       text: 'The flux lines are circles inside the core. They follow the right-hand rule with the direction of the current in the winding.',
       hide: ['C', 'dims'],
       add: ['Blines'],
+      style: { winding: { opacity: 0.3 } },
     },
     {
       title: 'No field outside the core',
@@ -108,7 +120,8 @@ export default {
     {
       title: '$B_\\phi(r)$ across the core',
       text: 'Inside the core $B$ varies as $1/r$: it is larger at the inner edge. If $a\\ll b$ it is almost constant, $B\\approx\\mu_0NI/2\\pi b$.',
-      show: ['axes', 'core', 'winding', 'Blines', 'profile'],
+      show: ['axes', 'coreCut', 'winding', 'Blines', 'profile'],
+      style: { winding: { opacity: 0.35 } },
       view: { position: [0.8, -6.2, 2.6], target: [0.8, 0, 0.4] },
     },
   ],

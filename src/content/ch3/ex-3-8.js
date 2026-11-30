@@ -1,7 +1,7 @@
 // Example 3-8 (Cheng) — equipotential lines R = cV √cosθ and field lines R = cE sin²θ of an electric dipole.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { revolve, patchLabels } from './_helpers.js';
+import { revolve } from './_helpers.js';
 
 const CV = [0.75, 1.0, 1.3, 1.7]; // equipotentials drawn
 const CE = [0.7, 1.1, 1.7, 2.6, 4.2]; // field lines drawn
@@ -42,16 +42,15 @@ Start from the dipole potential $V=\\dfrac{qd\\cos\\theta}{4\\pi\\epsilon_0R^2}$
     { id: 'cv', label: 'c_V', min: 0.6, max: 2.2, step: 0.01, value: 1.3 },
     { id: 'ce', label: 'c_E', min: 0.6, max: 5, step: 0.01, value: 1.7 },
   ],
-  camera: { position: [0, -8.2, 0.2], target: [0, 0, 0] },
+  camera: { position: [0, -7.0, 0.25], target: [0, 0, 0.05] },
 
   build(k, p) {
-    patchLabels(k);
     const d = 0.18;
     const dipole = k.group(
       k.charge([0, 0, d / 2], 1, { r: 0.07 }), k.charge([0, 0, -d / 2], -1, { r: 0.07 }),
-      k.label([0.25, 0, 0.22], '+q', { color: COLORS.pos, size: 15 }), k.label([0.25, 0, -0.22], '-q', { color: COLORS.neg, size: 15 }),
-      k.line([[0, 0, 0], [0, 0, 2.6]], { color: '#999', width: 1.2, dashed: true, dash: 0.05, gap: 0.05 }),
-      k.label([0.12, 0, 2.75], 'z', { color: COLORS.ax.z }),
+      k.label([0, 0, d / 2], '+q', { color: COLORS.pos, size: 15, offset: [-38, 8] }), k.label([0, 0, -d / 2], '-q', { color: COLORS.neg, size: 15, offset: [-38, -8] }),
+      k.line([[0, 0, 0], [0, 0, 2.1]], { color: '#999', width: 1.2, dashed: true, dash: 0.05, gap: 0.05 }),
+      k.label([0.12, 0, 2.25], 'z', { color: COLORS.ax.z }),
     );
     const eqLines = [];
     for (const c of CV) for (const s of [1, -1]) for (const side of [1, -1]) eqLines.push(k.line(equip(c, s, side), { color: COLORS.equip, width: 2.4 }));
@@ -68,11 +67,11 @@ Start from the dipole potential $V=\\dfrac{qd\\cos\\theta}{4\\pi\\epsilon_0R^2}$
     const field = k.group(...fl, ...heads);
     const hiE = k.group(...[1, -1].flatMap((side) => split(fieldLine(p.ce, side)).map((seg) => k.line(seg, { color: COLORS.E, width: 5 }))));
 
-    // 3-D: equipotential surfaces of revolution (cut away in front)
+    // 3-D: equipotential surfaces of revolution (72° wedge cut away towards the step-3 camera)
     const prof = (c, s) => equip(c, s, 1).map((q) => [q.x, q.z]);
     const surf = k.group(
-      revolve(k, prof(p.cv, 1), { color: COLORS.equip, opacity: 0.3, depthWrite: false }, { phi0: Math.PI * 0.1 - Math.PI / 2 + Math.PI, phiLen: 1.6 * Math.PI }),
-      revolve(k, prof(p.cv, -1), { color: COLORS.equip, opacity: 0.3, depthWrite: false }, { phi0: Math.PI * 0.1 - Math.PI / 2 + Math.PI, phiLen: 1.6 * Math.PI }),
+      revolve(k, prof(p.cv, 1), { color: COLORS.equip, opacity: 0.3, depthWrite: false }, { phi0: -0.13 * Math.PI, phiLen: 1.6 * Math.PI }),
+      revolve(k, prof(p.cv, -1), { color: COLORS.equip, opacity: 0.3, depthWrite: false }, { phi0: -0.13 * Math.PI, phiLen: 1.6 * Math.PI }),
     );
     // angle θ and R at a point on the highlighted equipotential
     const th = 0.75, R = p.cv * Math.sqrt(Math.cos(th));

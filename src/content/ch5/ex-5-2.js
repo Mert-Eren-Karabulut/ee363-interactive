@@ -20,7 +20,7 @@ Use $\\sigma_{cu}=5.80\\times10^7$ (S/m) and $\\sigma_{al}=3.54\\times10^7$ (S/m
     { id: 'a', label: 'a', min: 0.25, max: 3, step: 0.05, value: 1, unit: '\\text{mm}' },
     { id: 'L', label: '\\ell', min: 0.1, max: 5, step: 0.1, value: 1, unit: '\\text{km}' },
   ],
-  camera: { position: [0.8, -6.6, 2.0], target: [0.3, 0, 0] },
+  camera: { position: [-3.3, -7.0, 2.4], target: [0.1, 0, -0.15] }, // from the left-front, so the end face S is seen
 
   build(k, p) {
     const r = 0.22 + 0.13 * p.a;

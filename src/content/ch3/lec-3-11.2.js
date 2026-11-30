@@ -3,7 +3,7 @@
 // versus fixed potentials (F_V = +∇We, with the battery supplying dWs = 2 dWe). Same force.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { plateZ, battery, gaugeBar, gridPoints, sci, EPS0_SI, patchLabels } from './_helpers.js';
+import { plateZ, battery, gaugeBar, gridPoints, sci, EPS0_SI } from './_helpers.js';
 
 const LP = 2.4, HY = 0.7, HZ = 0.32; // plate length (x from 0 to LP), half-width, half-gap (drawn)
 const SI = { L: 0.1, w: 0.1, d: 1e-3, V: 1000 }; // real dimensions for the live values
@@ -35,10 +35,9 @@ Scene: a dielectric slab partly inside a parallel-plate capacitor (plates $10\\t
     { id: 'xi', label: '\\xi/L', min: 0.1, max: 0.9, step: 0.01, value: 0.45, hint: 'how far the slab is inserted' },
     { id: 'er', label: '\\epsilon_r', min: 1, max: 10, step: 0.1, value: 4 },
   ],
-  camera: { position: [2.0, -7.3, 1.9], target: [1.85, 0, 0.05] },
+  camera: { position: [1.65, -7.8, 2.0], target: [1.55, 0, 0.05] },
 
   build(k, p) {
-    patchLabels(k);
     const xi = p.xi * LP;
     const SL = xi + 0.7; // slab length: it always sticks out 0.7 to the left of the plates
     const cap = k.group(
@@ -48,7 +47,7 @@ Scene: a dielectric slab partly inside a parallel-plate capacitor (plates $10\\t
       k.label([LP - 0.2, -HY, -HZ - 0.22], '-Q', { color: COLORS.neg }),
     );
     const slab = k.group(
-      k.box([xi - SL, -HY + 0.02, -HZ + 0.01], [xi, HY - 0.02, HZ - 0.01], { color: COLORS.dielectric, opacity: 0.55 }),
+      k.box([xi - SL, -HY + 0.02, -HZ + 0.01], [xi, HY - 0.02, HZ - 0.01], { color: COLORS.dielectric, opacity: 0.4 }),
       k.label([Math.max(0.15, xi - 0.3), -HY, 0], '\\epsilon_r', { color: '#1c7c63' }),
       k.dimension([0, -HY, -HZ - 0.5], [xi, -HY, -HZ - 0.5], '\\xi', { color: '#444' }),
     );

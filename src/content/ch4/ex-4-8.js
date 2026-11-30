@@ -28,15 +28,15 @@ export default {
     const conductors = k.group(
       k.cylinder([0, 0, -0.6], [0, 0, ZS], a, { color: '#c8834a', metal: true }),
       k.shell({ a: BS, b: BS + 0.08, phi0: 0, phi1: 1.5 * Math.PI, z0: -0.6, z1: 0.3 }, { color: COLORS.conductor, metal: true, opacity: 0.6 }),
-      k.label([0, 0, ZS + 0.25], 'V_0', { color: '#8a5a2b' }),
-      k.label([BS * 0.72, -BS * 0.72, 0.5], 'V=0', { color: '#333' }),
+      k.label([a * 0.55, -a * 0.55, ZS + 0.12], 'V_0', { color: '#8a5a2b' }), // off the z-axis (seen from the top in step 5)
+      k.label([BS * Math.cos(1.25 * Math.PI), BS * Math.sin(1.25 * Math.PI), 0.42], 'V=0', { color: '#333' }), // on the front-left part of the outer conductor
     );
     const dims = k.group(
       k.dimension([0, 0, -0.62], [a * Math.cos(-0.5), a * Math.sin(-0.5), -0.62], 'a', { color: '#333' }),
       k.dimension([0, 0, -0.62], [BS * Math.cos(-1.3), BS * Math.sin(-1.3), -0.62], 'b', { color: '#333' }),
     );
-    const surf = polarSurface(k, (r) => Vr(r), { r: [a, BS], n: [50, 96], zScale: ZS, map: 'potential', range: [0, 1] });
-    k.legend('potential', [0, 1], 'V/V_0');
+    const surf = polarSurface(k, (r) => Vr(r), { r: [a, BS], n: [50, 96], zScale: ZS, map: 'potential', range: [0, 1], opacity: 1 });
+    k.legend('potential', [0, 1], 'V/V_0', { layer: 'surf' });
     const profile = k.group(
       k.line(k.curve((r) => [r, -0.01, ZS * Vr(r) + 0.01], a, BS, 120), { color: COLORS.equip, width: 4 }),
       k.label([BS * 0.55, 0, ZS * Vr(BS * 0.55) + 0.25], 'V(r)\\propto\\ln\\frac{b}{r}', { color: COLORS.equip }),
@@ -78,6 +78,8 @@ export default {
       title: 'The potential',
       text: 'The surface shows $V(r)$ between the conductors; it falls logarithmically from $V_0$ to $0$. The equipotential surfaces are coaxial cylinders (purple circles).',
       math: 'V(r)=\\frac{V_0}{\\ln(b/a)}\\ln\\Big(\\frac{b}{r}\\Big),\\qquad a\\le r\\le b',
+      // the dimension lines would be under the surface (only their labels would show)
+      hide: ['dims'],
       add: ['surf', 'profile', 'equip'],
     },
     {

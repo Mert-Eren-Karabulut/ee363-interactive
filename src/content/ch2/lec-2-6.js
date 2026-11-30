@@ -36,7 +36,7 @@ Here $V(x,y)$ is drawn twice: as the height of a terrain and as colours with lev
     );
     const levels = [-0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
     const plane = k.scalarPlane((q) => Vf(q.x, q.y), { origin: [-2, -2, 0], u: [4, 0, 0], v: [0, 4, 0], n: [90, 90], map: 'diverging', range: [-1.25, 1.25], contours: levels, contourWidth: 2, opacity: 0.95 });
-    k.legend('diverging', [-1.25, 1.25], 'V');
+    k.legend('diverging', [-1.25, 1.25], 'V', { layer: 'plane' });
     const contours = k.group(
       k.label(V(1.75, -1.8, 0.05), 'V=\\text{const}', { size: 14 }),
     );
@@ -96,6 +96,7 @@ Here $V(x,y)$ is drawn twice: as the height of a terrain and as colours with lev
       text: 'Above: $V(x,y)$ as altitude. Below: the same $V$ as colour (red high, blue low).',
       show: ['axes', 'terrain', 'plane'],
       view: 'home',
+      style: { terrain: { opacity: 0.68 } }, // let the contour plane under the terrain show through
     },
     {
       title: 'Level lines: $V=$ const',
@@ -121,6 +122,7 @@ Here $V(x,y)$ is drawn twice: as the height of a terrain and as colours with lev
       text: 'At the point of the terrain above $P$, $\\nabla V$ is the direction of steepest climb.',
       show: ['axes', 'terrain', 'plane', 'grad', 'onTerrain'],
       view: 'home',
+      style: { terrain: { opacity: 0.68 } }, // let the contour plane under the terrain show through
     },
     {
       title: 'In three dimensions: level surfaces',

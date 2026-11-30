@@ -135,12 +135,12 @@ export function surfaceArrows(k, model, { b = 1, n = 16 } = {}) {
     const th = (Math.PI * (i + 0.5)) / (n / 2);
     const p = V(b * Math.sin(th), 0, b * Math.cos(th));
     const e = model.E(p.clone().multiplyScalar(1.001));
-    const len = 0.13 * e.length();
-    if (len < 0.03) continue;
+    const len = 0.17 * e.length();
+    if (len < 0.04) continue;
     const dir = e.clone().normalize();
     const out = dir.dot(p) > 0;
     const tail = out ? p.clone() : p.clone().addScaledVector(dir, -len);
-    g.add(k.arrow(tail, dir.multiplyScalar(len), { color: COLORS.E, head: Math.min(0.12, len * 0.5), shaft: 0.022 }));
+    g.add(k.arrow(tail, dir.multiplyScalar(len), { color: COLORS.E, head: Math.min(0.14, len * 0.5), shaft: 0.03 }));
   }
   return g;
 }

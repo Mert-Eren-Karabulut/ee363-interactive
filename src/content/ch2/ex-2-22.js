@@ -23,7 +23,7 @@ export default {
     const surface = paramSurface(k, (r, f) => V(r * Math.cos(f), r * Math.sin(f), 0), [0.001, B], [0, Math.PI / 2], [20, 30], {
       map: 'diverging', range: [-6, 6], colorFn: (q) => -(2 + q.x / SC), opacity: 0.85, depthWrite: false,
     });
-    k.legend('diverging', [-6, 6], '(\\nabla\\times\\mathbf{F})_z');
+    k.legend('diverging', [-6, 6], '(\\nabla\\times\\mathbf{F})_z', { layer: 'surface' });
     const arc = k.curve((f) => V(B * Math.cos(f), B * Math.sin(f), 0.01), 0, Math.PI / 2, 80);
     const BO = [V(0, B, 0.01), V(0, 0, 0.01)], OA = [V(0, 0, 0.01), V(B, 0, 0.01)];
     const contour = k.group(

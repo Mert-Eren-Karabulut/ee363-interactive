@@ -99,10 +99,12 @@ Choose a field, move the contour with $x_P$ and tilt it with $\\beta$. A small p
       text: 'Go around the small square $C$ (area $\\Delta s$) with $\\mathbf{a}_n$ by the right-hand rule. The arrows on the sides show $\\mathbf{A}\\cdot\\mathbf{a}_\\ell$: red helps the circulation, blue opposes it.',
       math: '\\text{circulation}=\\oint_C\\mathbf{A}\\cdot d\\boldsymbol{\\ell}',
       add: ['loop', 'tangential'],
+      style: { field: { opacity: 0.4 } }, // the loop and the tangential components are the topic
       view: { position: [1.6, -2.4, 2.6], target: [0.6, 0.6, 0] },
     },
     {
       title: 'Circulation per unit area',
+      style: { field: { opacity: 0.4 } },
       text: 'Divide by $\\Delta s$ and let $\\Delta s\\to0$: this gives the component of the curl along $\\mathbf{a}_n$. Tilt the contour with $\\beta$ — the circulation is largest for $\\beta=0$ and vanishes at $90^\\circ$.',
       math: '\\mathbf{a}_n\\cdot(\\nabla\\times\\mathbf{A})=\\lim_{\\Delta s\\to0}\\frac{1}{\\Delta s}\\oint_C\\mathbf{A}\\cdot d\\boldsymbol{\\ell}',
     },
@@ -112,6 +114,7 @@ Choose a field, move the contour with $x_P$ and tilt it with $\\beta$. A small p
       math: '\\nabla\\times\\mathbf{A}=\\begin{vmatrix}\\mathbf{a}_x&\\mathbf{a}_y&\\mathbf{a}_z\\\\ \\frac{\\partial}{\\partial x}&\\frac{\\partial}{\\partial y}&\\frac{\\partial}{\\partial z}\\\\ A_x&A_y&A_z\\end{vmatrix}',
       hide: ['tangential'],
       add: ['curlv'],
+      style: { field: { opacity: 0.4 } },
     },
     {
       title: 'Paddle wheel',

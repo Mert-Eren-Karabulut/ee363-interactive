@@ -3,7 +3,7 @@
 // induced surface charge ρs = 3ε0E0 cosθ, E = 0 inside, E normal at the surface, shielding of the cavity.
 import { COLORS } from '../../engine/colors.js';
 import { V, dipoleField } from '../../engine/math.js';
-import { cutSphere, sci, EPS0_SI, patchLabels } from './_helpers.js';
+import { ballShell, cutOpen, sci, EPS0_SI } from './_helpers.js';
 
 const B = 0.95; // radius of the conductor
 const TH = (40 * Math.PI) / 180; // where the small path / pillbox sit on the surface
@@ -28,7 +28,6 @@ The scene: an uncharged conducting spherical shell placed in a uniform field $\\
   camera: { position: [1.2, -7.6, 1.4], target: [0, 0, 0] },
 
   build(k) {
-    patchLabels(k);
     const xs = [-1.9, -1.45, -1.05, -0.7, -0.38, -0.12, 0.12, 0.38, 0.7, 1.05, 1.45, 1.9];
     const bounds = [[-3, -1, -ZB], [3, 1, ZB]];
     // uniform field before the conductor is introduced
@@ -46,10 +45,16 @@ The scene: an uncharged conducting spherical shell placed in a uniform field $\\
     );
 
     // the conductor: a cut-away shell coloured by ρs = 3ε0E0 cosθ
-    const outer = cutSphere(k, B, { color: '#ffffff', rough: 0.4 }, { phi0: -Math.PI / 2 + 0.55, phiLen: 2 * Math.PI - 1.1 });
-    k.colorMesh(outer, (x) => x.z / B, { map: 'diverging', range: [-1, 1] });
-    const inner = cutSphere(k, B - 0.07, { color: '#c9ced4', rough: 0.6 }, { phi0: -Math.PI / 2 + 0.55, phiLen: 2 * Math.PI - 1.1 });
-    const conductor = k.group(outer, inner,
+    // closed shell B−0.07 ≤ R ≤ B, a wedge facing the camera (−y, half-angle 0.55) cut away: the
+    // cut faces are drawn filled, so the metal looks solid and the hollow cavity is visible
+    const shellM = ballShell(k, B - 0.07, B, { color: '#ffffff', rough: 0.4 });
+    k.colorMesh(shellM, (x) => (x.length() > B - 0.035 ? x.z / B : 0), { map: 'diverging', range: [-1, 1] });
+    const al = 0.55;
+    cutOpen(k, shellM, [
+      { normal: [-Math.cos(al), -Math.sin(al), 0], point: [0, 0, 0] },
+      { normal: [Math.cos(al), -Math.sin(al), 0], point: [0, 0, 0] },
+    ], { mode: 'intersection', cap: '#aab2bb' });
+    const conductor = k.group(shellM,
       k.label([0, -0.3, 0.05], '\\mathbf{E}=0', { color: '#333' }),
       k.label([-B * 0.6, -0.3, B + 0.45], '\\rho_s=3\\epsilon_0E_0\\cos\\theta', { color: '#444', size: 15 }),
       k.label([-0.75, -0.2, B + 0.05], '\\rho_s>0', { color: COLORS.pos }),
@@ -98,6 +103,7 @@ The scene: an uncharged conducting spherical shell placed in a uniform field $\\
       text: 'Half of the small path is in free space, half in the conductor where $\\mathbf{E}=0$. Let $\\Delta h\\to0$:',
       math: '\\oint_{abcda}\\mathbf{E}\\cdot d\\boldsymbol{\\ell}=E_t\\Delta w=0\\;\\Rightarrow\\;E_t=0',
       add: ['path'],
+      style: { lines: { opacity: 0.4 } },
       view: { position: [2.2, -4.4, 1.6], target: [0.5, 0, 0.6] },
     },
     {
@@ -106,6 +112,7 @@ The scene: an uncharged conducting spherical shell placed in a uniform field $\\
       math: '\\oint_S\\mathbf{E}\\cdot d\\mathbf{s}=E_n\\Delta S=\\frac{\\rho_s\\Delta S}{\\epsilon_0}\\;\\Rightarrow\\;E_n=\\frac{\\rho_s}{\\epsilon_0}',
       hide: ['path'],
       add: ['pill'],
+      style: { lines: { opacity: 0.4 } },
     },
     {
       title: 'Electrostatic shielding',

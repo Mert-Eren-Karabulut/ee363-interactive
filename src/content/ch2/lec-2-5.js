@@ -158,6 +158,7 @@ Here $\\mathbf{F}=\\mathbf{a}_x(0.6-y)+\\mathbf{a}_yx$. Bend the path with the s
       text: 'At each point only the component of $\\mathbf{F}$ along $d\\boldsymbol{\\ell}$ (pink) counts. If $\\mathbf{F}$ is a force, this is the work done along $C$.',
       math: '\\int_{P_1}^{P_2}\\mathbf{F}\\cdot d\\boldsymbol{\\ell}=\\int_C\\left(F_x\\,dx+F_y\\,dy\\right)',
       add: ['dl'],
+      style: { field: { opacity: 0.35 } },
     },
     {
       title: 'In general it depends on the path',
@@ -185,6 +186,7 @@ Here $\\mathbf{F}=\\mathbf{a}_x(0.6-y)+\\mathbf{a}_yx$. Bend the path with the s
       text: 'When $S$ encloses a volume, $\\mathbf{a}_n$ always points **outward**. The integral is then the *net outward flux* — the starting point of the divergence (Section 2-7).',
       math: '\\oint_S\\mathbf{A}\\cdot d\\mathbf{s}=\\oint_S\\mathbf{A}\\cdot\\mathbf{a}_n\\,ds',
       show: ['axes', 'closedS', 'Aarrows'],
+      style: { Aarrows: { opacity: 0.3 } },
     },
   ],
 

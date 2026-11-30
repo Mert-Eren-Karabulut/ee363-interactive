@@ -43,9 +43,11 @@ export function interfaceLayers(k, { mu1, mu2, a1deg, Jsn = 0, Px = 0, lineY = [
 
   // ── media ──
   const media = k.group(
-    k.box([-W, -D, 0], [W, D, T], { color: '#cfe0f5', opacity: 0.28 }),
-    k.box([-W, -D, -T], [W, D, 0], { color: '#b9a37a', opacity: 0.42 }),
-    k.rect([-W, -D, 0], [2 * W, 0, 0], [0, 2 * D, 0], { color: '#7a6a4f', opacity: 0.25, edges: '#6b5b3e' }),
+    // only the far walls of each block are drawn (side: 'back'), so the fields inside are never
+    // washed out by a translucent near wall, from any viewing angle; the edges outline the blocks
+    k.box([-W, -D, 0], [W, D, T], { color: '#b7cfee', opacity: 0.4, side: 'back', edges: '#9fb6d3', order: 0 }),
+    k.box([-W, -D, -T], [W, D, 0], { color: '#b9a37a', opacity: 0.55, side: 'back', edges: '#a08a62', order: 0 }),
+    k.rect([-W, -D, 0], [2 * W, 0, 0], [0, 2 * D, 0], { color: '#7a6a4f', opacity: 0.12, edges: '#6b5b3e', order: 1 }),
     k.label([-W + 0.75, -D, T - 0.25], '\\text{Medium 1: } \\mu_1', { color: '#1c4f8a' }),
     k.label([-W + 0.75, -D, -T + 0.25], '\\text{Medium 2: } \\mu_2', { color: '#5c4a2a' }),
   );
@@ -72,7 +74,7 @@ export function interfaceLayers(k, { mu1, mu2, a1deg, Jsn = 0, Px = 0, lineY = [
       const o = V(x0 + (y ? spacing / 2 : 0), y, 0);
       const s1 = clip(o, d1, 0, T);
       const s2 = clip(o, d2.clone().negate(), -T, 0);
-      const op = y ? 0.45 : 1;
+      const op = y ? 0.3 : 1;
       for (const [seg, dir] of [[s1, d1], [s2, d2]]) {
         if (!seg) continue;
         Blines.add(k.line(seg, { color: COLORS.B, width: y ? 1.8 : 2.6, opacity: op }));

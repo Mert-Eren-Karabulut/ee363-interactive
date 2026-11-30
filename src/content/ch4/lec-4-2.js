@@ -53,13 +53,14 @@ Scene: a long cloud of positive charge (glow on the floor) inside a grounded tub
 
     const rho = polarSurface(k, (r) => Math.exp(-(r * r) / (p.s * p.s)), { r: [0, RB], n: [60, 72], zScale: 0, z0: 0.002, map: 'heat', range: [0, 1], opacity: 1 });
     const tube = k.group(
-      k.cylinder([0, 0, -0.05], [0, 0, 0.35], RB, { open: true, color: COLORS.conductor, metal: true, opacity: 0.35 }),
+      // a short piece of the tube wall (closed solid with thickness), see-through so the floor stays visible
+      k.shell({ a: RB, b: RB + 0.06, z0: -0.05, z1: 0.35, n: 160 }, { color: COLORS.conductor, metal: true, opacity: 0.45 }),
       k.line(k.circle([0, 0, 0.003], RB, [0, 0, 1], 160), { color: '#495057', width: 3 }),
       k.label([RB * 0.72, -RB * 0.72, 0.4], '\\text{grounded},\\ V=0', { color: '#333', size: 15 }),
     );
     const cloudLbl = k.label([0, -0.15, 0.05], '\\rho>0', { color: COLORS.pos });
-    const surf = polarSurface(k, (r) => Vr(r), { r: [0, RB], n: [70, 96], zScale: zs, map: 'potential', range: [0, V0], opacity: 0.85 });
-    k.legend('potential', [0, 1], 'V/V(0)');
+    const surf = polarSurface(k, (r) => Vr(r), { r: [0, RB], n: [70, 96], zScale: zs, map: 'potential', range: [0, V0], opacity: 0.75 }); // see-through: the charge glow on the floor stays visible
+    k.legend('potential', [0, 1], 'V/V(0)', { layer: 'surf' });
 
     // probe: V at P and the circle of radius rc around it, lifted onto the surface
     const P = V(p.px, p.py, 0);
@@ -117,6 +118,7 @@ Scene: a long cloud of positive charge (glow on the floor) inside a grounded tub
       text: 'Once $V$ is found, $\\mathbf{E}=-\\nabla V$ (arrows, down the slope), and on conductor surfaces $\\rho_s=\\epsilon E_n$. Here the grounded tube carries the negative induced charge.',
       math: '\\mathbf{E}=-\\nabla V,\\qquad \\rho_s=\\epsilon E_n',
       add: ['Efield'],
+      dim: ['probe'],
     },
   ],
 

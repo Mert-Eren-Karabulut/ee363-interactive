@@ -111,6 +111,7 @@ Solve it in two ways: (a) as a direct application of Ampère’s circuital law; 
       text: 'Inside, $\\mathbf{B}$ is uniform and parallel to the axis. Outside an infinitely long solenoid there is no magnetic field (here the field lines return outside only far away, around the ends).',
       add: ['Blines'],
       view: { position: [0.6, -8.2, 1.4], target: [0, 0, 0] },
+      style: { solenoid: { opacity: 0.45 } },
     },
     {
       title: '(a) Ampère’s law on a rectangle',
@@ -118,12 +119,14 @@ Solve it in two ways: (a) as a direct application of Ampère’s circuital law; 
       math: 'BL=\\mu_0\\,nL\\,I\\quad\\Longrightarrow\\quad B=\\mu_0 nI',
       add: ['C'],
       view: { position: [0.2, -4.2, 0.9], target: [0, 0, 0.35] },
+      style: { solenoid: { opacity: 0.45 } },
     },
     {
       title: 'Direction of $\\mathbf{B}$',
       text: 'By the right-hand rule (fingers along the current in the turns, thumb along $\\mathbf{B}$), $\\mathbf{B}$ goes from right to left here, as in Fig. 6-4.',
       show: ['axes', 'solenoid', 'Blines'],
       view: { position: [2.4, -5.6, 2.6], target: [0, 0, 0] },
+      style: { solenoid: { opacity: 0.45 } },
     },
     {
       title: '(b) As a special case of the toroid',

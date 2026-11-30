@@ -2,7 +2,7 @@
 // Cheng's coordinates: beam along z, deflection along y. Drawn with world x = z, world z = y (world y = x).
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { axesCustom, plateZ, gridPoints, sci, patchLabels } from './_helpers.js';
+import { axesCustom, plateZ, gridPoints, sci } from './_helpers.js';
 
 const SC = 20; // drawn units per metre
 const W = 0.02, L = 0.2; // plate width w and distance to the screen L (m)
@@ -31,10 +31,9 @@ Live values use $u_0=10^7$ m/s, $w=2$ cm, $L=20$ cm; set $E_d$ with the slider.`
   params: [
     { id: 'Ed', label: 'E_d', min: 0, max: 15, step: 0.5, value: 8, unit: '\\,\\mathrm{kV/m}' },
   ],
-  camera: { position: [2.0, -5.6, 0.8], target: [1.85, 0, 0.45] },
+  camera: { position: [1.55, -8.4, 1.2], target: [1.45, 0, 0.55] },
 
   build(k, p) {
-    patchLabels(k);
     const t = traj(p);
     const zw = W * SC, zL = L * SC;
     const plates = k.group(
@@ -90,6 +89,7 @@ Live values use $u_0=10^7$ m/s, $w=2$ cm, $L=20$ cm; set $E_d$ with the slider.`
       text: 'There is no force along $z$, so $u_z=u_0$ throughout. On a charge $-e$:',
       math: '\\mathbf{F}=(-e)\\mathbf{E}_d=\\mathbf{a}_yeE_d',
       add: ['force'],
+      focus: ['force'], keep: ['axes', 'u0'],
       view: { position: [0.6, -3.0, 0.6], target: [0.4, 0, 0.1] },
     },
     {
@@ -97,23 +97,29 @@ Live values use $u_0=10^7$ m/s, $w=2$ cm, $L=20$ cm; set $E_d$ with the slider.`
       text: "Newton's second law in $y$, with $u_y=0$ and $y=0$ at $t=0$:",
       math: '\\begin{aligned}m\\frac{du_y}{dt}&=eE_d\\\\ u_y&=\\frac{e}{m}E_dt,\\qquad y=\\frac{e}{2m}E_dt^2\\end{aligned}',
       add: ['beam'],
+      style: { field: { opacity: 0.4 } },
     },
     {
       title: 'At the exit, $t=w/u_0$',
       math: '\\begin{aligned}d_1&=\\frac{eE_d}{2m}\\Big(\\frac{w}{u_0}\\Big)^2\\\\ u_{y1}&=\\frac{eE_d}{m}\\Big(\\frac{w}{u_0}\\Big)\\end{aligned}',
       text: 'Vertical position and velocity when the electrons leave the plates.',
       add: ['dims'],
+      style: { field: { opacity: 0.4 } },
     },
     {
       title: 'Straight on to the screen',
       text: 'No force beyond the plates: the remaining distance $L-w$ takes $(L-w)/u_0$ seconds.',
       math: 'd_2=u_{y1}\\Big(\\frac{L-w}{u_0}\\Big)=\\frac{eE_d}{m}\\,\\frac{w(L-w)}{u_0^2}',
       view: 'home',
+      hide: ['force'],
+      style: { field: { opacity: 0.4 } },
     },
     {
       title: 'Total deflection',
       text: 'The straight part of the path extrapolates back to the middle of the plates, $z=w/2$ (dashed), so $d_0=(L-w/2)\\tan\\alpha$. The deflection is proportional to $E_d$ — try the slider.',
       math: 'd_0=d_1+d_2=\\frac{eE_d}{mu_0^2}\\,w\\Big(L-\\frac w2\\Big)',
+
+      style: { field: { opacity: 0.4 } },
     },
   ],
 

@@ -28,7 +28,7 @@ Find the relation between the current density $J$ and $V_0$.`,
     { id: 'V0', label: 'V_0', min: 10, max: 500, step: 5, value: 200, unit: '\\text{V}' },
     { id: 'd', label: 'd', min: 0.2, max: 2, step: 0.05, value: 1, unit: '\\text{cm}' },
   ],
-  camera: { position: [0.7, -8.2, 2.5], target: [0.6, 0, 0.8] },
+  camera: { position: [0.3, -6.9, 2.2], target: [0.2, 0, 0.75] },
 
   build(k, p) {
     const D = 1.0 + 0.6 * p.d; // gap drawn in the scene
@@ -73,11 +73,11 @@ Find the relation between the current density $J$ and $V_0$.`,
       const L = 0.55 * s ** (2 / 3);
       uArrows.push(k.arrow([ux, uy, s * D - L / 2], [0, 0, L], { color: COLORS.u, head: Math.min(0.13, L * 0.45), shaft: 0.02 }));
     }
-    for (const x of [-0.75 * W, -0.35 * W]) jArrows.push(k.arrow([x, -W - 0.05, 0.72 * D], [0, 0, -0.45 * D], { color: COLORS.J, head: 0.14, shaft: 0.028 }));
+    for (const x of [-0.85 * W, -0.6 * W]) jArrows.push(k.arrow([x, -W - 0.05, 0.72 * D], [0, 0, -0.45 * D], { color: COLORS.J, head: 0.14, shaft: 0.028 }));
     const flow = k.group(
       ...uArrows, ...jArrows,
       k.label([ux + 0.12, uy, 0.52 * D], '\\mathbf{u}=\\mathbf{a}_y u(y)', { color: COLORS.u, offset: [50, 0] }),
-      k.label([-0.55 * W, -W - 0.05, 0.86 * D], '\\mathbf{J}=-\\mathbf{a}_yJ', { color: '#b35900' }),
+      k.label([-0.6 * W, -W - 0.05, 0.5 * D], '\\mathbf{J}=-\\mathbf{a}_yJ', { color: '#b35900', offset: [58, 0] }),
     );
 
     // profiles: abscissa = normalised value, ordinate = y (0 … d)
@@ -91,7 +91,7 @@ Find the relation between the current density $J$ and $V_0$.`,
       { pts: prof((s) => s ** (4 / 3)), color: '#1d3a8a', width: 4.5, label: 'V/V_0\\propto y^{4/3}', labelAt: [0.7, 1.12], labelOffset: [0, 0] },
       { pts: [[0, 0], [1, 1]], color: '#868e96', width: 2, dashed: true },
     ] });
-    const noSC = k.label([W + 0.75 + 1.5 * 0.9, 0, 0.42 * D], '\\text{no space charge}', { color: '#868e96', bg: 'none', size: 13 });
+    const noSC = k.label([W + 0.75 + 1.5 * 0.9, 0, 0.42 * D], '\\text{no space charge}', { color: '#868e96', bg: 'none', size: 13, occlude: true });
 
     const E0 = k.label([0.2, 0, 0.18], '\\mathbf{E}(0)=0', { color: COLORS.E });
     return { plates, circuit, yaxis, electrons, flow, E0, axesPlot, uCurve, rhoCurve, VCurve: k.group(VCurve, noSC) };
@@ -103,7 +103,7 @@ Find the relation between the current density $J$ and $V_0$.`,
       text: 'A cloud of electrons (negative space charge) sits near the hot cathode. Its repulsion makes the emitted electrons leave with essentially zero velocity: the net field at the cathode is zero. Fringing is neglected.',
       math: '\\mathbf{E}(0)=\\mathbf{a}_yE_y(0)=-\\mathbf{a}_y\\frac{dV(y)}{dy}\\Big|_{y=0}=0',
       show: ['plates', 'circuit', 'yaxis', 'electrons', 'E0'],
-      view: { position: [0.7, -8.2, 2.5], target: [0.6, 0, 0.8] },
+      view: { position: [0.3, -6.9, 2.2], target: [0.2, 0, 0.75] },
     },
     {
       title: 'Steady state: $J$ is independent of $y$',
@@ -113,6 +113,7 @@ Find the relation between the current density $J$ and $V_0$.`,
     },
     {
       title: 'Newton’s law → velocity',
+      style: { electrons: { opacity: 0.35 } },
       text: 'With $m\\,du/dt=mu\\,du/dy=\\frac{d}{dy}(\\frac12mu^2)$, and $u(0)=V(0)=0$:',
       math: '\\begin{gathered}m\\frac{du}{dt}=-eE(y)=e\\frac{dV}{dy}\\\\[4pt] \\tfrac12mu^2=eV\\;\\Rightarrow\\;u=\\Big(\\frac{2e}{m}V\\Big)^{1/2}\\end{gathered}',
       hide: ['E0'],
@@ -121,17 +122,20 @@ Find the relation between the current density $J$ and $V_0$.`,
     },
     {
       title: 'Poisson’s equation',
+      style: { electrons: { opacity: 0.35 } },
       text: 'Express $\\rho$ through $V$ with $\\rho=-J/u$, then use $\\nabla^2V=-\\rho/\\epsilon_0$.',
       math: '\\begin{gathered}\\rho=-\\frac{J}{u}=-J\\sqrt{\\frac{m}{2e}}\\,V^{-1/2}\\\\[4pt] \\frac{d^2V}{dy^2}=-\\frac{\\rho}{\\epsilon_0}=\\frac{J}{\\epsilon_0}\\sqrt{\\frac{m}{2e}}\\,V^{-1/2}\\end{gathered}',
       add: ['rhoCurve'],
     },
     {
       title: 'First integration',
+      style: { electrons: { opacity: 0.35 } },
       text: 'Multiply both sides by $2\\,dV/dy$. At $y=0$: $V=0$ and $dV/dy=0$, so $c=0$.',
       math: '\\Big(\\frac{dV}{dy}\\Big)^2=\\frac{4J}{\\epsilon_0}\\sqrt{\\frac{m}{2e}}\\,V^{1/2}+c,\\qquad c=0',
     },
     {
       title: 'Second integration',
+      style: { electrons: { opacity: 0.35 } },
       text: 'Separate variables and integrate from $V=0$ to $V_0$ and from $y=0$ to $d$. The potential grows like $y^{4/3}$, not linearly.',
       math: '\\begin{gathered}V^{-1/4}dV=2\\sqrt{\\frac{J}{\\epsilon_0}}\\Big(\\frac{m}{2e}\\Big)^{1/4}dy\\\\[4pt] \\tfrac43V_0^{3/4}=2\\sqrt{\\frac{J}{\\epsilon_0}}\\Big(\\frac{m}{2e}\\Big)^{1/4}d\\end{gathered}',
       hide: ['uCurve', 'rhoCurve'],

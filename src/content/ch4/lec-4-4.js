@@ -29,7 +29,7 @@ Here: a positive point charge $Q$ at height $d$ above a large grounded plane (Fi
     const E = pointChargesE([{ q: 1, p: q }, { q: -1, p: qi }]);
 
     const plane = k.group(
-      k.box(cy(-PX, -0.07, PZ), cy(PX, 0, -PZ), { color: COLORS.conductor, metal: true, opacity: 0.85 }),
+      k.box(cy(-PX, -0.07, PZ), cy(PX, 0, -PZ), { color: COLORS.conductor, metal: true }),
       k.label(cy(PX - 0.4, -0.25, PZ), '\\text{grounded plane},\\ V=0', { color: '#333', size: 15 }),
     );
     const ghostPlane = k.rect(cy(-PX, 0, PZ), [2 * PX, 0, 0], [0, 2 * PZ, 0], { color: COLORS.conductor, opacity: 0.18, edges: '#888' });
@@ -58,7 +58,7 @@ Here: a positive point charge $Q$ at height $d$ above a large grounded plane (Fi
     const rho = k.scalarPlane((pt) => -(d ** 3) / Math.pow(pt.x * pt.x + pt.y * pt.y + d * d, 1.5), {
       origin: cy(-PX, 0.004, PZ), u: [2 * PX, 0, 0], v: [0, 2 * PZ, 0], n: [90, 70], map: 'diverging', range: [-1, 1],
     });
-    k.legend('diverging', [-1, 1], '\\rho_s\\,/\\,(Q/2\\pi d^2)');
+    k.legend('diverging', [-1, 1], '\\rho_s\\,/\\,(Q/2\\pi d^2)', { layer: 'rho' });
     const rhoLbl = k.label(cy(1.3, 0.05, 1.0), '\\rho_s<0', { color: COLORS.neg });
 
     // potential in the region y > 0 on the plane z = 0, with equipotentials

@@ -1,11 +1,11 @@
 // Example 6-13 (Cheng) — B and H lines of a cylindrical bar magnet with uniform axial magnetization.
 import { COLORS } from '../../engine/colors.js';
 import { fmt } from '../../engine/math.js';
-import { ringGrid, solenoidRings, fixBuild } from './_b-helpers.js';
+import { ringGrid, solenoidRings } from './_b-helpers.js';
 
 const BR = 0.45; // radius b (scene)
 
-export default fixBuild({
+export default {
   id: '6-13',
   section: '6-10',
   title: 'Flux lines of a cylindrical bar magnet',
@@ -16,7 +16,7 @@ The lines here are computed from the equivalent surface current $\\mathbf{J}_{ms
   params: [
     { id: 'r', label: 'L/b', min: 1, max: 8, step: 0.1, value: 4 },
   ],
-  camera: { position: [0.4, -6.0, 0.8], target: [0, 0, 0] },
+  camera: { position: [0.6, -5.9, 1.7], target: [0, 0, 0] },
 
   build(k, p) {
     const b = BR, L = p.r * b;
@@ -25,12 +25,21 @@ The lines here are computed from the equivalent surface current $\\mathbf{J}_{ms
     const inside = (q) => Math.hypot(q.x, q.y) < b && Math.abs(q.z) < L / 2;
     const Hf = (q) => { const B = g.B(q); if (inside(q)) B.z -= 1; return B; }; // H/M0 = B/μ0M0 − M/M0
     const bounds = [[-b - 2.55, -0.1, -L / 2 - 2.35], [b + 2.55, 0.1, L / 2 + 2.35]];
+    // the magnet is a solid: whole in the first steps, cut in half (filled cut face just behind the
+    // plane y = 0 of the field lines) in the steps about the field inside it
+    const MCOL = '#b8bec6';
+    const endFaces = (phi0, phi1) => k.group(
+      k.shell({ a: 0, b, phi0, phi1, z0: L / 2, z1: L / 2 + 0.012 }, { color: '#e8777a' }),
+      k.shell({ a: 0, b, phi0, phi1, z0: -L / 2 - 0.012, z1: -L / 2 }, { color: '#7d8fe0' }),
+    );
+    const body = k.group(k.cylinder([0, 0, -L / 2], [0, 0, L / 2], b, { color: MCOL, metal: true, segments: 64 }), endFaces(0, 2 * Math.PI));
+    const bodyCut = k.group(
+      k.shell({ a: 0, b, phi0: 0, phi1: Math.PI, z0: -L / 2, z1: L / 2 }, { color: MCOL, metal: true }).translateY(0.03),
+      endFaces(0, Math.PI),
+    );
     const magnet = k.group(
-      k.cylinder([0, 0, -L / 2], [0, 0, L / 2], b, { color: '#adb5bd', opacity: 0.35 }),
-      k.disk([0, 0, L / 2], b, [0, 0, 1], { color: '#e03131', opacity: 0.25 }),
-      k.disk([0, 0, -L / 2], b, [0, 0, -1], { color: '#3b5bdb', opacity: 0.25 }),
       k.arrow([b + 0.25, 0, -0.4], [0, 0, 0.8], { color: COLORS.M, label: '\\mathbf{M}=\\mathbf{a}_zM_0', head: 0.15, shaft: 0.03, labelOffset: [50, 0] }),
-      k.dimension([-b, 0, -L / 2 - 0.15], [b, 0, -L / 2 - 0.15], '2b', { color: '#444' }),
+      k.dimension([-b, 0, -L / 2 - 0.4], [b, 0, -L / 2 - 0.4], '2b', { color: '#444' }),
       k.dimension([-b - 0.2, 0, -L / 2], [-b - 0.2, 0, L / 2], 'L', { color: '#444' }),
     );
     const Jms = k.group();
@@ -54,14 +63,14 @@ The lines here are computed from the equivalent surface current $\\mathbf{J}_{ms
     const pts = k.group(
       ...[[0, '0'], [L / 2, '1'], [-L / 2, "1'"]].map(([z, s]) => k.group(k.sphere([0, 0, z], 0.035, { color: '#222' }), k.label([0, 0, z], `P_{${s}}`, { color: '#222', offset: [-22, z > 0 ? 12 : z < 0 ? -12 : 0], bg: 'none', size: 15 }))),
     );
-    return { magnet, Jms, Blines, Hlines, charges, pts };
+    return { body, bodyCut, magnet, Jms, Blines, Hlines, charges, pts };
   },
 
   steps: [
     {
       title: 'Magnet and its equivalent current',
       text: 'Uniform $\\mathbf{M}$ gives no volume current ($\\nabla\\times\\mathbf{M}=0$), only a surface current $\\mathbf{J}_{ms}=\\mathbf{M}\\times\\mathbf{a}_n=\\mathbf{a}_\\phi M_0$ on the side wall — the magnet acts like a solenoid.',
-      show: ['magnet', 'Jms'],
+      show: ['body', 'magnet', 'Jms'],
     },
     {
       title: 'B on the axis (Example 6-8)',
@@ -72,18 +81,18 @@ The lines here are computed from the equivalent surface current $\\mathbf{J}_{ms
     {
       title: 'The B lines',
       text: '$B_{P_1}<B_{P_0}$: the lines flare out at the end faces. They are not refracted there (normal $\\mathbf{B}$ is continuous) and they close on themselves. Across the side wall the axial component changes by $\\mu_0M_0$ (surface current, Eq. 6-111).',
-      show: ['magnet', 'Blines', 'pts'],
+      show: ['bodyCut', 'magnet', 'Blines', 'pts'],
     },
     {
       title: 'H is not parallel to B',
       text: 'Outside, $\\mathbf{H}=\\mathbf{B}/\\mu_0$. Inside, $\\mathbf{H}=\\mathbf{B}/\\mu_0-\\mathbf{M}$, and since $B_z/\\mu_0<M_0$ on the axis, $\\mathbf{H}$ points **opposite** to $\\mathbf{B}$ inside. The H lines start on the face with $\\rho_{ms}=+M_0$ and end on the face with $\\rho_{ms}=-M_0$.',
       math: '\\mathbf{H}=\\frac{\\mathbf{B}}{\\mu_0}-\\mathbf{M}',
-      show: ['magnet', 'Hlines', 'charges'],
+      show: ['bodyCut', 'magnet', 'Hlines', 'charges'],
     },
     {
       title: 'A long, thin magnet',
       text: 'Increase $L/b$: $B_{P_0}\\to\\mu_0M_0$ and $\\mathbf{H}_{P_0}\\to0$ — $\\mathbf{H}$ nearly vanishes at the centre while $\\mathbf{B}$ is largest there.',
-      show: ['magnet', 'Blines', 'Hlines'],
+      show: ['bodyCut', 'magnet', 'Blines', 'Hlines'],
     },
   ],
 
@@ -96,4 +105,4 @@ The lines here are computed from the equivalent surface current $\\mathbf{J}_{ms
       { label: 'H_{P_0}/M_0', value: fmt(B0 - 1) },
     ];
   },
-});
+};

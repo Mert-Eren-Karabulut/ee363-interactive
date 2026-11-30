@@ -2,7 +2,7 @@
 // div E = ρ/ε0 (Gauss), curl E = 0 (path independence), shown on the field of two point charges.
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE } from '../../engine/math.js';
-import { spherePoints, patchLabels } from './_helpers.js';
+import { spherePoints } from './_helpers.js';
 
 const Q = [{ q: 2, p: [-0.8, 0, 0] }, { q: -1, p: [0.9, 0, 0] }];
 const Ef = pointChargesE(Q);
@@ -59,7 +59,6 @@ The scene shows the field of $+2q$ and $-q$. Vary the Gaussian surface $S$ and t
   camera: { position: [0.4, -7.6, 1.8], target: [0, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const charges = k.group(
       k.charge(Q[0].p, 1, { r: 0.13, label: '+2q' }),
       k.charge(Q[1].p, -1, { r: 0.11, label: '-q' }),
@@ -98,8 +97,8 @@ The scene shows the field of $+2q$ and $-q$. Vary the Gaussian surface $S$ and t
     const contour = k.group(
       k.line(C1, { color: COLORS.amp, width: 4 }),
       k.line(C2, { color: COLORS.amp, width: 4, dashed: true, dash: 0.1, gap: 0.06 }),
-      k.arrow(mid1, c1(p.a)(Math.PI / 2 - 0.1).sub(mid1).normalize().multiplyScalar(0.3), { color: COLORS.amp, head: 0.14, shaft: 0.02 }),
-      k.arrow(mid2, c2(Math.PI / 2 + 0.1).sub(mid2).normalize().multiplyScalar(-0.3), { color: COLORS.amp, head: 0.14, shaft: 0.02 }),
+      k.arrow(mid1, c1(p.a)(Math.PI / 2 - 0.1).sub(mid1).normalize().multiplyScalar(0.4), { color: COLORS.amp, head: 0.2, shaft: 0.03 }),
+      k.arrow(mid2, c2(Math.PI / 2 + 0.1).sub(mid2).normalize().multiplyScalar(-0.4), { color: COLORS.amp, head: 0.2, shaft: 0.03 }),
       k.label(c1(p.a)(Math.PI / 2 + 0.5), 'C_1', { color: COLORS.amp, offset: [-20, -14] }),
       k.label(c2(Math.PI / 2 - 0.5), 'C_2', { color: COLORS.amp, offset: [22, 14] }),
       k.sphere(P1, 0.06, { color: '#222' }), k.sphere(P2, 0.06, { color: '#222' }),
@@ -121,6 +120,7 @@ The scene shows the field of $+2q$ and $-q$. Vary the Gaussian surface $S$ and t
       title: 'The field of the charges',
       text: 'Field lines start on positive charge and end on negative charge (or go to infinity). Here $+2q$ sends out twice as many lines as $-q$ receives.',
       add: ['lines'],
+      focus: ['lines'], keep: ['axes', 'charges'],
     },
     {
       title: 'Divergence postulate',
@@ -133,6 +133,7 @@ The scene shows the field of $+2q$ and $-q$. Vary the Gaussian surface $S$ and t
       text: 'Integrate over a volume and apply the divergence theorem. Grow $S$ with the slider: the flux stays $2q/\\epsilon_0$ until $S$ also swallows $-q$.',
       math: '\\oint_S\\mathbf{E}\\cdot d\\mathbf{s}=\\frac{Q}{\\epsilon_0}',
       add: ['S'],
+      focus: ['S'], keep: ['axes', 'charges'],
     },
     {
       title: 'Curl postulate',
@@ -140,10 +141,12 @@ The scene shows the field of $+2q$ and $-q$. Vary the Gaussian surface $S$ and t
       math: '\\nabla\\times\\mathbf{E}=0\\quad\\Rightarrow\\quad\\oint_C\\mathbf{E}\\cdot d\\boldsymbol{\\ell}=0',
       hide: ['S'],
       add: ['contour'],
+      focus: ['contour'], keep: ['axes', 'charges'],
     },
     {
       title: 'Path independence',
       text: 'So the line integral from $P_1$ to $P_2$ is the same along $C_1$ and along $C_2$ — it depends only on the end points. Change the shape of $C_1$ and compare the live values. (Kirchhoff\'s voltage law is the circuit form of this.)',
+      focus: ['contour'], keep: ['axes', 'charges'],
       math: '\\int_{P_1}^{P_2}\\mathbf{E}\\cdot d\\boldsymbol{\\ell}\\Big|_{C_1}=\\int_{P_1}^{P_2}\\mathbf{E}\\cdot d\\boldsymbol{\\ell}\\Big|_{C_2}',
     },
     {
@@ -151,6 +154,7 @@ The scene shows the field of $+2q$ and $-q$. Vary the Gaussian surface $S$ and t
       text: 'Everything else in electrostatics follows from these.',
       math: '\\begin{array}{c|c}\\text{Differential}&\\text{Integral}\\\\\\hline \\nabla\\cdot\\mathbf{E}=\\dfrac{\\rho}{\\epsilon_0}&\\oint_S\\mathbf{E}\\cdot d\\mathbf{s}=\\dfrac{Q}{\\epsilon_0}\\\\[8pt] \\nabla\\times\\mathbf{E}=0&\\oint_C\\mathbf{E}\\cdot d\\boldsymbol{\\ell}=0\\end{array}',
       show: ['axes', 'charges', 'lines', 'S', 'contour'],
+      style: { lines: { opacity: 0.4 } },
     },
   ],
 

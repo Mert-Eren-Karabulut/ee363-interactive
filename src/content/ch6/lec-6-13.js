@@ -1,7 +1,7 @@
 // Lecture 6-13 — Magnetic forces: a charged particle in a uniform B (helix), and Lorentz's force equation.
 import { COLORS } from '../../engine/colors.js';
 import { V, fmtSI } from '../../engine/math.js';
-import { dynArrow, fixBuild } from './_b-helpers.js';
+import { dynArrow } from './_b-helpers.js';
 
 const QE = 1.602e-19, ME = 9.109e-31, MP = 1.673e-27, U0 = 1e6; // live values: |u| = 10⁶ m/s
 
@@ -30,7 +30,7 @@ function trajectory(p) {
   return { pts, vel, dt, s, B, E, T };
 }
 
-export default fixBuild({
+export default {
   section: '6-13',
   title: 'Magnetic Forces and Torques',
   statement: `A charge $q$ moving with velocity $\\mathbf{u}$ in a magnetic field $\\mathbf{B}$ feels a force perpendicular to both. It bends the path but never changes the speed.
@@ -47,7 +47,7 @@ Here $\\mathbf{B}=\\mathbf{a}_zB$ is uniform; the particle starts with its veloc
     { id: 'q', type: 'select', title: 'Charge', options: [{ value: 'e', label: 'electron ($q<0$)' }, { value: 'p', label: 'proton ($q>0$)' }], value: 'e' },
     { id: 'E', label: 'E', min: 0, max: 1, step: 0.02, value: 0, hint: 'electric field along a_y (relative units)' },
   ],
-  camera: { position: [5.2, -6.2, 2.2], target: [0, 0, 0] },
+  camera: { position: [6.4, -7.6, 2.6], target: [0, 0, 0] },
 
   build(k, p) {
     const tr = trajectory(p);
@@ -130,4 +130,4 @@ Here $\\mathbf{B}=\\mathbf{a}_zB$ is uniform; the particle starts with its veloc
       { label: '\\text{pitch}', value: fmtSI((2 * Math.PI * U0 * Math.cos(th)) / w, 'm') },
     ];
   },
-});
+};

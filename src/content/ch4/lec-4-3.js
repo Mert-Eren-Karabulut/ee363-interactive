@@ -4,7 +4,7 @@
 // the same V; their difference Vd = V1 − V2 obeys Laplace's equation with Vd = 0 on all boundaries.
 import { COLORS } from '../../engine/colors.js';
 import { fmt } from '../../engine/math.js';
-import { relaxLaplace, gridSampler } from './_helpers.js';
+import { relaxLaplace, gridSampler, surfaceGrid } from './_helpers.js';
 
 const L = 2; // box half-size
 const NG = 61; // grid points per side
@@ -55,7 +55,11 @@ Scene: a grounded box $S_o$ encloses two conductors, $S_1$ at $V=1$ and $S_2$ at
     const { V1, V2, Vd } = solve(p.it);
     const zs = 1.1;
     const samp = (G) => gridSampler(G, NG, NG, [-L, L], [-L, L]);
-    const surf = (G, map = 'diverging', range = [-1, 1]) => k.surfacePlot(samp(G), { x: [-L, L], y: [-L, L], n: [NG - 1, NG - 1], zScale: zs, map, range, opacity: 0.92 });
+    // opaque surface + a light grid (the V ≈ 0 parts are white and would vanish into the background)
+    const surf = (G, map = 'diverging', range = [-1, 1]) => k.group(
+      k.surfacePlot(samp(G), { x: [-L, L], y: [-L, L], n: [NG - 1, NG - 1], zScale: zs, map, range, opacity: 1 }),
+      surfaceGrid(k, samp(G), { x: [-L, L], y: [-L, L], nx: 12, ny: 12, zScale: zs, z0: 0.008, color: '#495057', opacity: 0.3, width: 1, res: 90 }),
+    );
     const outlines = k.group(
       k.line([[-L, -L, 0], [L, -L, 0], [L, L, 0], [-L, L, 0], [-L, -L, 0]], { color: '#495057', width: 3 }),
       k.line(k.circle([C1.x, C1.y, 0], C1.r, [0, 0, 1], 80), { color: '#495057', width: 3 }),
@@ -65,15 +69,17 @@ Scene: a grounded box $S_o$ encloses two conductors, $S_1$ at $V=1$ and $S_2$ at
       k.label([C2.x, C2.y - C2.r - 0.25, 0], 'S_2:\\ V=-0.6', { color: '#333' }),
     );
     const posts = k.group(
-      k.cylinder([C1.x, C1.y, 0], [C1.x, C1.y, zs * C1.V], C1.r, { color: COLORS.conductor, metal: true, opacity: 0.5 }),
-      k.cylinder([C2.x, C2.y, 0], [C2.x, C2.y, zs * C2.V], C2.r, { color: COLORS.conductor, metal: true, opacity: 0.5 }),
+      // the conductors as solid metal disks resting on the flat part of the V surface, at the height
+      // of their potential (S2 sits at the bottom of its dip)
+      k.cylinder([C1.x, C1.y, zs * C1.V + 0.004], [C1.x, C1.y, zs * C1.V + 0.08], C1.r, { color: COLORS.conductor, metal: true }),
+      k.cylinder([C2.x, C2.y, zs * C2.V + 0.004], [C2.x, C2.y, zs * C2.V + 0.08], C2.r, { color: COLORS.conductor, metal: true }),
     );
-    k.legend('diverging', [-1, 1], 'V');
+    for (const layer of ['V1', 'V2', 'Vd']) k.legend('diverging', [-1, 1], layer === 'Vd' ? 'V_d' : 'V', { layer });
     return {
       axes: k.axes({ length: [L + 0.5, L + 0.5, 1.6], labels: true }),
       outlines, posts,
       V1: surf(V1), V2: surf(V2), Vd: surf(Vd, 'diverging', [-1, 1]),
-      Vdlabel: k.label([-L + 0.4, L, 0.5], 'V_d=V_1-V_2', { color: COLORS.P }),
+      Vdlabel: k.label([L - 0.2, L - 0.2, 0.4], 'V_d=V_1-V_2', { color: COLORS.P }),
     };
   },
 

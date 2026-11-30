@@ -81,7 +81,7 @@ In the scene the **height** of the surface is $V(x,y)$. Add Fourier terms with t
       k.line(edge, { color: COLORS.equip, width: 4 }),
       k.line([[0, 0, ZS], [0, B, ZS]], { color: '#c92a2a', width: 2, dashed: true, dash: 0.06, gap: 0.05 }),
     );
-    k.legend('potential', [0, 1.15], 'V/V_0');
+    for (const layer of ['term1', 'surf', 'equip']) k.legend('potential', [0, 1.15], 'V/V_0', { layer });
 
     // probe
     const qx = p.px * B, qy = p.py * B, qv = f(qx, qy);

@@ -94,41 +94,44 @@ The slider sets the applied field. With no field there is random thermal motion 
       k.label([xe, 0, 0.82], '\\text{electrolyte}', { color: '#0b7285', size: 14 }),
     );
 
-    const titles = k.group(
-      k.label([X.conv, 0, -1.55], '\\textbf{Convection}', { color: '#343a40' }),
-      k.label([X.cond, 0, -1.55], '\\textbf{Conduction}', { color: '#343a40' }),
-      k.label([X.elec, 0, -1.55], '\\textbf{Electrolytic}', { color: '#343a40' }),
-    );
-    return { conv, cond, elec, titles };
+    // each picture carries its own title so that a focused step dims the other two completely
+    conv.add(k.label([X.conv, 0, -1.55], '\\textbf{Convection}', { color: '#343a40' }));
+    cond.add(k.label([X.cond, 0, -1.55], '\\textbf{Conduction}', { color: '#343a40' }));
+    elec.add(k.label([X.elec, 0, -1.55], '\\textbf{Electrolytic}', { color: '#343a40' }));
+    return { conv, cond, elec };
   },
 
   steps: [
     {
       title: 'Three kinds of current',
       text: 'In each case free charges move. The applied field $\\mathbf{E}$ points to the right in all three pictures.',
-      show: ['conv', 'cond', 'elec', 'titles'],
+      show: ['conv', 'cond', 'elec'],
       view: { position: [0, -12.6, 4.2], target: [0, 0, -0.2] },
     },
     {
       title: 'Convection current',
       text: 'Electrons leave the hot cathode and are accelerated across the vacuum: they move *against* $\\mathbf{E}$, so $\\mathbf{J}$ points along $\\mathbf{E}$. They speed up as they go, so they bunch near the cathode. A mass transport — Ohm’s law does not apply (Ex. 5-1).',
       math: '\\mathbf{J}=\\rho\\mathbf{u}',
+      focus: ['conv'],
       view: { position: [-2.6, -4.0, 1.4], target: [-3.3, 0, 0] },
     },
     {
       title: 'Conduction current',
       text: 'The positive ions stay on the lattice; the atoms remain neutral on average ($\\rho=0$). Conduction electrons move randomly and, with $\\mathbf{E}$ applied, also drift slowly ($10^{-4}$–$10^{-3}$ m/s) against $\\mathbf{E}$, colliding with the atoms. Set the slider to zero: random motion, no net drift.',
       math: '\\mathbf{J}=\\sigma\\mathbf{E}',
+      focus: ['cond'],
       view: { position: [0.7, -4.0, 1.4], target: [0, 0, 0] },
     },
     {
       title: 'Electrolytic current',
       text: 'In a salt solution the molecules split into ions (electrolysis). Positive ions move with $\\mathbf{E}$, negative ions against it — both contribute to a current along $\\mathbf{E}$. An electrolytic tank can model electrostatic boundary-value problems (Section 5-6).',
+      focus: ['elec'],
       view: { position: [4.0, -4.0, 1.4], target: [3.3, 0, 0] },
     },
     {
       title: 'This chapter',
       text: 'We concentrate on **conduction currents** governed by Ohm’s law: $\\mathbf{J}=\\sigma\\mathbf{E}$ → $V=IR$, emf and Kirchhoff’s voltage law, conservation of charge and Kirchhoff’s current law, Joule’s law, boundary conditions and resistance.',
+      focus: ['cond'],
       view: { position: [0, -12.6, 4.2], target: [0, 0, -0.2] },
     },
   ],

@@ -33,7 +33,7 @@ Change the angle $\\theta_{AB}$ and the magnitudes with the sliders and watch th
     { id: 'B', label: 'B', min: 0.8, max: 2.2, step: 0.05, value: 1.6 },
     { id: 'Cz', label: 'C_z', min: 0.3, max: 1.6, step: 0.05, value: 1.0, hint: 'height of C (triple products)' },
   ],
-  camera: { position: [1.9, -4.4, 3.0], target: [0.5, 0.6, 0.5] },
+  camera: { position: [2.7, -5.8, 3.7], target: [0.6, 0.6, 0.95] },
 
   build(k, p) {
     const { A, B, C, t } = vecs(p);
@@ -89,7 +89,7 @@ Change the angle $\\theta_{AB}$ and the magnitudes with the sliders and watch th
     // back-cab: A×(B×C) lies in the plane of B and C
     const BxC = B.clone().cross(C);
     const D = A.clone().cross(BxC);
-    const Dd = D.clone().multiplyScalar(0.45);
+    const Dd = D.clone().multiplyScalar(0.75); // drawing scale
     const backcab = k.group(
       k.rect(B.clone().multiplyScalar(-0.6).addScaledVector(C, -0.6), B.clone().multiplyScalar(1.9), C.clone().multiplyScalar(1.9), { color: '#adb5bd', opacity: 0.22, depthWrite: false }),
       k.arrow(O, BxC.clone().multiplyScalar(0.6), { color: '#868e96', label: '\\mathbf{B}\\times\\mathbf{C}', shaft: 0.025, opacity: 0.7 }),
@@ -140,7 +140,7 @@ Change the angle $\\theta_{AB}$ and the magnitudes with the sliders and watch th
       text: '$\\mathbf{B}\\times\\mathbf{C}$ is normal to the plane of $\\mathbf{B}$ and $\\mathbf{C}$ (grey), so $\\mathbf{A}\\times(\\mathbf{B}\\times\\mathbf{C})$ lies back **in** that plane — a combination of $\\mathbf{B}$ and $\\mathbf{C}$. The parentheses matter: $\\mathbf{A}\\times(\\mathbf{B}\\times\\mathbf{C})\\ne(\\mathbf{A}\\times\\mathbf{B})\\times\\mathbf{C}$.',
       math: '\\mathbf{A}\\times(\\mathbf{B}\\times\\mathbf{C})=\\mathbf{B}(\\mathbf{A}\\cdot\\mathbf{C})-\\mathbf{C}(\\mathbf{A}\\cdot\\mathbf{B})',
       show: ['axes', 'arrows', 'backcab'],
-      view: { position: [1.3, -3.2, 3.0], target: [0.4, 0.4, 0.2] },
+      view: { position: [2.2, -4.2, 1.9], target: [0.5, 0.4, 0.1] },
     },
   ],
 

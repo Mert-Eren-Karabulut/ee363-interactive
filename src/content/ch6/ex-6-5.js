@@ -63,6 +63,7 @@ export default {
       text: 'Each side is a straight wire of length $2L=w$, and $O$ is in its bisecting plane at distance $r=w/2$. Use Eq. (6-35) of Example 6-4 with $L=r=w/2$.',
       math: 'B_1=\\frac{\\mu_0IL}{2\\pi r\\sqrt{L^2+r^2}}\\bigg|_{L=r=w/2}=\\frac{\\mu_0I}{\\sqrt2\\,\\pi w}',
       add: ['s1', 'one'],
+      style: { axes: { opacity: 0.3 } },
     },
     {
       title: 'All four sides add',
@@ -70,12 +71,14 @@ export default {
       math: '\\mathbf{B}=\\mathbf{a}_z\\frac{\\mu_0I}{\\sqrt2\\,\\pi w}\\times4=\\mathbf{a}_z\\frac{2\\sqrt2\\,\\mu_0I}{\\pi w}',
       hide: ['one'],
       add: ['four'],
+      style: { axes: { opacity: 0.3 } },
       view: { position: [3.2, -4.4, 3.2], target: [0, 0, 1.0] },
     },
     {
       title: 'Flux lines of the loop',
       text: 'The flux lines pass through the loop along $+z$ and close around the wire. The direction of $\\mathbf{B}$ and of the current follow the right-hand rule.',
       show: ['axes', 'loop', 'lines'],
+      style: { axes: { opacity: 0.3 } },
       view: { position: [0.6, -5.2, 1.4], target: [0, 0, 0.1] },
     },
   ],

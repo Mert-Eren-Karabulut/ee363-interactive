@@ -33,8 +33,8 @@
  *   k.surfacePlot(fn(x,y), {x:[a,b], y:[c,d], n:[nx,ny], zScale, z0, map, range, opacity, wire})
  *   k.scalarPlane(fn(p), {origin, u, v, n:[nu,nv], map, range, opacity, contours: levels|number, contourColor, contourWidth})
  *   k.colorMesh(mesh, fn(worldPoint) → value, {map, range})
- *   k.dimension(a, b, tex, {color, offset})        measurement line with end ticks and label
- *   k.angleArc(center, v1, v2, r, tex, {color})
+ *   k.dimension(a, b, tex, {color, offset, occlude})  measurement line with end ticks and label
+ *   k.angleArc(center, v1, v2, r, tex, {color, occlude})
  *   k.legend(map, [lo,hi], tex, {layer})           colour-bar legend in the canvas corner (only while `layer` is visible)
  *   k.tick((dt, t) => …)                           per-frame callback (auto-removed on rebuild)
  *   k.tween(seconds, u => …, {ease})               animation 0→1, returns Promise
@@ -407,7 +407,9 @@ export class Kit {
     const bs = box.getBoundingSphere(new THREE.Sphere());
     // stencil passes and caps all live in the transparent render list so their relative order
     // (stencil → cap → clear) holds even when the layer is faded by a step
-    Kit._sectionOrder = Kit._sectionOrder ?? 1000;
+    // Negative orders: sections are drawn before ordinary translucent objects, so a translucent
+    // object in front of a cut face is blended over it instead of being painted over.
+    Kit._sectionOrder = Kit._sectionOrder ?? -1e6;
     for (const mesh of meshes) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const m of mats) { m.clippingPlanes = planes; m.clipIntersection = inter; m.side = THREE.DoubleSide; m.needsUpdate = true; }
@@ -521,7 +523,7 @@ export class Kit {
       this.line([A2, B2], { color: col, width: 1.5 }),
       this.line([A2.clone().addScaledVector(n, -t), A2.clone().addScaledVector(n, t)], { color: col, width: 1.5 }),
       this.line([B2.clone().addScaledVector(n, -t), B2.clone().addScaledVector(n, t)], { color: col, width: 1.5 }),
-      content ? this.label(A2.clone().add(B2).multiplyScalar(0.5), content, { color: col, cls: 'dim' }) : null,
+      content ? this.label(A2.clone().add(B2).multiplyScalar(0.5), content, { color: col, cls: 'dim', occlude: o.occlude }) : null,
     );
   }
 
@@ -532,7 +534,7 @@ export class Kit {
     const pts = [];
     for (let i = 0; i <= 32; i++) pts.push(c.clone().add(a.clone().applyAxisAngle(axis, (ang * i) / 32).multiplyScalar(r)));
     const mid = a.clone().applyAxisAngle(axis, ang / 2).multiplyScalar(r * 1.35).add(c);
-    return this.group(this.line(pts, { color: o.color ?? '#444', width: 2 }), content ? this.label(mid, content, { color: o.color ?? '#444' }) : null);
+    return this.group(this.line(pts, { color: o.color ?? '#444', width: 2 }), content ? this.label(mid, content, { color: o.color ?? '#444', occlude: o.occlude }) : null);
   }
 
   /** Colour-bar legend. With {layer:'name'} it is shown only while that layer is visible. */

@@ -1,6 +1,7 @@
 // Shared helpers for the Chapter 3 pages (static electric fields).
 // Everything here only builds Three.js objects through the kit or raw THREE; no engine changes.
 import * as THREE from 'three';
+import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { COLORS } from '../../engine/colors.js';
 import { V, toV } from '../../engine/math.js';
 
@@ -268,21 +269,28 @@ export function sci(x, unit = '', digits = 3) {
 }
 
 /**
- * Work-around: k.label with `offset` translates only the inner span, so the label's background box
- * stays behind at the anchor. Move the background onto the span. Call once at the top of build().
+ * Closed thick spherical shell a ≤ R ≤ b (outer sphere + inward-facing inner sphere) — a proper
+ * closed solid for k.section (cut faces are filled by the engine). Use a = 0 for a full ball.
  */
-export function patchLabels(k) {
-  if (k._ch3Patched) return k;
-  const orig = k.label.bind(k);
-  k.label = (pos, tex, o = {}) => {
-    const obj = orig(pos, tex, o);
-    const el = obj.element, sp = el?.firstElementChild;
-    if (o.offset && o.bg !== 'none' && sp && sp.tagName === 'SPAN' && sp.style.transform) {
-      el.classList.add('nobg');
-      Object.assign(sp.style, { background: 'var(--lbl-bg)', padding: '3px 6px', borderRadius: '6px' });
-    }
-    return obj;
-  };
-  k._ch3Patched = true;
-  return k;
+export function ballShell(k, a, b, mat = {}, { center = [0, 0, 0], seg = 64 } = {}) {
+  const outer = new THREE.SphereGeometry(b, seg, Math.round(seg / 2));
+  let geo = outer;
+  if (a > 0) {
+    const inner = new THREE.SphereGeometry(a, seg, Math.round(seg / 2));
+    const idx = inner.index.array;
+    for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 2]; idx[i + 2] = t; }
+    const nrm = inner.attributes.normal.array;
+    for (let i = 0; i < nrm.length; i++) nrm[i] = -nrm[i];
+    geo = BufferGeometryUtils.mergeGeometries([outer, inner]);
+  }
+  geo.rotateX(Math.PI / 2); // poles on z
+  const m = k.mesh(geo, mat);
+  m.position.copy(toV(center));
+  return m;
+}
+
+/** k.section with the removed half-spaces given as an array (kept for the ch3 pages). */
+export function cutOpen(k, obj, remove, o = {}) {
+  const { occluder, ...rest } = o;
+  return k.section(obj, { remove, ...rest });
 }

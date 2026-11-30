@@ -2,11 +2,10 @@
 import { COLORS } from '../../engine/colors.js';
 import { V, fmt, fmtSI, MU0, lineCurrentB, sumFields } from '../../engine/math.js';
 import { cone } from './_b-interface.js';
-import { fixBuild } from './_b-helpers.js';
 
 const HALF = 1.5;
 
-export default fixBuild({
+export default {
   id: '6-21',
   section: '6-13.2',
   title: 'Force between two parallel wires',
@@ -19,7 +18,7 @@ Make $I_2$ negative to see the case of opposite currents.`,
     { id: 'I2', label: 'I_2', min: -2, max: 2, step: 0.05, value: 1, unit: '\\text{A}' },
     { id: 'd', label: 'd', min: 0.5, max: 2.5, step: 0.01, value: 1, unit: '\\text{m}' },
   ],
-  camera: { position: [4.0, -2.6, 2.4], target: [0, 0.5, 0] },
+  camera: { position: [4.8, -3.2, 2.3], target: [0, 0.5, -0.15] },
 
   build(k, p) {
     const d = p.d, I1 = p.I1, I2 = Math.abs(p.I2) < 0.025 ? 0 : p.I2;
@@ -93,6 +92,7 @@ Make $I_2$ negative to see the case of opposite currents.`,
       text: 'Since $\\mathbf{a}_z\\times(-\\mathbf{a}_x)=-\\mathbf{a}_y$, wire 2 is pulled toward wire 1.',
       math: "\\mathbf{F}'_{12}=-\\mathbf{a}_y\\frac{\\mu_0I_1I_2}{2\\pi d}\\quad(\\mathrm{N/m})",
       add: ['F12'],
+      dim: ['circ'],
       view: 'home',
     },
     {
@@ -101,12 +101,13 @@ Make $I_2$ negative to see the case of opposite currents.`,
       math: "\\mathbf{F}'_{21}=-\\mathbf{F}'_{12}=\\mathbf{a}_y\\frac{\\mu_0I_1I_2}{2\\pi d}",
       hide: ['az'],
       add: ['F21'],
+      dim: ['circ', 'B12'],
     },
     {
       title: 'Opposite currents repel',
       text: 'Drag $I_2$ below zero: both forces reverse. The total field lines show it — for attraction they wrap around both wires; for repulsion they crowd between them.',
       show: ['axes', 'wires', 'dims', 'F12', 'F21', 'total'],
-      view: { position: [3.6, 0.5, 5.2], target: [0, 0.5, 0] },
+      view: { position: [3.1, 0.5, 4.5], target: [0, 0.5, -0.25] },
     },
   ],
 
@@ -122,4 +123,4 @@ Make $I_2$ negative to see the case of opposite currents.`,
   },
 
   answer: "$$\\mathbf{F}'_{12}=-\\mathbf{a}_y\\frac{\\mu_0I_1I_2}{2\\pi d}=-\\mathbf{F}'_{21}\\quad(\\mathrm{N/m})$$ Attraction for currents in the same direction, repulsion for opposite currents. With $I_1=I_2=1$ A and $d=1$ m the force is $2\\times10^{-7}$ N/m — the classical definition of the ampere.",
-});
+};

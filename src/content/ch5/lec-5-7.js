@@ -96,6 +96,7 @@ Capacitance and resistance use the **same** $L$ and $S$, so for a homogeneous me
       text: '$S$ encloses the positive conductor; $L$ goes from the negative (lower-potential) conductor to the positive one.',
       math: 'C=\\frac{Q}{V}=\\frac{\\oint_S\\mathbf{D}\\cdot d\\mathbf{s}}{-\\int_L\\mathbf{E}\\cdot d\\boldsymbol{\\ell}}=\\frac{\\oint_S\\epsilon\\mathbf{E}\\cdot d\\mathbf{s}}{-\\int_L\\mathbf{E}\\cdot d\\boldsymbol{\\ell}}',
       add: ['S', 'L'],
+      style: { field: { opacity: 0.45 } }, // S and L are the new things
     },
     {
       title: 'Resistance',

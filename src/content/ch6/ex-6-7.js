@@ -34,7 +34,7 @@ export default {
       k.line([[0, 0, 0], P], { color: '#444', width: 2 }),
       k.label(P.clone().multiplyScalar(0.55), 'R', { color: '#444', offset: [-12, 8] }),
       k.sphere(P, 0.04, { color: '#222' }),
-      k.label(P, 'P(R,\\theta,\\pi/2)', { offset: [0, 18], bg: 'none' }),
+      k.label(P, 'P(R,\\theta,\\pi/2)', { offset: [52, 10], bg: 'none' }),
       k.angleArc([0, 0, 0], [0, 0, 1], P, 0.45, '\\theta', { color: '#444' }),
     );
     const elem = (phi, col) => {

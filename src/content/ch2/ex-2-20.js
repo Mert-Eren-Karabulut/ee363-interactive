@@ -18,7 +18,7 @@ export default {
     { id: 'R2', label: 'R_2', min: 0.6, max: 1.8, step: 0.05, value: 1.4 },
     { id: 'k', label: 'k', min: 0.2, max: 2, step: 0.1, value: 1 },
   ],
-  camera: { position: [3.6, -4.2, 2.6], target: [0, 0, 0] },
+  camera: { position: [4.2, -4.9, 3.0], target: [0, 0, 0.1] },
 
   build(k, p) {
     const R1 = p.R1, R2 = Math.max(p.R2, p.R1 + 0.15);
@@ -42,7 +42,7 @@ export default {
     const inFlux = k.group(...innerDirs.map(([t, f]) => {
       const L = sc * p.k * R1;
       return k.arrow(S(R1, t, f), S(1, t, f).multiplyScalar(L), { color: COLORS.neg, shaft: 0.018, head: Math.min(0.08, L * 0.5) });
-    }), k.arrow(S(R1, 1.57, CUT0 + 0.5), S(1, 1.57, CUT0 + 0.5).multiplyScalar(-0.35), { color: COLORS.normal, shaft: 0.015, head: 0.07, label: '\\mathbf{a}_n=-\\mathbf{a}_R', labelOffset: [-30, 10] }));
+    }), k.arrow(S(R1, 1.57, CUT0 + 0.5), S(1, 1.57, CUT0 + 0.5).multiplyScalar(-0.35), { color: COLORS.normal, shaft: 0.015, head: 0.07, label: '\\mathbf{a}_n=-\\mathbf{a}_R', labelOffset: [-36, -20] }));
 
     // field F = a_R kR inside the shell
     const fpts = [];
@@ -69,6 +69,7 @@ export default {
       text: 'Here $d\\mathbf{s}=-\\mathbf{a}_RR_1^2\\sin\\theta\\,d\\theta\\,d\\phi$: the flux of $\\mathbf{F}$ *enters* the region (blue).',
       math: '\\begin{gathered}\\int_{\\text{inner}}\\mathbf{F}\\cdot d\\mathbf{s}=-4\\pi kR_1^3\\\\ \\oint_S\\mathbf{F}\\cdot d\\mathbf{s}=4\\pi k(R_2^3-R_1^3)\\end{gathered}',
       show: ['axes', 'shell', 'outFlux', 'inFlux'],
+      style: { outFlux: { opacity: 0.3 } }, // the inner surface is the topic
     },
     {
       title: 'Volume integral of the divergence',

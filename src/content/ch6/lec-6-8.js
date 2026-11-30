@@ -40,7 +40,7 @@ export default {
   build(k, p) {
     const h = W / 2, y0 = -D / 2 - 0.01;
     const gap = Math.max(0.04, p.lg * 0.08);
-    const mat = { color: COLORS.core, opacity: 0.9 };
+    const mat = { color: COLORS.core };
     const core = k.group(
       k.box([-XO - h, -D / 2, -ZO - h], [-XO + h, D / 2, ZO + h], mat),
       k.box([XO - h, -D / 2, gap / 2], [XO + h, D / 2, ZO + h], mat),

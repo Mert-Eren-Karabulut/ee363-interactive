@@ -26,7 +26,7 @@ Specify its location (a) in Cartesian coordinates, and (b) in cylindrical coordi
     { id: 'th', label: '\\theta', min: 0, max: 180, step: 5, value: 120, unit: '^\\circ' },
     { id: 'ph', label: '\\phi', min: 0, max: 360, step: 5, value: 330, unit: '^\\circ' },
   ],
-  camera: { position: [-2.6, -5.4, 2.2], target: [0.4, -0.2, -0.4] },
+  camera: { position: [-3.8, -7.9, 2.6], target: [0.3, -0.2, 0.05] },
 
   build(k, p) {
     const { t, f, x, y, z, r } = coords(p);

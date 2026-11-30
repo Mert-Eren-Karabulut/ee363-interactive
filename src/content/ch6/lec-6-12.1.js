@@ -1,7 +1,7 @@
 // Lecture 6-12.1 — Magnetic energy in terms of field quantities; energy density in a finite solenoid.
 import { COLORS } from '../../engine/colors.js';
 import { fmt } from '../../engine/math.js';
-import { ringGrid, solenoidRings, helixPts, loopBrz, fixBuild } from './_b-helpers.js';
+import { ringGrid, solenoidRings, helixPts, loopBrz } from './_b-helpers.js';
 
 const A = 0.6; // coil radius (scene units)
 
@@ -30,7 +30,7 @@ function solve(p) {
   return out;
 }
 
-export default fixBuild({
+export default {
   section: '6-12.1',
   title: 'Magnetic Energy in Terms of Field Quantities',
   statement: `The energy $W_m=\\tfrac12\\sum I_k\\Phi_k$ of a set of loops can be rewritten as an integral over the current distribution, and then over the **field**: the energy is stored in space wherever $\\mathbf{B}\\neq0$, with density $w_m=\\tfrac12\\mathbf{H}\\cdot\\mathbf{B}$.
@@ -71,14 +71,16 @@ The colour map is $w_m$ in a plane through the axis of a finite solenoid, comput
       return (1 - u) * w0(a - dl, q.z) + u * w0(a + dl, q.z);
     };
     const plane = k.scalarPlane(w, { origin: [-R, 0.002, -Z], u: [2 * R, 0, 0], v: [0, 0, 2 * Z], n: [100, 120], map: 'heat', range: [0, 1.05], contours: [0.02, 0.1, 0.3, 0.6], contourColor: '#7a2e00' });
-    k.legend('heat', [0, 1], 'w_m\\,/\\,\\tfrac{1}{2}\\mu_0(nI)^2');
-    const energy = k.group(plane, k.label([0, 0, 0], 'w_m\\approx\\tfrac12\\mu_0n^2I^2', { color: '#5c1d00', bg: 'none' }));
+    k.legend('heat', [0, 1], 'w_m\\,/\\,\\tfrac{1}{2}\\mu_0(nI)^2', { layer: 'energy' });
+    const energy = k.group(plane, k.label([0, 0, 0], 'w_m\\approx\\tfrac12\\mu_0n^2I^2', { color: '#5c1d00' }));
 
     const seeds = [];
     for (const f of [0.2, 0.5, 0.8]) { seeds.push([f * a, 0, 0]); seeds.push([-f * a, 0, 0]); }
     const lines = k.fieldLines(s.g.B, seeds, { color: COLORS.B, width: 2.2, step: 0.03, maxSteps: 1500, arrows: 3, bounds: [[-R + 0.05, -0.1, -Z - 0.35], [R - 0.05, 0.1, Z + 0.35]] });
     const surf = k.group(
-      k.sphere([0, 0, 0], Z + 0.3, { color: COLORS.gauss, opacity: 0.08, wireframe: true, segments: 24 }),
+      // a faint closed surface drawn by its far side only, outlined by a few great circles
+      k.sphere([0, 0, 0], Z + 0.3, { color: COLORS.gauss, opacity: 0.1, side: 'back', segments: 48 }),
+      ...[[0, 0, 1], [1, 0, 0], [0, 1, 0]].map((n) => k.line(k.circle([0, 0, 0], Z + 0.3, n, 120), { color: COLORS.gauss, width: 1.8, opacity: 0.7 })),
       k.label([0, 0, Z + 0.3], "S'\\to\\infty", { color: COLORS.gauss, offset: [0, 14] }),
     );
     return { coil, current, energy, lines, surf };
@@ -128,4 +130,4 @@ The colour map is $w_m$ in a plane through the axis of a finite solenoid, comput
       { label: '\\text{Wheeler: }1/(1+0.9a/\\ell)', value: fmt(1 / (1 + 0.9 / p.r)) },
     ];
   },
-});
+};

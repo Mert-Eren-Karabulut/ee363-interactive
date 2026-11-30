@@ -1,11 +1,10 @@
 // Example 6-12 (Cheng) — refraction of H at the boundary of two magnetic media.
 import { fmt } from '../../engine/math.js';
 import { interfaceLayers, muParam, mu, refract, W, D, T } from './_b-interface.js';
-import { fixBuild } from './_b-helpers.js';
 
 const deg = (x) => (x * 180) / Math.PI;
 
-export default fixBuild({
+export default {
   id: '6-12',
   section: '6-10',
   title: 'Refraction of H at a magnetic interface',
@@ -46,6 +45,7 @@ Determine the magnitude and the direction of the magnetic field intensity at the
       text: 'From $B_{1n}=B_{2n}$ with $\\mathbf{B}=\\mu\\mathbf{H}$ (Eq. 6-108):',
       math: '\\mu_2H_2\\cos\\alpha_2=\\mu_1H_1\\cos\\alpha_1\\qquad(1)',
       add: ['Bn', 'Hn'],
+      dim: ['angles'],
     },
     {
       title: 'Tangential component of H is continuous',
@@ -53,6 +53,7 @@ Determine the magnitude and the direction of the magnetic field intensity at the
       math: 'H_2\\sin\\alpha_2=H_1\\sin\\alpha_1\\qquad(2)',
       hide: ['Bn', 'Hn'],
       add: ['Ht'],
+      dim: ['angles'],
     },
     {
       title: 'Direction of $\\mathbf{H}_2$',
@@ -90,4 +91,4 @@ Determine the magnitude and the direction of the magnetic field intensity at the
   },
 
   answer: '$$\\alpha_2=\\tan^{-1}\\Big(\\frac{\\mu_2}{\\mu_1}\\tan\\alpha_1\\Big),\\qquad H_2=H_1\\Big[\\sin^2\\alpha_1+\\Big(\\frac{\\mu_1}{\\mu_2}\\cos\\alpha_1\\Big)^2\\Big]^{1/2}$$',
-});
+};

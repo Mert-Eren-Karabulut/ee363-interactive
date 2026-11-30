@@ -2,6 +2,7 @@
 import { COLORS } from '../../engine/colors.js';
 import { fmt, fmtSI, EPS0 } from '../../engine/math.js';
 import { L, sphereModel, streamLines, farLevels, equipotentials, chargedSphere, surfaceArrows, thetaProbe } from './_sphere.js';
+import { axesXZ } from './_helpers.js';
 
 const EQ = [-3, -2.5, -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3];
 
@@ -31,7 +32,7 @@ A conducting sphere of radius $b$, held at potential $V_0$, is placed in an init
       k.label([0.55, -0.9, 0.55], `V_0=${fmt(v0)}\\,E_0b`, { color: '#111' }),
     );
     const { mesh: rhoSphere, range } = chargedSphere(k, v0);
-    k.legend('diverging', range, '\\rho_s/\\epsilon_0E_0');
+    k.legend('diverging', range, '\\rho_s/\\epsilon_0E_0', { layer: 'rhoSphere' });
 
     const lines = streamLines(k, total, farLevels(v0));
     const equip = equipotentials(k, total, EQ.filter((v) => Math.abs(v - v0) > 0.2).concat([v0]));
@@ -45,7 +46,7 @@ A conducting sphere of radius $b$, held at potential $V_0$, is placed in an init
     const qLines = Math.abs(v0) > 0.05 ? streamLines(k, chargeOnly, qLevels, { axis: false, color: COLORS.pos }) : k.group();
 
     return {
-      axes: k.axes({ length: [L + 0.2, 0.01, L + 0.2], labels: true }),
+      axes: axesXZ(k, { lx: L + 0.2, lz: L + 0.2 }),
       conductor,
       ghost: k.sphere([0, 0, 0], 1, { color: COLORS.conductor, opacity: 0.3, segments: 48 }),
       rhoSphere,
@@ -91,6 +92,7 @@ A conducting sphere of radius $b$, held at potential $V_0$, is placed in an init
       math: '\\begin{aligned}\\mathbf{E}=\\;&\\mathbf{a}_R\\Big\\{\\frac{bV_0}{R^2}+E_0\\Big[1+2\\Big(\\frac{b}{R}\\Big)^3\\Big]\\cos\\theta\\Big\\}\\\\&-\\mathbf{a}_\\theta E_0\\Big[1-\\Big(\\frac{b}{R}\\Big)^3\\Big]\\sin\\theta\\end{aligned}',
       hide: ['equip'],
       add: ['normals'],
+      focus: ['normals', 'conductor'],
     },
     {
       title: 'Surface charge density',

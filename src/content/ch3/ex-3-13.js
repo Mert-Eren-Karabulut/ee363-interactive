@@ -1,7 +1,7 @@
 // Example 3-13 (Cheng) — two spherical conductors connected by a wire: charges and surface fields.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { K_E, sci, patchLabels } from './_helpers.js';
+import { K_E, sci } from './_helpers.js';
 
 const SC = 0.1; // drawn units per cm
 const C1 = V(-1.7, 0, 0.35), C2 = V(1.0, 0, -0.2);
@@ -29,19 +29,19 @@ export default {
   camera: { position: [-0.2, -6.2, 0.9], target: [-0.3, 0, 0.1] },
 
   build(k, p) {
-    patchLabels(k);
     const c = charges(p);
     const r1 = p.b1 * SC, r2 = Math.max(p.b2, p.b1) * SC;
+    const polar = (t, r) => V(r * Math.cos(t), 0, r * Math.sin(t)); // point at angle t in the xz-plane
     const spheres = k.group(
       k.sphere(C1, r1, { color: COLORS.conductor, metal: true }),
       k.sphere(C2, r2, { color: COLORS.conductor, metal: true }),
       k.tube([C1, C2], { radius: 0.02, color: '#777' }),
-      k.label(C1.clone().add(V(0, 0, -r1 - 0.22)), 'b_1', { color: '#333' }),
-      k.label(C2.clone().add(V(0, 0, -r2 - 0.22)), 'b_2', { color: '#333' }),
+      k.label(C1.clone().add(V(0, 0, -r1 - 0.22)), 'b_1', { color: '#333' }), // straight down: between two E arrows
+      k.label(C2.clone().add(polar(-1.77, r2 + 0.2)), 'b_2', { color: '#333' }), // between two E arrows
     );
     const qs = k.group(
-      k.label(C1.clone().add(V(-r1 - 0.35, 0, 0.3)), 'Q_1', { color: COLORS.pos }),
-      k.label(C2.clone().add(V(-r2 - 0.25, 0, r2 * 0.75)), 'Q_2', { color: COLORS.pos }),
+      k.label(C1.clone().add(polar(2.83, r1 + 0.42)), 'Q_1', { color: COLORS.pos }),
+      k.label(C2.clone().add(polar(2.55, r2 + 0.3)), 'Q_2', { color: COLORS.pos }),
       k.label([-0.3, 0, 1.2], 'V_1=V_2', { color: COLORS.equip }),
     );
     // surface fields: arrows ∝ E_n (normalised to the larger one)

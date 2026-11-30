@@ -158,7 +158,7 @@ Move the point $P$ with the sliders ($r$, $\\phi$, $z$). The live values give it
       text: 'All three coordinates are lengths ($h_1=h_2=h_3=1$), and $\\mathbf{a}_x,\\mathbf{a}_y,\\mathbf{a}_z$ point the same way everywhere. Each face area is normal to one base vector. (Element drawn enlarged.)',
       math: '\\begin{gathered}d\\boldsymbol{\\ell}=\\mathbf{a}_xdx+\\mathbf{a}_ydy+\\mathbf{a}_zdz\\\\ ds_x=dy\\,dz,\\ \\ ds_y=dx\\,dz\\\\ ds_z=dx\\,dy\\\\ dv=dx\\,dy\\,dz\\end{gathered}',
       show: ['axes', 'pt', 'proj', 'cartElem'],
-      view: { position: [3.3, -1.5, 2.7], target: [0.9, 0.8, 0.9] },
+      view: { position: [3.0, -0.9, 2.55], target: [1.05, 0.9, 1.05] },
     },
     {
       title: 'Cylindrical: cylinder, half-plane, plane',
@@ -172,7 +172,7 @@ Move the point $P$ with the sliders ($r$, $\\phi$, $z$). The live values give it
       text: '$\\phi$ is an angle, so a change $d\\phi$ moves $P$ by the length $r\\,d\\phi$ — the metric coefficient is $h_2=r$. (Element drawn enlarged.)',
       math: '\\begin{gathered}d\\boldsymbol{\\ell}=\\mathbf{a}_rdr+\\mathbf{a}_\\phi\\,r\\,d\\phi+\\mathbf{a}_zdz\\\\ ds_r=r\\,d\\phi\\,dz,\\ \\ ds_\\phi=dr\\,dz\\\\ ds_z=r\\,dr\\,d\\phi\\\\ dv=r\\,dr\\,d\\phi\\,dz\\end{gathered}',
       show: ['axes', 'pt', 'proj', 'phiArc', 'cylElem'],
-      view: { position: [3.3, -1.5, 2.7], target: [0.9, 0.8, 0.9] },
+      view: { position: [3.1, -1.1, 2.6], target: [0.95, 0.85, 0.95] },
     },
     {
       title: 'Spherical: sphere, cone, half-plane',

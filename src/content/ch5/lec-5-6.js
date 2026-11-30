@@ -102,6 +102,7 @@ Change $\\sigma_2/\\sigma_1$ and the angle of incidence; for lossy dielectrics c
       text: 'The normal component of a divergenceless field is continuous: as much current enters the flat pillbox from above as leaves it below.',
       math: 'J_{1n}=J_{2n}\\quad(\\mathrm{A/m^2})',
       add: ['pill'],
+      style: { streams: { opacity: 0.3 }, media: { opacity: 0.6 } }, // the pillbox is the topic
     },
     {
       title: 'Tangential component (contour)',
@@ -109,6 +110,7 @@ Change $\\sigma_2/\\sigma_1$ and the angle of incidence; for lossy dielectrics c
       math: '\\frac{J_{1t}}{J_{2t}}=\\frac{\\sigma_1}{\\sigma_2}',
       hide: ['pill'],
       add: ['contour'],
+      style: { streams: { opacity: 0.3 }, media: { opacity: 0.6 } },
       view: { position: [2.4, -6.8, 1.4], target: [0.4, 0, -0.1] },
     },
     {

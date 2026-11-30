@@ -2,7 +2,7 @@
 // superposition of potentials, equipotentials ⟂ field lines, potential landscape.
 import { COLORS } from '../../engine/colors.js';
 import { V, pointChargesE, pointChargesV } from '../../engine/math.js';
-import { cutSphere, patchLabels } from './_helpers.js';
+import { cutSphere } from './_helpers.js';
 
 const X = 0.85; // charges at x = ∓X on the x-axis
 const sources = (p) => [{ q: 1, p: [-X, 0, 0] }, { q: p.q2, p: [X, 0, 0] }];
@@ -28,7 +28,6 @@ $V_2-V_1$ is the work done against the field in moving a unit charge from $P_1$ 
   camera: { position: [0.3, -7.4, 1.4], target: [0, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const src = sources(p);
     const Ef = pointChargesE(src), Vf = pointChargesV(src);
 
@@ -36,7 +35,7 @@ $V_2-V_1$ is the work done against the field in moving a unit charge from $P_1$ 
     const radii = [0.45, 0.8, 1.3];
     const single = k.group(
       k.charge([0, 0, 0], 1, { r: 0.1 }),
-      ...radii.map((R, i) => cutSphere(k, R, { color: COLORS.equip, opacity: 0.16 - 0.03 * i, depthWrite: false }, { phi0: 0.2 * Math.PI, phiLen: 1.6 * Math.PI })),
+      ...radii.map((R, i) => cutSphere(k, R, { color: COLORS.equip, opacity: 0.16 - 0.03 * i, depthWrite: false }, { phi0: -0.21 * Math.PI, phiLen: 1.6 * Math.PI })), // 72° gap faces the step-1 camera
       ...radii.map((R) => k.line(k.circle([0, 0, 0], R, [0, 1, 0], 100), { color: COLORS.equip, width: 2.5 })),
       ...radii.map((R, i) => k.label([R * 0.71, -0.02, R * 0.71], `V_${i + 1}`, { color: COLORS.equip })),
       k.label([0, 0, -1.6], 'V_1>V_2>V_3', { color: COLORS.equip }),

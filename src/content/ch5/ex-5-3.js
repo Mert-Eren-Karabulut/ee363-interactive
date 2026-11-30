@@ -99,6 +99,7 @@ Determine the magnitude and direction of the current density at point $P_2$ in m
       math: 'J_1\\cos\\alpha_1=J_2\\cos\\alpha_2',
       hide: ['sheaf'],
       add: ['normals'],
+      style: { media: { opacity: 0.5 } }, // thinner media: the component arrows inside read clearly
     },
     {
       title: 'Tangential components: $\\nabla\\times(\\mathbf{J}/\\sigma)=0$',
@@ -106,6 +107,7 @@ Determine the magnitude and direction of the current density at point $P_2$ in m
       math: '\\sigma_2J_1\\sin\\alpha_1=\\sigma_1J_2\\sin\\alpha_2',
       hide: ['normals'],
       add: ['tangents'],
+      style: { media: { opacity: 0.5 } }, // thinner media: the component arrows inside read clearly
     },
     {
       title: 'Direction',
@@ -113,12 +115,14 @@ Determine the magnitude and direction of the current density at point $P_2$ in m
       math: '\\frac{\\tan\\alpha_2}{\\tan\\alpha_1}=\\frac{\\sigma_2}{\\sigma_1}',
       hide: ['tangents'],
       add: ['angles'],
+      style: { media: { opacity: 0.5 } }, // thinner media: the component arrows inside read clearly
     },
     {
       title: 'Magnitude',
       text: 'Combine the components, $J_2=\\sqrt{J_{2t}^2+J_{2n}^2}$:',
       math: 'J_2=J_1\\Big[\\Big(\\frac{\\sigma_2}{\\sigma_1}\\sin\\alpha_1\\Big)^2+\\cos^2\\alpha_1\\Big]^{1/2}',
       add: ['normals', 'tangents'],
+      style: { media: { opacity: 0.5 } }, // thinner media: the component arrows inside read clearly
     },
     {
       title: 'Good conductor next to a poor one',

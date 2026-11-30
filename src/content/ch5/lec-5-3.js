@@ -54,9 +54,10 @@ Change the emfs and resistances and walk around the loop on the potential "fence
     // ── battery 1, drawn as a box with electrodes 1 (+, top) and 2 (−, bottom) ──
     const bw = 0.42;
     const bat = k.group(
-      k.box([XL - bw, -BY, -0.3], [XL + bw, BY, 0.3], { color: '#ced4da', opacity: 0.35 }),
-      k.box([XL - bw, BY - 0.06, -0.32], [XL + bw, BY, 0.32], { color: COLORS.pos, opacity: 0.8 }),
-      k.box([XL - bw, -BY, -0.32], [XL + bw, -BY + 0.06, 0.32], { color: COLORS.neg, opacity: 0.8 }),
+      // thin electrolyte case (so the field arrows inside keep their colour), solid electrodes
+      k.box([XL - bw, -BY + 0.06, -0.3], [XL + bw, BY - 0.06, 0.3], { color: '#ced4da', opacity: 0.2, edges: '#adb5bd' }),
+      k.box([XL - bw, BY - 0.06, -0.32], [XL + bw, BY, 0.32], { color: COLORS.pos, rough: 0.4 }),
+      k.box([XL - bw, -BY, -0.32], [XL + bw, -BY + 0.06, 0.32], { color: COLORS.neg, rough: 0.4 }),
       k.label([XL - bw - 0.25, BY, 0.3], '1\\ (+)', { color: COLORS.pos }),
       k.label([XL - bw - 0.25, -BY, 0.3], '2\\ (-)', { color: COLORS.neg }),
     );

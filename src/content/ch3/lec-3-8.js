@@ -2,7 +2,7 @@
 // A dielectric slab between charged plates (fixed free charge ±ρs): D is the same everywhere,
 // E is reduced by εr inside the slab, P = D − ε0E lives only in the slab, bound charges on its faces.
 import { COLORS } from '../../engine/colors.js';
-import { gridPoints, dots, plateZ, patchLabels } from './_helpers.js';
+import { gridPoints, dots, plateZ } from './_helpers.js';
 
 const HX = 2.0, HY = 0.8, ZP = 1.05, ZS = 0.42; // plate half-width/depth, plate height, slab half-thickness
 const COL = { D: -1.25, E: 0, P: 1.25 }; // x of the three arrow columns
@@ -28,7 +28,6 @@ Scene: plates with fixed free charge $\\pm\\rho_s$ and a dielectric slab between
   camera: { position: [0.5, -6.3, 0.9], target: [0, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const er = p.er;
     const plates = k.group(
       plateZ(k, [0, 0, ZP + 0.03], HX, HY, 0.06),
@@ -38,20 +37,20 @@ Scene: plates with fixed free charge $\\pm\\rho_s$ and a dielectric slab between
     const free = k.group(
       dots(top, { r: 0.035, color: COLORS.pos }),
       dots(top.map((q) => q.clone().setZ(-ZP + 0.03)), { r: 0.035, color: COLORS.neg }),
-      k.label([HX + 0.45, 0, ZP + 0.05], '+\\rho_s', { color: COLORS.pos }),
-      k.label([HX + 0.45, 0, -ZP - 0.05], '-\\rho_s', { color: COLORS.neg }),
+      k.label([HX + 0.45, 0, ZP + 0.05], '+\\rho_s', { color: COLORS.pos, occlude: true }),
+      k.label([HX + 0.45, 0, -ZP - 0.05], '-\\rho_s', { color: COLORS.neg, occlude: true }),
     );
     const slab = k.group(
       k.box([-HX, -HY, -ZS], [HX, HY, ZS], { color: COLORS.dielectric, opacity: 0.1 + 0.03 * er, depthWrite: false, edges: '#1c7c63' }),
-      k.label([HX + 0.4, 0, 0], '\\epsilon_r', { color: '#1c7c63' }),
+      k.label([HX + 0.4, 0, 0], '\\epsilon_r', { color: '#1c7c63', occlude: true }),
     );
     const Pn = 1 - 1 / er; // |P| / ρs  = |ρps| / ρs
     const face = gridPoints([-HX + 0.15, -HY + 0.15, ZS + 0.02], [2 * HX - 0.3, 0, 0], [0, 2 * HY - 0.3, 0], Math.max(2, Math.round(14 * Pn)), 4);
     const bound = Pn > 0.02 ? k.group(
       dots(face, { r: 0.03, color: COLORS.neg }),
       dots(face.map((q) => q.clone().setZ(-ZS - 0.02)), { r: 0.03, color: COLORS.pos }),
-      k.label([HX + 0.45, 0, ZS], '-\\rho_{ps}', { color: COLORS.neg }),
-      k.label([HX + 0.45, 0, -ZS], '+\\rho_{ps}', { color: COLORS.pos }),
+      k.label([HX + 0.45, 0, ZS], '-\\rho_{ps}', { color: COLORS.neg, occlude: true }),
+      k.label([HX + 0.45, 0, -ZS], '+\\rho_{ps}', { color: COLORS.pos, occlude: true }),
     ) : k.group();
 
     // arrow columns: centred in each region (upper gap, slab, lower gap); all pointing −z
@@ -95,12 +94,14 @@ Scene: plates with fixed free charge $\\pm\\rho_s$ and a dielectric slab between
       text: '$\\mathbf{P}$ exists only in the dielectric. Its value equals the bound surface charge density on the faces.',
       math: 'P=\\epsilon_0\\chi_eE=\\Big(1-\\frac{1}{\\epsilon_r}\\Big)\\rho_s=\\rho_{ps}',
       add: ['P'],
+      style: { D: { opacity: 0.5 }, E: { opacity: 0.5 }, free: { opacity: 0.5 } },
     },
     {
       title: "Gauss's law for $\\mathbf{D}$",
       text: 'The flux of $\\mathbf{D}$ out of $S$ equals the **free** charge inside, although $S$ also encloses bound charge. $\\epsilon_0$ does not appear.',
       math: '\\oint_S\\mathbf{D}\\cdot d\\mathbf{s}=Q\\quad(\\mathrm{C})',
       show: ['plates', 'free', 'slab', 'bound', 'D', 'pill'],
+      style: { plates: { opacity: 0.35 }, slab: { opacity: 0.5 } },
     },
     {
       title: 'Linear, isotropic, homogeneous: a simple medium',

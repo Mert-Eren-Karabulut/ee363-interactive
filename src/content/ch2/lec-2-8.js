@@ -72,7 +72,7 @@ Here $V$ is the cube $|x|,|y|,|z|\\le 0.8$ and $\\mathbf{A}=\\mathbf{a}_x(x^2+x)
       const A2 = shift(a, i, j, l).addScalar(0.01), B2 = shift(b, i, j, l).addScalar(-0.01);
       cellObjs.push(k.box(A2, B2, { color: col, opacity: 0.55, depthWrite: false }), boxEdges(k, A2, B2, { color: '#555', width: 1 }));
     });
-    k.legend('diverging', [-5, 5], '\\nabla\\cdot\\mathbf{A}');
+    k.legend('diverging', [-5, 5], '\\nabla\\cdot\\mathbf{A}', { layer: 'cells' });
     const cells = k.group(...cellObjs);
 
     // two neighbouring cells and their common face
@@ -132,6 +132,7 @@ Here $V$ is the cube $|x|,|y|,|z|\\le 0.8$ and $\\mathbf{A}=\\mathbf{a}_x(x^2+x)
       text: 'Two neighbouring cells share a face (yellow). Their outward normals are **opposite**, so the flux leaving one cell through that face *enters* the other: the two contributions cancel exactly.',
       math: '\\begin{gathered}\\mathbf{a}_{n2}=-\\mathbf{a}_{n1}\\\\ \\Rightarrow\\;\\int_{\\text{common}}\\mathbf{A}\\cdot(\\mathbf{a}_{n1}+\\mathbf{a}_{n2})\\,ds=0\\end{gathered}',
       add: ['shared'],
+      style: { cells: { opacity: 0.4 } }, // the two shared faces are the topic
       view: { position: [3.0, -4.6, 3.0], target: [0.2, -0.3, 0.4] },
     },
     {
@@ -146,6 +147,7 @@ Here $V$ is the cube $|x|,|y|,|z|\\le 0.8$ and $\\mathbf{A}=\\mathbf{a}_x(x^2+x)
       text: 'As $\\Delta v_j\\to0$ the sum becomes the volume integral. The live values agree for any $N$. The theorem converts a volume integral of $\\nabla\\cdot\\mathbf{A}$ into a closed-surface integral of $\\mathbf{A}$, and vice versa.',
       math: '\\int_V\\nabla\\cdot\\mathbf{A}\\,dv=\\oint_S\\mathbf{A}\\cdot d\\mathbf{s}',
       show: ['axes', 'region', 'outer', 'cells'],
+      style: { cells: { opacity: 0.45 } }, // keep the outer-surface flux arrows readable
     },
   ],
 

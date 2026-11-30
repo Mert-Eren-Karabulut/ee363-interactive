@@ -30,8 +30,8 @@ Change $n$: inside the circle $r=b$ only $r^n$ is allowed (finite at $r=0$), out
     const n = p.n;
     const ang = p.sc === 'sin' ? (ph) => Math.sin(n * ph) : (ph) => Math.cos(n * ph);
     const zs = 0.9;
-    const inner = polarSurface(k, (r, ph) => Math.pow(r / Bb, n) * ang(ph), { r: [0, Bb], n: [30, 120], zScale: zs, map: 'diverging', range: [-1, 1] });
-    const outer = polarSurface(k, (r, ph) => Math.pow(Bb / r, n) * ang(ph), { r: [Bb, RO], n: [40, 120], zScale: zs, map: 'diverging', range: [-1, 1] });
+    const inner = polarSurface(k, (r, ph) => Math.pow(r / Bb, n) * ang(ph), { r: [0, Bb], n: [30, 120], zScale: zs, map: 'diverging', range: [-1, 1], opacity: 1 });
+    const outer = polarSurface(k, (r, ph) => Math.pow(Bb / r, n) * ang(ph), { r: [Bb, RO], n: [40, 120], zScale: zs, map: 'diverging', range: [-1, 1], opacity: 1 });
     const ring = k.group(
       k.line(k.curve((t) => [Bb * Math.cos(t), Bb * Math.sin(t), zs * ang(t) + 0.01], 0, 2 * Math.PI, 240), { color: '#222', width: 3.5 }),
       k.line(k.circle([0, 0, 0], Bb, [0, 0, 1], 120), { color: '#888', width: 1.5, dashed: true, dash: 0.06, gap: 0.05 }),
@@ -41,7 +41,8 @@ Change $n$: inside the circle $r=b$ only $r^n$ is allowed (finite at $r=0$), out
       k.label([0, 0, zs * 1.35], `r^{${n}}\\,${p.sc === 'sin' ? '\\sin' : '\\cos'}${n === 1 ? '' : n}\\phi`, { color: '#222' }),
       k.label([RO * 0.8, RO * 0.55, zs * 0.55], `r^{-${n}}\\,${p.sc === 'sin' ? '\\sin' : '\\cos'}${n === 1 ? '' : n}\\phi`, { color: '#222' }),
     );
-    k.legend('diverging', [-1, 1], 'V');
+    k.legend('diverging', [-1, 1], 'V', { layer: 'inner' });
+    k.legend('potential', [0, 1], 'V/V_0', { layer: 'lnSurf' });
 
     // the angular factor alone on the circle r = b, and the radial factors
     const phiOnly = k.group(
@@ -59,7 +60,7 @@ Change $n$: inside the circle $r=b$ only $r^n$ is allowed (finite at $r=0$), out
     // k = 0: V = C1 ln r + C2 between two coaxial cylinders (a = 0.5, b = 2.2)
     const a0 = 0.45, b0 = 2.4;
     const lnSurf = k.group(
-      polarSurface(k, (r) => Math.log(b0 / r) / Math.log(b0 / a0), { r: [a0, b0], n: [40, 96], zScale: zs * 1.2, map: 'potential', range: [0, 1] }),
+      polarSurface(k, (r) => Math.log(b0 / r) / Math.log(b0 / a0), { r: [a0, b0], n: [40, 96], zScale: zs * 1.2, map: 'potential', range: [0, 1], opacity: 1 }),
       k.cylinder([0, 0, 0], [0, 0, zs * 1.2], a0, { color: COLORS.conductor, metal: true }),
       k.line(k.circle([0, 0, 0.002], b0, [0, 0, 1], 160), { color: '#495057', width: 3 }),
       k.label([0, 0, zs * 1.2 + 0.25], 'V_0', { color: '#333' }),

@@ -24,14 +24,15 @@ export default {
     { id: 'Da', label: 'D/2a', min: 1.2, max: 6, step: 0.1, value: 3, hint: 'two-wire line' },
     { id: 'ls', label: '\\sigma', min: -6, max: -1, step: 0.1, value: -4, format: pow10, unit: '\\text{S/m}' },
   ],
-  camera: { position: [3.4, -4.6, 3.0], target: [0, 0, 0] },
+  camera: { position: [3.9, -5.3, 3.3], target: [0, 0, -0.05] },
 
   build(k, p) {
     // ── (a) coaxial cable ──
     const b = OUT, a = OUT / p.ba;
     const coax = k.group(
       k.cylinder([0, 0, -HALF], [0, 0, HALF], a, { color: '#c8834a', metal: true }),
-      k.shell({ a: b, b: b + 0.04, phi0: 0, phi1: 1.5 * Math.PI, z0: -HALF, z1: HALF }, { color: COLORS.conductor, metal: true, opacity: 0.4 }),
+      // outer conductor: solid metal, cut away over a quarter turn (closed shell sector)
+      k.shell({ a: b, b: b + 0.06, phi0: 0, phi1: 1.5 * Math.PI, z0: -HALF, z1: HALF }, { color: COLORS.conductor, metal: true }),
       k.shell({ a, b, phi0: 0, phi1: 1.5 * Math.PI, z0: -HALF, z1: HALF }, { color: COLORS.dielectric, opacity: 0.12 }),
       k.dimension([0, 0, HALF + 0.02], cyl(a, 1.75 * Math.PI, HALF + 0.02), 'a', { color: '#444' }),
       k.dimension([0, 0, -HALF - 0.02], cyl(b, 1.75 * Math.PI, -HALF - 0.02), 'b', { color: '#444' }),
@@ -96,7 +97,7 @@ export default {
       title: '(a) Coaxial cable: leakage current',
       text: 'The imperfect insulation lets a small current leak radially from the inner to the outer conductor. $J_r\\propto1/r$: the charges slow down as they move out.',
       show: ['coax', 'coaxCurrent'],
-      view: { position: [3.4, -4.6, 3.0], target: [0, 0, 0] },
+      view: { position: [3.9, -5.3, 3.3], target: [0, 0, -0.05] },
     },
     {
       title: 'Use the capacitance',

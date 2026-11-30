@@ -2,7 +2,7 @@
 // Rectangular path abcda → E1t = E2t; pillbox → a_n2·(D1 − D2) = ρs; conductor case; refraction tan α2/tan α1 = ε2/ε1.
 import { COLORS } from '../../engine/colors.js';
 import { V } from '../../engine/math.js';
-import { gridPoints, dots, patchLabels } from './_helpers.js';
+import { gridPoints, dots } from './_helpers.js';
 
 const W = 2.1, D = 1.2, H = 1.35; // half-width (x), half-depth (y), height of each medium (z)
 
@@ -40,16 +40,15 @@ Medium 1 is on top, medium 2 below. Change $\\epsilon_{r1}$, $\\epsilon_{r2}$ an
   camera: { position: [2.2, -7.2, 2.4], target: [0, 0, 0] },
 
   build(k, p) {
-    patchLabels(k);
     const { a1, a2, E1, E2 } = fields(p);
     const op = (e) => 0.06 + 0.035 * e;
     const med1 = k.group(
       k.box([-W, -D, 0], [W, D, H], { color: COLORS.dielectric, opacity: op(p.e1) + 0.06, depthWrite: false, side: 'back' }),
-      k.label([-W + 0.45, -D, H - 0.25], '\\text{Medium 1},\\ \\epsilon_1', { color: '#1c7c63' }),
+      k.label([-W + 0.45, 0, H - 0.25], '\\text{Medium 1},\\ \\epsilon_1', { color: '#1c7c63' }),
     );
     const med2 = k.group(
       k.box([-W, -D, -H], [W, D, 0], { color: COLORS.dielectric, opacity: op(p.e2) + 0.06, depthWrite: false, side: 'back' }),
-      k.label([-W + 0.45, -D, -H + 0.25], '\\text{Medium 2},\\ \\epsilon_2', { color: '#1c7c63' }),
+      k.label([-W + 0.45, 0, -H + 0.25], '\\text{Medium 2},\\ \\epsilon_2', { color: '#1c7c63' }),
     );
     const iface = k.line([[-W, -D, 0], [W, -D, 0]], { color: '#1c7c63', width: 2.5 });
     const cond = k.group(
@@ -114,12 +113,14 @@ Medium 1 is on top, medium 2 below. Change $\\epsilon_{r1}$, $\\epsilon_{r2}$ an
       k.cylinder([xp, 0, -hp], [xp, 0, hp], rp, { color: COLORS.gauss, opacity: 0.35 }),
       k.line(k.circle([xp, 0, hp], rp), { color: COLORS.gauss, width: 2.5 }),
       k.line(k.circle([xp, 0, -hp], rp), { color: COLORS.gauss, width: 2.5 }),
-      k.arrow([xp + 0.22, 0, hp], [0, 0, 0.42], { color: COLORS.normal, head: 0.09, shaft: 0.012 }),
-      k.label([xp + 0.22, 0, hp + 0.55], '\\mathbf{a}_{n2}', { color: COLORS.normal }),
-      k.arrow([xp + 0.22, 0, -hp], [0, 0, -0.42], { color: COLORS.normal, head: 0.09, shaft: 0.012 }),
-      k.label([xp + 0.22, 0, -hp - 0.55], '\\mathbf{a}_{n1}', { color: COLORS.normal }),
-      k.arrow([xp - 0.12, 0, hp + 0.75], [0, 0, -0.7], { color: COLORS.D, head: 0.12, label: '\\mathbf{D}_1', labelOffset: [-26, -26] }),
-      k.arrow([xp - 0.12, 0, -hp], [0, 0, -0.5], { color: COLORS.D, head: 0.12, label: '\\mathbf{D}_2', labelOffset: [-26, 10] }),
+      k.arrow([xp + 0.26, 0, hp], [0, 0, 0.42], { color: COLORS.normal, head: 0.09, shaft: 0.012 }),
+      k.label([xp + 0.26, 0, hp + 0.42], '\\mathbf{a}_{n2}', { color: COLORS.normal, offset: [22, 0] }),
+      k.arrow([xp + 0.26, 0, -hp], [0, 0, -0.42], { color: COLORS.normal, head: 0.09, shaft: 0.012 }),
+      k.label([xp + 0.26, 0, -hp - 0.42], '\\mathbf{a}_{n1}', { color: COLORS.normal, offset: [22, 0] }),
+      k.arrow([xp - 0.16, 0, hp + 0.75], [0, 0, -0.7], { color: COLORS.D, head: 0.12 }),
+      k.label([xp - 0.16, 0, hp + 0.75], '\\mathbf{D}_1', { color: COLORS.D, offset: [-24, 0] }),
+      k.arrow([xp - 0.16, 0, -hp], [0, 0, -0.5], { color: COLORS.D, head: 0.12 }),
+      k.label([xp - 0.16, 0, -hp - 0.5], '\\mathbf{D}_2', { color: COLORS.D, offset: [-24, 0] }),
       k.label([xp + rp + 0.32, 0, 0.12], '\\Delta S', { color: COLORS.gauss, size: 15 }),
     );
     const rho = k.group(
@@ -129,7 +130,7 @@ Medium 1 is on top, medium 2 below. Change $\\epsilon_{r1}$, $\\epsilon_{r2}$ an
     // conductor case: E normal to the surface, ρs on it
     const condE = k.group(
       k.vectorField(() => V(0, 0, 1), gridPoints([-W + 0.4, 0, 0.03], [2 * W - 0.8, 0, 0], [0, 0, 0], 7, 1), { color: COLORS.E, scale: 0.75, mode: 'unit' }),
-      k.label([0.3, 0, 0.85], '\\mathbf{E}_1=\\mathbf{a}_{n2}\\frac{\\rho_s}{\\epsilon_1}', { color: COLORS.E }),
+      k.label([0.3, 0, 1.08], '\\mathbf{E}_1=\\mathbf{a}_{n2}\\frac{\\rho_s}{\\epsilon_1}', { color: COLORS.E }),
     );
 
     // refracted field lines through points on the interface
