@@ -14,11 +14,28 @@ await page.addInitScript(() => { try { localStorage.setItem('ee363-hint', '1'); 
 let errors = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
-for (const r of routes) {
+for (const r0 of routes) {
   errors = [];
+  // optional "@az,el" suffix: orbit the camera az° about the vertical axis and el° up/down
+  const [r, orbit] = r0.split('@');
   await page.goto(base + r, { waitUntil: 'load' });
   await page.waitForTimeout(+(process.env.WAIT || 1500));
-  const name = r.replace(/^#\/?/, '').replace(/[^\w.-]+/g, '_') || 'home';
+  if (orbit) {
+    const [az, el] = orbit.split(',').map(Number);
+    await page.evaluate(([az, el]) => {
+      const v = window.__ee363?.viewer; if (!v) return;
+      const c = v.camera, t = v.controls.target;
+      const d = c.position.clone().sub(t);
+      const R = d.length();
+      let th = Math.atan2(d.y, d.x) + (az * Math.PI) / 180;
+      let ph = Math.acos(Math.max(-1, Math.min(1, d.z / R))) - ((el || 0) * Math.PI) / 180;
+      ph = Math.max(0.05, Math.min(Math.PI - 0.05, ph));
+      c.position.set(t.x + R * Math.sin(ph) * Math.cos(th), t.y + R * Math.sin(ph) * Math.sin(th), t.z + R * Math.cos(ph));
+      v.controls.update();
+    }, [az || 0, el || 0]);
+    await page.waitForTimeout(400);
+  }
+  const name = (r.replace(/^#\/?/, '').replace(/[^\w.-]+/g, '_') || 'home') + (orbit ? `@${orbit.replace(',', '_')}` : '');
   const file = `${out}/${name}.png`;
   await page.screenshot({ path: file });
   const sceneErr = await page.$eval('.error-box.show', (e) => e.textContent).catch(() => null);

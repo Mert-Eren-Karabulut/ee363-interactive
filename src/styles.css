@@ -316,3 +316,6 @@ input[type='range']::-webkit-slider-thumb { width: 28px; height: 28px; }
 .hint > div { display: flex; align-items: center; gap: 8px; }
 .hint-ic svg { width: 22px; height: 22px; }
 @keyframes hint-in { from { opacity: 0; transform: translate(-50%, -46%); } }
+
+.eraser-cursor { display: none; position: absolute; left: 0; top: 0; z-index: 4; border-radius: 50%; border: 2px solid var(--text); background: rgba(255, 255, 255, 0.35); pointer-events: none; }
+.stage:not(.erasing) .eraser-cursor { display: none !important; }

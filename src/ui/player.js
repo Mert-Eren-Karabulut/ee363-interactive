@@ -1,6 +1,7 @@
 import { Viewer } from '../engine/viewer.js';
 import { Kit } from '../engine/kit.js';
 import { Pen } from '../engine/pen.js';
+import { LayerFader } from '../engine/fader.js';
 import { rich, tex } from '../engine/tex.js';
 import { cssGradient } from '../engine/colormap.js';
 import { fmt } from '../engine/math.js';
@@ -63,7 +64,9 @@ export function openPlayer(app, item, stepParam) {
   const viewer = new Viewer(stage, { theme: getTheme() });
   if (item.camera) viewer.setHome(item.camera);
   viewer.flyTo('home', 0);
-  const pen = new Pen(stage);
+  const pen = new Pen(stage, { onPencil: () => toolbar.classList.add('inking') });
+  const fader = new LayerFader(viewer);
+  window.__ee363 && (window.__ee363.viewer = viewer); // for automated screenshots
   const onTheme = (e) => viewer.setTheme(e.detail);
   window.addEventListener('themechange', onTheme);
 
@@ -77,17 +80,25 @@ export function openPlayer(app, item, stepParam) {
     stage.classList.toggle('no-labels');
     labelsBtn.classList.toggle('on', !stage.classList.contains('no-labels'));
   }, 'on');
+  const setTool = (t) => {
+    pen.setTool(t);
+    eraserBtn.classList.toggle('on', t === 'eraser');
+    inkTools.querySelectorAll('.swatch').forEach((sw) => sw.classList.toggle('on', t === 'pen' && sw.dataset.c === pen.color));
+  };
+  const eraserBtn = tb(icons.eraser, 'Eraser (touch a stroke to remove it)', () => setTool(pen.tool === 'eraser' ? 'pen' : 'eraser'));
   const inkTools = h('div', { class: 'tb-group ink-tools' },
-    ...INK_COLORS.map((c, i) => h('button', { class: 'swatch' + (i === 0 ? ' on' : ''), style: `--c:${c}`, title: 'Ink colour', onclick: (e) => {
-      pen.color = c; inkTools.querySelectorAll('.swatch').forEach((s) => s.classList.remove('on')); e.currentTarget.classList.add('on');
+    ...INK_COLORS.map((c, i) => h('button', { class: 'swatch' + (i === 0 ? ' on' : ''), style: `--c:${c}`, 'data-c': c, title: 'Ink colour', onclick: () => {
+      pen.color = c; setTool('pen');
     } })),
+    eraserBtn,
     tb(icons.undo, 'Undo stroke', () => pen.undo()),
-    tb(icons.trash, 'Clear ink', () => pen.clear()),
+    tb(icons.trash, 'Clear all ink', () => pen.clear()),
   );
-  const penBtn = tb(icons.pen, 'Write on the scene (Apple Pencil)', () => {
+  // Apple Pencil always writes. This button shows the ink tools and lets a finger/mouse write too.
+  const penBtn = tb(icons.pen, 'Ink: write on the scene (Apple Pencil always writes)', () => {
     pen.setEnabled(!pen.enabled);
     penBtn.classList.toggle('on', pen.enabled);
-    toolbar.classList.toggle('inking', pen.enabled);
+    toolbar.classList.toggle('inking', pen.enabled || pen.penSeen);
   });
   const focusBtn = tb(icons.panel, 'Presentation mode (hide side panel)', () => setFocus(!focus));
   const fsBtn = document.fullscreenEnabled || document.webkitFullscreenEnabled
@@ -204,10 +215,30 @@ export function openPlayer(app, item, stepParam) {
     return set ?? new Set(names);
   }
 
+  /** Opacity factor of every layer in step i: 0 hidden, DIM dimmed, 1 normal (see CONTENT_GUIDE). */
+  function targetsAt(i) {
+    const vis = visibleSet(i);
+    const s = steps[i] ?? {};
+    const DIM = item.dimOpacity ?? 0.2;
+    const dim = new Set(s.dim ?? []);
+    if (s.focus) {
+      const keep = new Set([...(s.focus ?? []), ...(s.keep ?? ['axes'])]);
+      for (const n of vis) if (!keep.has(n)) dim.add(n);
+    }
+    const t = new Map();
+    for (const name of Object.keys(layers)) {
+      if (name.startsWith('_')) { t.set(name, 1); continue; }
+      if (!vis.has(name)) { t.set(name, 0); continue; }
+      const st = s.style?.[name];
+      t.set(name, st?.opacity ?? (dim.has(name) ? DIM : 1));
+    }
+    return t;
+  }
+
   function applyStep(animate) {
-    const vis = visibleSet(stepIdx);
-    for (const [name, obj] of Object.entries(layers)) obj.visible = name.startsWith('_') || vis.has(name);
-    for (const el of legendBox.querySelectorAll('.legend[data-layer]')) el.style.display = layers[el.dataset.layer]?.visible ? '' : 'none';
+    const targets = targetsAt(stepIdx);
+    fader.apply(targets, animate && item.fade !== false);
+    for (const el of legendBox.querySelectorAll('.legend[data-layer]')) el.style.display = (targets.get(el.dataset.layer) ?? 0) > 0 ? '' : 'none';
     const s = steps[stepIdx];
     if (s?.onEnter) {
       try { s.onEnter({ layers, k: kit, p: P, viewer, animate }); } catch (e) { showError(e); }
@@ -291,6 +322,7 @@ export function openPlayer(app, item, stepParam) {
       layers[name] = o;
       viewer.root.add(o);
     }
+    fader.register(layers);
     applyStep(false);
     // legends
     legendBox.innerHTML = '';
@@ -301,7 +333,7 @@ export function openPlayer(app, item, stepParam) {
         h('div', { class: 'lg-ticks' }, h('span', { html: tex(fmt(L.range[0])) }), h('span', { html: tex(fmt(L.range[1])) })),
       ));
     }
-    for (const el of legendBox.querySelectorAll('.legend[data-layer]')) el.style.display = layers[el.dataset.layer]?.visible ? '' : 'none';
+    { const t = targetsAt(stepIdx); for (const el of legendBox.querySelectorAll('.legend[data-layer]')) el.style.display = (t.get(el.dataset.layer) ?? 0) > 0 ? '' : 'none'; }
     // live values
     if (item.results) {
       resultsBox.innerHTML = '';
@@ -345,6 +377,7 @@ export function openPlayer(app, item, stepParam) {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('themechange', onTheme);
       kit?.kill();
+      fader.dispose();
       pen.dispose();
       viewer.dispose();
     },

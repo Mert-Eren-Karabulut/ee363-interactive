@@ -17,7 +17,7 @@ export class Viewer {
     this.last = performance.now();
     this.time = 0;
 
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }));
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, stencil: true, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.localClippingEnabled = true;
@@ -160,12 +160,49 @@ export class Viewer {
       this.controls.target.lerpVectors(tw.t0, tw.t1, e);
       if (tw.u >= 1) this.camTween = null;
     }
+    this._occlusion(dt);
     for (const f of this.ticks) {
       try { f(dt, this.time); } catch (err) { console.error(err); this.ticks.delete(f); }
     }
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * Labels created with {occlude: true} are hidden while an opaque mesh is between them and the
+   * camera (CSS labels are otherwise always drawn on top). Throttled to ~8 checks per second.
+   */
+  _occlusion(dt) {
+    this._occT = (this._occT ?? 0) + dt;
+    if (this._occT < 0.12 && !this.camTween) return;
+    this._occT = 0;
+    const labels = [], occluders = [];
+    const visibleChain = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+    this.root.traverse((o) => {
+      if (o.isCSS2DObject && o.userData.occlude) labels.push(o);
+      else if (o.isMesh && !o.isLineSegments2 && !o.isLine2 && !o.userData.noOcclude) {
+        const m = o.material;
+        if (m && !Array.isArray(m) && m.colorWrite !== false && !m.transparent && (m.opacity ?? 1) > 0.95) occluders.push(o);
+      }
+    });
+    if (!labels.length) return;
+    const occ = occluders.filter(visibleChain);
+    const ray = this._ray ?? (this._ray = new THREE.Raycaster());
+    const cam = this.camera.position;
+    const p = new THREE.Vector3(), dir = new THREE.Vector3();
+    for (const L of labels) {
+      L.getWorldPosition(p);
+      dir.copy(p).sub(cam);
+      const dist = dir.length();
+      dir.normalize();
+      ray.set(cam, dir);
+      ray.far = dist - 0.02;
+      ray.camera = this.camera;
+      const ign = L.userData.ignore;
+      const hit = ray.intersectObjects(occ, false).find((h) => h.object !== ign);
+      L.element.style.visibility = hit ? 'hidden' : '';
+    }
   }
 
   dispose() {

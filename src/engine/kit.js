@@ -21,10 +21,13 @@
  *   k.shell({a, b, phi0, phi1, z0, z1}, mat)       cylindrical shell sector a≤r≤b (coax, washers, toroid cores)
  *   k.torus(R, r, mat), k.rect(origin, u, v, mat)  rectangle spanned by vectors u, v from origin
  *   k.disk(center, r, normal, mat)                 flat disk (e.g. the surface bounded by a loop)
+ *   k.section(obj, {remove:[{normal, point}], mode, cap})   cut a closed solid open with FILLED cut faces
+ *       mat also accepts {order: renderOrder, polygonOffset: n (push back to avoid z-fighting), depthTest}
  *   k.mesh(geometry, mat), k.material(mat)
  *       mat = {color, opacity, metal, rough, wireframe, side:'double'|'front'|'back', emissive, depthWrite, flat}
  *   k.charge(pos, q, {r, label})                   red (+) / blue (−) ball with sign
- *   k.label(pos, tex, {color, size, bg, plain, cls, offset:[dx,dy]})  KaTeX label (CSS overlay); offset in px, +x right, +y up
+ *   k.label(pos, tex, {color, size, bg, plain, cls, offset:[dx,dy], occlude, ignore})  KaTeX label (CSS overlay);
+ *       offset in px (+x right, +y up); occlude:true hides it while an opaque mesh is in front (ignore: a mesh to skip)
  *   k.axes({length, origin, negative, labels})
  *   k.unitVectors(pos, 'cart'|'cyl'|'sph', {length})
  *   k.surfacePlot(fn(x,y), {x:[a,b], y:[c,d], n:[nx,ny], zScale, z0, map, range, opacity, wire})
@@ -122,12 +125,15 @@ export class Kit {
       flatShading: !!o.flat,
       vertexColors: !!o.vertexColors,
     });
+    if (o.polygonOffset) { m.polygonOffset = true; m.polygonOffsetFactor = o.polygonOffset; m.polygonOffsetUnits = o.polygonOffset; }
+    if (o.depthTest === false) m.depthTest = false;
     return m;
   }
 
   mesh(geometry, mat = {}) {
     const m = new THREE.Mesh(geometry, mat.isMaterial ? mat : this.material(mat));
     if ((mat.opacity ?? 1) < 1) m.renderOrder = 2;
+    if (mat.order != null) m.renderOrder = mat.order;
     return m;
   }
 
@@ -373,10 +379,75 @@ export class Kit {
 
   charge(pos, q = 1, o = {}) {
     const r = o.r ?? 0.12;
-    const g = this.group(this.sphere(pos, r, { color: q >= 0 ? COLORS.pos : COLORS.neg, rough: 0.35 }));
-    g.add(this.label(toV(pos), q >= 0 ? '+' : '−', { plain: true, cls: 'sign', color: '#fff', bg: 'none' }));
+    const ball = this.sphere(pos, r, { color: q >= 0 ? COLORS.pos : COLORS.neg, rough: 0.35 });
+    const g = this.group(ball);
+    g.add(this.label(toV(pos), q >= 0 ? '+' : '−', { plain: true, cls: 'sign', color: '#fff', bg: 'none', occlude: o.occlude ?? true, ignore: ball }));
     if (o.label) g.add(this.label(toV(pos).add(V(0, 0, r * 1.9)), o.label, { color: o.labelColor }));
     return g;
+  }
+
+  /**
+   * Cut a solid open and show the cut faces FILLED (stencil caps), instead of a hollow shell.
+   *   k.section(obj, { remove: [{ normal:[1,0,0], point:[0,0,0] }, …], mode: 'union'|'intersection', cap: '#color' })
+   * Each entry removes the half-space the normal points into. With mode 'intersection' (default
+   * when there are several planes) only the region removed by ALL planes is cut away — e.g. two
+   * planes remove a wedge/quarter. Works for closed (watertight) meshes; returns obj.
+   */
+  section(obj, { remove = [], mode, cap } = {}) {
+    const planes = remove.map(({ normal, point = [0, 0, 0] }) => {
+      const n = toV(normal).normalize();
+      return new THREE.Plane(n.clone().negate(), n.dot(toV(point))); // keeps n·(p−point) ≤ 0
+    });
+    if (!planes.length) return obj;
+    const inter = (mode ?? (planes.length > 1 ? 'intersection' : 'union')) === 'intersection';
+    obj.updateMatrixWorld(true);
+    const meshes = [];
+    obj.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.userData.stencil) meshes.push(o); });
+    const box = new THREE.Box3().setFromObject(obj);
+    const bs = box.getBoundingSphere(new THREE.Sphere());
+    // stencil passes and caps all live in the transparent render list so their relative order
+    // (stencil → cap → clear) holds even when the layer is faded by a step
+    Kit._sectionOrder = Kit._sectionOrder ?? 1000;
+    for (const mesh of meshes) {
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) { m.clippingPlanes = planes; m.clipIntersection = inter; m.side = THREE.DoubleSide; m.needsUpdate = true; }
+      const capColor = cap ?? (mats[0].color ? '#' + mats[0].color.getHexString() : '#999');
+      planes.forEach((pl, i) => {
+        // stencil pass: back faces +1, front faces −1 (colour/depth off)
+        const order = (Kit._sectionOrder += 2);
+        const base = { transparent: true, depthWrite: false, depthTest: false, colorWrite: false, stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, clippingPlanes: planes, clipIntersection: inter };
+        const back = new THREE.MeshBasicMaterial({ ...base, side: THREE.BackSide, stencilFail: THREE.IncrementWrapStencilOp, stencilZFail: THREE.IncrementWrapStencilOp, stencilZPass: THREE.IncrementWrapStencilOp });
+        const front = new THREE.MeshBasicMaterial({ ...base, side: THREE.FrontSide, stencilFail: THREE.DecrementWrapStencilOp, stencilZFail: THREE.DecrementWrapStencilOp, stencilZPass: THREE.DecrementWrapStencilOp });
+        for (const sm of [back, front]) {
+          sm.userData.noFade = true;
+          const s = new THREE.Mesh(mesh.geometry, sm);
+          s.userData.stencil = true;
+          s.userData.noOcclude = true;
+          s.renderOrder = order;
+          mesh.add(s);
+        }
+        // cap: drawn on the plane wherever the stencil is non-zero, then the stencil is cleared
+        const others = planes.filter((_, j) => j !== i).map((q) => q.clone().negate());
+        const capMat = new THREE.MeshStandardMaterial({
+          color: capColor, roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide, transparent: true, depthWrite: true,
+          stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+          stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp,
+          clippingPlanes: inter ? others : [], clipIntersection: false,
+        });
+        const capMesh = new THREE.Mesh(new THREE.PlaneGeometry(bs.radius * 4, bs.radius * 4), capMat);
+        capMesh.userData.stencilCap = true;
+        const c = pl.projectPoint(bs.center, new THREE.Vector3());
+        capMesh.position.copy(c);
+        capMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), pl.normal);
+        capMesh.renderOrder = order + 0.5;
+        capMesh.onAfterRender = (renderer) => renderer.clearStencil();
+        // the cap lives in world space: attach to obj but undo obj's transform
+        const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert();
+        capMesh.applyMatrix4(inv);
+        obj.add(capMesh);
+      });
+    }
+    return obj;
   }
 
   // ───────────── labels & annotations ─────────────
@@ -394,6 +465,8 @@ export class Kit {
     if (o.bg === 'none') el.classList.add('nobg');
     const obj = new CSS2DObject(el);
     obj.position.copy(toV(pos));
+    if (o.occlude) obj.userData.occlude = true; // hide while behind an opaque mesh
+    if (o.ignore) obj.userData.ignore = o.ignore;
     return obj;
   }
 

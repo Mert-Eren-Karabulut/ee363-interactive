@@ -62,6 +62,41 @@ Steps reveal layers:
 
 Without steps a page is just a scene + text (fine for lectures with a single concept scene).
 
+### Emphasis per step (dim / focus / style) and fades
+
+Layers fade in when they appear and fade out when they are hidden (≈0.4 s). On top of the
+visible set, each step can change how strongly layers are drawn — **per step, not inherited**:
+
+* `focus: ['newThing', …]` — every other visible layer is dimmed to 20 % (except `axes` and the
+  layers in `keep: [...]`). Use it when a step introduces something that sits inside or behind
+  existing objects (a Gaussian surface inside a charge cloud, field lines inside a conductor).
+* `dim: ['conductors', …]` — dim only these layers.
+* `style: { conductors: { opacity: 0.35 } }` — any opacity factor (multiplies the built opacity).
+* Item-level `dimOpacity: 0.15` changes the dim level for a page; `fade: false` disables fades.
+
+### Making 3D read well (checklist for every step)
+
+Look at every step from the home view **and** from at least two other angles (the instructor will
+rotate the scene): `"#/example/6-16/3@60,15"` orbits 60° around z and 15° upward before the shot.
+
+* **Occlusion.** Nothing important may be hidden behind or inside something else in the step that
+  is about it. Either dim the container (`focus`/`dim`), cut it open (`k.section`), move the
+  camera (`view`), or hide what the step doesn't need.
+* **Solid bodies look solid.** Conductors, cores, magnets, dielectric blocks are opaque with real
+  volume. To show the inside, cut them with `k.section(obj, { remove: [{ normal, point }] })` —
+  the cut faces are drawn filled. Never use open half-surfaces (`thetaLength`/`phiLength` spheres,
+  open cylinders) for solids: they look hollow. `k.shell` sectors are closed solids already.
+* **Translucent only when it helps.** A translucent body is for "something inside matters but the
+  body still matters too". Keep opacity ≈ 0.25–0.4, and dim it further in steps about the inside.
+  Lines/arrows inside a translucent body should be thick and saturated.
+* **Labels.** CSS labels are drawn on top of everything; give labels that sit on or behind solids
+  `occlude: true` (charge signs do this by default). Labels must not overlap each other or the
+  toolbar at the top-left of the canvas.
+* **Coplanar surfaces** flicker (z-fighting): offset them slightly or use `polygonOffset: 1` on
+  the one behind. Transparent surfaces that overlap can use `order` (renderOrder) to fix sorting.
+* **Clutter.** Prefer fewer, thicker field lines; remove what the step doesn't talk about; keep
+  arrowheads proportionate to the scene.
+
 ### The kit `k`
 
 See the header of `src/engine/kit.js` for the full list: arrows, vector fields, traced field lines,
@@ -106,4 +141,5 @@ W=820 H=1180 OUT=shots/ch4p node scripts/shots.mjs "#/example/4-10/3"    # portr
 ```
 
 The script prints console errors and any scene error. Look at every step's screenshot: is the
-picture correct, uncluttered, and does it show what the step text says?
+picture correct, uncluttered, and does it show what the step text says? Add `@az,el` to a route
+for rotated views. `node scripts/sweep.mjs` visits every page and step and reports errors.
