@@ -463,7 +463,7 @@ export class Kit {
       el.innerHTML = `<span class="lbl-in" style="transform:translate(${o.offset[0]}px,${-o.offset[1]}px)">${inner}</span>`;
     } else el.innerHTML = inner;
     if (o.color) el.style.color = o.color;
-    if (o.size) el.style.fontSize = o.size + 'px';
+    if (o.size) el.style.fontSize = `calc(${o.size}px * var(--lbl-scale, 1))`;
     if (o.bg === 'none') el.classList.add('nobg');
     const obj = new CSS2DObject(el);
     obj.position.copy(toV(pos));

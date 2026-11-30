@@ -1,6 +1,6 @@
 import { chapters } from '../curriculum.js';
 import { lectures, examplesOfChapter } from '../content/index.js';
-import { h, gotoBox, themeButton } from './common.js';
+import { h, gotoBox, themeButton, settingsButton } from './common.js';
 
 export function renderHome(app) {
   const grid = h('div', { class: 'chapter-grid' });
@@ -23,7 +23,7 @@ export function renderHome(app) {
   }
   app.append(
     h('div', { class: 'home' },
-      h('div', { class: 'home-top' }, h('div', { class: 'grow' }), themeButton()),
+      h('div', { class: 'home-top' }, h('div', { class: 'grow' }), settingsButton(), themeButton()),
       h('header', { class: 'hero' },
         h('div', { class: 'hero-kicker' }, 'EE 363'),
         h('h1', {}, 'Electromagnetic Field Theory'),

@@ -188,7 +188,8 @@ export function openPlayer(app, item, stepParam) {
   // steps UI
   steps.forEach((s, i) => {
     const li = h('li', { class: 'step', onclick: () => goStep(i, true) },
-      h('div', { class: 'step-title' }, h('span', { class: 'step-n' }, String(i + 1)), h('span', { html: rich(s.title).replace(/^<p>|<\/p>$/g, '') })),
+      h('div', { class: 'step-title' }, h('span', { class: 'step-n' }, String(i + 1)), h('span', { html: rich(s.title).replace(/^<p>|<\/p>$/g, '') }),
+        s.extra ? h('span', { class: 'extra-tag', title: 'This step is not in the lecture slides (added from the textbook)' }, 'beyond the slides') : null),
       h('div', { class: 'step-body' }, s.text ? h('div', { class: 'rich', html: rich(s.text) }) : null, s.math ? h('div', { class: 'step-math', html: tex(s.math, true) }) : null),
     );
     stepsBox.append(li);

@@ -2,6 +2,7 @@ import { icons } from './icons.js';
 import { search, displayName, routeOf } from '../content/index.js';
 import { sectionById } from '../curriculum.js';
 import { getTheme, setTheme } from '../theme.js';
+import { getSettings, setSetting, resetSettings } from '../settings.js';
 
 export const h = (tag, attrs = {}, ...children) => {
   const el = document.createElement(tag);
@@ -59,6 +60,32 @@ export function gotoBox({ big = false } = {}) {
   return wrap;
 }
 
+/** ⚙ display settings: text size in the 3D scene and in the side panel. */
+export function settingsButton() {
+  const wrap = h('div', { class: 'settings' });
+  const btn = h('button', { class: 'icon-btn', title: 'Display settings', 'aria-label': 'Display settings', html: icons.gear });
+  const pop = h('div', { class: 'settings-pop' });
+  const row = (key, name) => {
+    const val = h('span', { class: 'set-val' });
+    const paint = () => (val.textContent = Math.round(getSettings()[key] * 100) + '%');
+    paint();
+    const step = (d) => { setSetting(key, getSettings()[key] + d); paint(); };
+    return h('div', { class: 'set-row' },
+      h('span', { class: 'set-name' }, name),
+      h('button', { class: 'icon-btn', 'aria-label': `Smaller ${name}`, onclick: () => step(-0.1) }, 'A−'),
+      val,
+      h('button', { class: 'icon-btn', 'aria-label': `Larger ${name}`, onclick: () => step(0.1) }, 'A+'),
+    );
+  };
+  const rows = [row('label', 'Scene labels'), row('panel', 'Side panel text')];
+  pop.append(...rows, h('button', { class: 'btn ghost', onclick: () => { resetSettings(); wrap.replaceWith(settingsButton()); } }, 'Reset to default'));
+  btn.onclick = (e) => { e.stopPropagation(); wrap.classList.toggle('open'); };
+  pop.onclick = (e) => e.stopPropagation();
+  document.addEventListener('click', () => wrap.classList.remove('open'));
+  wrap.append(btn, pop);
+  return wrap;
+}
+
 export function topbar(crumbs = [], right = []) {
   return h('header', { class: 'topbar' },
     h('a', { class: 'icon-btn', href: '#/', title: 'Home', 'aria-label': 'Home', html: icons.home }),
@@ -66,6 +93,7 @@ export function topbar(crumbs = [], right = []) {
     h('div', { class: 'grow' }),
     gotoBox(),
     ...right,
+    settingsButton(),
     themeButton(),
   );
 }

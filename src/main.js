@@ -5,6 +5,7 @@ import { renderChapter } from './ui/chapter.js';
 import { openPlayer } from './ui/player.js';
 import { lectures, examples, courseOrder, routeOf } from './content/index.js';
 import { getTheme } from './theme.js';
+import { applySettings } from './settings.js';
 
 const app = document.getElementById('app');
 let current = null; // active view with optional dispose()
@@ -14,6 +15,7 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 document.documentElement.dataset.theme = getTheme();
+applySettings();
 
 function route() {
   const hash = location.hash || '#/';
