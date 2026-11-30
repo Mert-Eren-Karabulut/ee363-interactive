@@ -37,8 +37,9 @@ export default {
 
 The colour map is $w_m$ in a plane through the axis of a finite solenoid, computed from its field. The live values integrate it to get $L=2W_m/I^2$.`,
   keyEquations: [
-    { tex: 'W_m=\\tfrac12\\int_{V\'}\\mathbf{A}\\cdot\\mathbf{J}\\,dv\'\\quad(\\mathrm{J})', note: '$V\'$: volume where $\\mathbf{J}$ exists (may be extended to all space)' },
-    { tex: 'W_m=\\tfrac12\\int_{V\'}\\mathbf{H}\\cdot\\mathbf{B}\\,dv\'=\\tfrac12\\int_{V\'}\\frac{B^2}{\\mu}dv\'=\\tfrac12\\int_{V\'}\\mu H^2dv\'' },
+    { tex: 'W_m=\\tfrac12\\int_{V\'}\\mathbf{A}\\cdot\\mathbf{J}\\,dv\'\\quad(\\mathrm{J})', note: '$V\'$: volume of the loop or linear medium in which $\\mathbf{J}$ exists' },
+    { tex: 'W_m=\\tfrac12\\int_{V\'}\\mathbf{H}\\cdot\\mathbf{B}\\,dv\'\\quad(\\mathrm{J})' },
+    { tex: 'W_m=\\tfrac12\\int_{V\'}\\frac{B^2}{\\mu}dv\'\\quad(\\mathrm{J})\\qquad W_m=\\tfrac12\\int_{V\'}\\mu H^2dv\'\\quad(\\mathrm{J})' },
     { tex: 'w_m=\\tfrac12\\mathbf{H}\\cdot\\mathbf{B}=\\frac{B^2}{2\\mu}=\\tfrac12\\mu H^2\\quad(\\mathrm{J/m^3})', note: 'magnetic energy density' },
     { tex: 'L=\\frac{2W_m}{I^2}\\quad(\\mathrm{H})', note: 'inductance from stored energy' },
   ],
@@ -89,9 +90,14 @@ The colour map is $w_m$ in a plane through the axis of a finite solenoid, comput
   steps: [
     {
       title: 'From loops to a current distribution',
-      text: 'Split the current into many filaments $\\Delta I_k$, each with cross-section $\\Delta a_k\'$ and closed path $C_k$. The flux linking filament $k$ is $\\Phi_k=\\int_{S_k}\\mathbf{B}\\cdot\\mathbf{a}_nds_k\'=\\oint_{C_k}\\mathbf{A}\\cdot d\\boldsymbol{\\ell}_k\'$, and $\\Delta I_k\\,d\\boldsymbol{\\ell}_k\'=\\mathbf{J}\\,\\Delta v_k\'$:',
-      math: 'W_m=\\frac12\\sum_k\\Delta I_k\\oint_{C_k}\\mathbf{A}\\cdot d\\boldsymbol{\\ell}_k\'\\;\\to\\;W_m=\\frac12\\int_{V\'}\\mathbf{A}\\cdot\\mathbf{J}\\,dv\'',
+      text: 'The equation $W_m=\\tfrac12\\sum_{k=1}^NI_k\\Phi_k$ can be generalized to a continuous distribution of current within a volume. A single current loop can be considered as a large number $N$ of contiguous filamentary current elements with closed paths $C_k$, each with a current $\\Delta I_k$ flowing in an infinitesimal cross-sectional area $\\Delta a_k\'$ and linking with magnetic flux $\\Phi_k$:',
+      math: '\\Phi_k=\\int_{S_k}\\mathbf{B}\\cdot\\mathbf{a}_n\\,ds_k\'=\\oint_{C_k}\\mathbf{A}\\cdot d\\boldsymbol{\\ell}_k\'',
       show: ['coil', 'current', 'lines'],
+    },
+    {
+      title: 'Energy in terms of $\\mathbf{A}$ and $\\mathbf{J}$',
+      text: 'Substitute $\\Phi_k$ into the sum and use $\\Delta I_k\\,d\\boldsymbol{\\ell}_k\'=J(\\Delta a_k\')\\,d\\ell_k\'=\\mathbf{J}\\,\\Delta v_k\'$. As $N\\to\\infty$, $\\Delta v_k\'$ becomes $dv\'$ ($V\'$: volume of the loop or linear medium in which $\\mathbf{J}$ exists):',
+      math: '\\begin{aligned}W_m&=\\frac12\\sum_{k=1}^N\\Delta I_k\\oint_{C_k}\\mathbf{A}\\cdot d\\boldsymbol{\\ell}_k\'\\\\ \\to\\ W_m&=\\frac12\\int_{V\'}\\mathbf{A}\\cdot\\mathbf{J}\\,dv\'\\quad(\\mathrm{J})\\end{aligned}',
     },
     {
       title: 'Into field quantities',

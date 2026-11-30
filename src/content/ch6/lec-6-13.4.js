@@ -102,6 +102,7 @@ Coil $C_2$ (radius 0.45 m) sits on the axis of $C_1$ (radius 1 m), at distance $
     },
     {
       title: 'Towards maximum mutual inductance',
+      extra: true,
       text: 'The torque turns $C_2$ toward $\\phi=0$, where $L_{12}$ is largest (the fields aid, $\\mathbf{m}_2$ along the field of $C_1$); at $\\phi=0$ and $180^\\circ$ the slope and the torque vanish. Likewise the force pulls $C_2$ toward the region of larger $L_{12}$ — compare Example 6-24.',
       show: ['axes', 'coil1', 'coil2', 'lines', 'ft', 'plot'],
       view: 'home',

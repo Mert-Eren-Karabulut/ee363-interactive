@@ -71,6 +71,12 @@ Determine the capacitance.`,
       k.label([hx * 0.1, -hy, d + t + 0.3], '\\text{1: conductor}', { color: '#555', size: 14 }),
       k.label([hx * 0.1, -hy, d - 0.2], '\\text{2: dielectric}', { color: '#1c7c63', size: 14 }),
     );
+    // boundary condition at the lower conductor: conductor is again medium 1, a_n2 = −a_y (into the lower plate)
+    const bc2 = k.group(
+      k.arrow([hx * 0.6, -hy, -t], [0, 0, -0.5], { color: COLORS.normal, head: 0.1, shaft: 0.014, label: '\\mathbf{a}_{n2}=-\\mathbf{a}_y', labelOffset: [34, 0] }),
+      k.label([hx * 0.1, -hy, -t - 0.3], '\\text{1: conductor}', { color: '#555', size: 14 }),
+      k.label([hx * 0.1, -hy, 0.2], '\\text{2: dielectric}', { color: '#1c7c63', size: 14 }),
+    );
 
     // integration path from the −Q plate (y = 0) to the +Q plate (y = d)
     const x0 = -hx * 0.42;
@@ -85,7 +91,7 @@ Determine the capacitance.`,
     const L = hx + 0.9;
     return {
       axes: axesCustom(k, [[[1, 0, 0], 'x', COLORS.ax.x, L], [[0, 0, 1], 'y', COLORS.ax.y, d + 0.9], [[0, -1, 0], 'z', COLORS.ax.z, hy + 0.7]], { origin: [-hx - 0.55, -hy + 0.2, 0] }),
-      plates, top: upper, dims, fringe, charges, field, bc, path,
+      plates, top: upper, dims, fringe, charges, field, bc, bc2, path,
     };
   },
 
@@ -102,17 +108,25 @@ Determine the capacitance.`,
       show: ['axes', 'plates', 'top', 'dims', 'charges'],
     },
     {
-      title: 'Find $\\mathbf{E}$ from the boundary condition',
-      text: 'Upper plate: medium 1 is the conductor ($\\mathbf{D}_1=0$), medium 2 the dielectric; $\\mathbf{a}_{n2}$ is the outward normal from medium 2, i.e. $\\mathbf{a}_y$. (At the lower plate $\\mathbf{a}_{n2}=-\\mathbf{a}_y$ and $\\rho_s\\to-\\rho_s$: same result.)',
-      math: '\\begin{aligned}\\mathbf{a}_{n2}\\cdot(\\mathbf{D}_1-\\mathbf{D}_2)&=\\rho_s\\\\ -\\mathbf{a}_y\\cdot\\mathbf{D}_2&=\\rho_s\\\\ \\mathbf{E}=\\frac{\\mathbf{D}_2}{\\epsilon}&=-\\mathbf{a}_y\\frac{\\rho_s}{\\epsilon}=-\\mathbf{a}_y\\frac{Q}{\\epsilon S}\\end{aligned}',
+      title: '$\\mathbf{E}$ from the B.C.: (1) upper conductor',
+      text: 'Medium 1 is the conductor ($\\mathbf{D}_1=0$), medium 2 the dielectric; $\\mathbf{a}_{n2}$ is the outward normal from medium 2, i.e. $\\mathbf{a}_{n2}=\\mathbf{a}_y$.',
+      math: '\\begin{aligned}\\mathbf{a}_{n2}\\cdot(\\mathbf{D}_1-\\mathbf{D}_2)&=\\rho_s,\\quad \\mathbf{D}_1=0\\\\ -\\mathbf{a}_y\\cdot\\mathbf{D}_2&=\\rho_s\\;\\Rightarrow\\;\\mathbf{E}_2=-\\mathbf{a}_y\\frac{\\rho_s}{\\epsilon}\\\\ \\mathbf{E}&=-\\mathbf{a}_y\\frac{\\rho_s}{\\epsilon}=-\\mathbf{a}_y\\frac{Q}{\\epsilon S}\\end{aligned}',
       add: ['field', 'bc'],
+      style: { top: { opacity: 0.4 } },
+    },
+    {
+      title: '(2) Lower conductor: the same $\\mathbf{E}$',
+      text: 'The conductor is again medium 1 and the dielectric medium 2, now with $\\mathbf{a}_{n2}=-\\mathbf{a}_y$ (into the lower plate) and surface charge $-\\rho_s$. This gives the same field.',
+      math: '\\begin{aligned}-\\mathbf{a}_y\\cdot(\\mathbf{D}_1-\\mathbf{D}_2)&=-\\rho_s\\\\ \\mathbf{a}_y\\cdot\\mathbf{D}_2&=-\\rho_s\\;\\Rightarrow\\;\\mathbf{E}_2=-\\mathbf{a}_y\\frac{\\rho_s}{\\epsilon}\\end{aligned}',
+      hide: ['bc'],
+      add: ['bc2'],
       style: { top: { opacity: 0.4 } },
     },
     {
       title: 'Potential difference $V_{12}$',
       text: 'Integrate from the conductor carrying $-Q$ ($y=0$) to the one carrying $+Q$ ($y=d$). $\\mathbf{E}$ is constant in the dielectric.',
       math: '\\begin{aligned}V_{12}&=-\\int_{y=0}^{y=d}\\Big(-\\mathbf{a}_y\\frac{Q}{\\epsilon S}\\Big)\\cdot(\\mathbf{a}_y\\,dy)\\\\&=\\frac{Q}{\\epsilon S}\\,d\\end{aligned}',
-      hide: ['bc'],
+      hide: ['bc2'],
       add: ['path'],
       dim: ['charges'],
       style: { top: { opacity: 0.4 } },

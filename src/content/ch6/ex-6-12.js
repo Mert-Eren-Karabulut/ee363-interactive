@@ -9,9 +9,9 @@ export default {
   section: '6-10',
   title: 'Refraction of H at a magnetic interface',
   source: 'slides',
-  statement: `Two magnetic media with permeabilities $\\mu_1$ and $\\mu_2$ have a common plane boundary. The magnetic field intensity in medium 1 at the point $P_1$ has a magnitude $H_1$ and makes an angle $\\alpha_1$ with the normal.
+  statement: `Two magnetic media with permeabilities $\\mu_1$ and $\\mu_2$ have a common boundary (Fig. 6-20). The magnetic field intensity in medium 1 at the point $P_1$ has a magnitude $H_1$ and makes an angle $\\alpha_1$ with the normal.
 
-Determine the magnitude and the direction of the magnetic field intensity at the point $P_2$ in medium 2, just across the boundary.`,
+Determine the magnitude and the direction of the magnetic field intensity at point $P_2$ in medium 2 ($P_2$ is just across the boundary from $P_1$).`,
   params: [
     muParam('m1', '\\mu_{r1}', 1),
     muParam('m2', '\\mu_{r2}', 3),
@@ -42,15 +42,15 @@ Determine the magnitude and the direction of the magnetic field intensity at the
     },
     {
       title: 'Normal component of B is continuous',
-      text: 'From $B_{1n}=B_{2n}$ with $\\mathbf{B}=\\mu\\mathbf{H}$ (Eq. 6-108):',
-      math: '\\mu_2H_2\\cos\\alpha_2=\\mu_1H_1\\cos\\alpha_1\\qquad(1)',
+      text: 'From $B_{1n}=B_{2n}$ with $\\mathbf{B}=\\mu\\mathbf{H}$, and $H_{1n}=H_1\\cos\\alpha_1$, $H_{2n}=H_2\\cos\\alpha_2$:',
+      math: '\\begin{aligned}&\\mu_1H_{1n}=\\mu_2H_{2n}\\\\ \\Rightarrow\\ &\\mu_1H_1\\cos\\alpha_1=\\mu_2H_2\\cos\\alpha_2\\qquad(1)\\end{aligned}',
       add: ['Bn', 'Hn'],
       dim: ['angles'],
     },
     {
       title: 'Tangential component of H is continuous',
-      text: 'Neither medium is a perfect conductor, so there is no surface current and $H_{1t}=H_{2t}$:',
-      math: 'H_2\\sin\\alpha_2=H_1\\sin\\alpha_1\\qquad(2)',
+      text: 'Neither medium is a perfect conductor, so there is no surface current, and $H_{1t}=H_1\\sin\\alpha_1$, $H_{2t}=H_2\\sin\\alpha_2$:',
+      math: '\\begin{aligned}&H_{1t}=H_{2t}\\\\ \\Rightarrow\\ &H_1\\sin\\alpha_1=H_2\\sin\\alpha_2\\qquad(2)\\end{aligned}',
       hide: ['Bn', 'Hn'],
       add: ['Ht'],
       dim: ['angles'],
@@ -64,17 +64,19 @@ Determine the magnitude and the direction of the magnetic field intensity at the
     {
       title: 'Magnitude of $\\mathbf{H}_2$',
       text: 'Use $H_{2t}=H_1\\sin\\alpha_1$ from (2) and $H_{2n}=(\\mu_1/\\mu_2)H_1\\cos\\alpha_1$ from (1):',
-      math: 'H_2=\\sqrt{H_{2t}^2+H_{2n}^2}=H_1\\Big[\\sin^2\\alpha_1+\\Big(\\frac{\\mu_1}{\\mu_2}\\cos\\alpha_1\\Big)^2\\Big]^{1/2}',
+      math: '|\\mathbf{H}_2|=\\sqrt{H_{2t}^2+H_{2n}^2}=H_1\\Big[\\sin^2\\alpha_1+\\Big(\\frac{\\mu_1}{\\mu_2}\\cos\\alpha_1\\Big)^2\\Big]^{1/2}',
       add: ['Ht', 'Hn'],
     },
     {
       title: 'Field lines across the boundary',
+      extra: true,
       text: 'The **B** lines bend at the interface; each line carries the same normal flux on both sides. The equations are the same as for $\\mathbf{E}$ at a dielectric boundary, with $\\mu$ in place of $\\epsilon$.',
       show: ['axes', 'media', 'normal', 'Blines', 'H', 'angles'],
       view: 'home',
     },
     {
       title: 'Iron and air',
+      extra: true,
       text: 'Medium 1 air, medium 2 iron ($\\mu_2\\gg\\mu_1$, drag $\\mu_{r2}$ up): $\\alpha_2\\to90^\\circ$ for any $\\alpha_1$ not close to zero — the field in the iron runs almost parallel to the interface. Medium 1 iron, medium 2 air: $\\alpha_2\\approx0$ — flux leaves the iron almost normal to its surface.',
     },
   ],

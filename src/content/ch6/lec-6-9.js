@@ -71,14 +71,15 @@ export default {
 
 Ferromagnetic materials are made of magnetized **domains**; their $B$–$H$ relation is nonlinear and shows **hysteresis**.`,
   keyEquations: [
-    { tex: '\\mu_r=1+\\chi_m', note: 'dia: $\\chi_m\\approx-10^{-5}$ (Cu, Ge, Ag, Au); para: $\\chi_m\\approx10^{-5}$ (Al, Mg, Ti, W)' },
-    { tex: 'B_r', note: 'residual (remanent) flux density at $H=0$' },
-    { tex: 'H_c', note: 'coercive field intensity: $H$ needed to bring $B$ back to zero' },
-    { tex: 'w_h=\\oint H\\,dB', note: 'loop area = hysteresis loss per unit volume per cycle (J/m³)' },
+    { tex: '\\text{(1) diamagnetic: }\\mu_r\\lesssim1', note: '$\\chi_m$ a very small negative number; Cu, Ge, Ag, Au: $\\chi_m\\cong-10^{-5}$ (orbital motion of electrons)' },
+    { tex: '\\text{(2) paramagnetic: }\\mu_r\\gtrsim1', note: '$\\chi_m$ a very small positive number; Al, Mg, Ti, W: $\\chi_m\\cong10^{-5}$ (spinning electrons)' },
+    { tex: '\\text{(3) ferromagnetic: }\\mu_r\\gg1', note: '$\\chi_m$ a large positive number; Co, Ni, Fe: magnetized domains' },
+    { tex: 'B_r,\\qquad H_c', note: 'hysteresis loop: residual (permanent) flux density $B_r$; coercive field intensity $H_c$' },
+    { tex: 'H_c^{\\text{hard}}\\gtrsim10^5\\ \\mathrm{A/m},\\qquad H_c^{\\text{soft}}\\lesssim50\\ \\mathrm{A/m}', note: 'loop area = energy loss per unit volume per cycle' },
   ],
   params: [
-    { id: 'Ha', label: 'H_{\\text{applied}}', min: 0, max: 1, step: 0.01, value: 0, hint: 'domain picture (steps 3–4)' },
-    { id: 'mat', type: 'select', title: 'Material (steps 5–6)', options: [{ value: 'soft', label: 'Soft ferromagnetic' }, { value: 'hard', label: 'Hard ferromagnetic' }], value: 'soft' },
+    { id: 'Ha', label: 'H_{\\text{applied}}', min: 0, max: 1, step: 0.01, value: 0, hint: 'domain picture (steps 4–5)' },
+    { id: 'mat', type: 'select', title: 'Material (steps 6–7)', options: [{ value: 'soft', label: 'Soft ferromagnetic' }, { value: 'hard', label: 'Hard ferromagnetic' }], value: 'soft' },
     { id: 'hm', label: 'H_{max}/H_{ax}', min: 0.3, max: 1, step: 0.01, value: 0.9, hint: 'loop amplitude' },
   ],
   camera: { position: [0, -7.2, 0], target: [0, 0, 0] },
@@ -87,9 +88,9 @@ Ferromagnetic materials are made of magnetized **domains**; their $B$–$H$ rela
     // ── three classes ──
     const cls = k.group();
     const cases = [
-      { x: -2.1, m: -0.18, name: '\\text{diamagnetic}', mu: '\\mu_r\\lesssim1', ex: '\\text{Cu, Ag, Au}', col: '#a5d8ff' },
+      { x: -2.1, m: -0.18, name: '\\text{diamagnetic}', mu: '\\mu_r\\lesssim1', ex: '\\text{Cu, Ge, Ag, Au}', col: '#a5d8ff' },
       { x: 0, m: 0.18, name: '\\text{paramagnetic}', mu: '\\mu_r\\gtrsim1', ex: '\\text{Al, Mg, Ti, W}', col: '#d0bfff' },
-      { x: 2.1, m: 1.0, name: '\\text{ferromagnetic}', mu: '\\mu_r\\gg1', ex: '\\text{Fe, Co, Ni}', col: '#bcaaa4' },
+      { x: 2.1, m: 1.0, name: '\\text{ferromagnetic}', mu: '\\mu_r\\gg1', ex: '\\text{Co, Ni, Fe}', col: '#bcaaa4' },
     ];
     for (const c of cases) {
       cls.add(k.sphere([c.x, 0, 0], 0.45, { color: c.col }));
@@ -199,36 +200,50 @@ Ferromagnetic materials are made of magnetized **domains**; their $B$–$H$ rela
 
   steps: [
     {
-      title: 'Three kinds of magnetic material',
-      text: 'In an applied field $\\mathbf{B}_0$ a material acquires a magnetization $\\mathbf{M}$ (arrows below each sphere, not to scale): slightly *against* $\\mathbf{B}_0$ (dia), slightly *along* it (para), or strongly along it (ferro).',
+      title: 'Three types of magnetic material',
+      text: 'Classified by $\\mu_r=1+\\chi_m$: $\\chi_m$ is a very small negative number (dia), a very small positive number (para) or a large positive number (ferro). In an applied field $\\mathbf{B}_0$ a material acquires a magnetization $\\mathbf{M}$ (arrows below each sphere, not to scale): slightly *against* $\\mathbf{B}_0$ (dia), slightly *along* it (para), or strongly along it (ferro).',
+      math: '\\begin{aligned}&\\text{(1) Diamagnetic:}&&\\mu_r\\lesssim1\\\\ &\\text{(2) Paramagnetic:}&&\\mu_r\\gtrsim1\\\\ &\\text{(3) Ferromagnetic:}&&\\mu_r\\gg1\\end{aligned}',
       show: ['cls'],
     },
     {
-      title: 'Diamagnetism and paramagnetism',
-      text: '**Diamagnetism** comes from the orbital motion of the electrons. The applied field perturbs the orbits and, by Lenz’s law, induces a moment that *opposes* it. It exists in all materials but is weak, and disappears when the field is removed.\n\n**Paramagnetism** comes mainly from the spin magnetic moments of the electrons, which the field tends to align, against thermal agitation (so it is temperature dependent).',
+      title: '(1) Diamagnetism',
+      text: 'Arises from the **orbital motion** of the electrons within an atom. It is present in all materials, but it is weak in most materials to be of any practical importance. Examples: copper, germanium, silver, gold. (The applied field perturbs the orbits and, by Lenz’s law, induces a moment that *opposes* it.)',
+      math: '\\text{Cu, Ge, Ag, Au}\\;\\Rightarrow\\;\\chi_m\\cong-10^{-5}',
     },
     {
-      title: 'Ferromagnetism: magnetized domains',
-      text: 'Fe, Co, Ni consist of small domains (microns to ~1 mm, $10^{15}$–$10^{16}$ atoms) that are fully magnetized even without an applied field. Between domains is a domain wall about 100 atoms thick. With random orientations the specimen has no net magnetization (Fig. 6-16).',
+      title: '(2) Paramagnetism',
+      text: 'Arises mainly from the magnetic dipole moments of the **spinning electrons**: the applied field intensity aligns them and induces a magnetization along the field (against thermal agitation). Examples: aluminum, magnesium, titanium, tungsten.',
+      math: '\\text{Al, Mg, Ti, W}\\;\\Rightarrow\\;\\chi_m\\cong10^{-5}',
+    },
+    {
+      title: '(3) Ferromagnetism: magnetized domains',
+      text: 'A ferromagnetic material (cobalt, nickel, iron) is composed of many small **domains** that are fully magnetized in the absence of an applied magnetic field. Between adjacent domains there is a transition region about 100 atoms thick called a **domain wall**. With random orientations the specimen has no net magnetization (Fig. 6-16).',
       show: ['dom'],
     },
     {
       title: 'Applying $\\mathbf{H}$: walls move, then domains rotate',
+      extra: true,
       text: 'Drag $H_{\\text{applied}}$. Weak fields: the walls move so that the domains aligned with $\\mathbf{H}$ grow (reversible). Stronger fields: wall motion becomes irreversible, and the domains rotate toward $\\mathbf{H}$ until saturation.',
     },
     {
-      title: 'Hysteresis loop (Fig. 6-17)',
-      text: 'Dashed: the **normal magnetization curve** $OP_1P_2P_3$. When $H$ is reduced from $P_3$ to zero, $B$ does not return to zero: the **residual (remanent) flux density** $B_r$ remains. To make $B=0$ we need the **coercive field intensity** $-H_c$. The orange point follows one cycle ($B$ lags behind $H$).',
+      title: 'Hysteresis loops (Fig. 6-17)',
+      text: 'Dashed: the **normal magnetization curve** $OP_1P_2P_3$. When $H$ is reduced from $P_3$ to zero, $B$ does not return to zero: the **residual (permanent) flux density** $B_r$ remains. To make $B=0$ we need the **coercive field intensity** $-H_c$. *Hysteresis* means “to lag”: the orange point follows one cycle, $B$ lags behind $H$.',
       show: ['loop'],
     },
     {
       title: 'Soft and hard materials',
-      text: 'Switch the material. **Soft** (tall, narrow loop, small area, $H_c\\lesssim50$ A/m): generators, motors, transformers. **Hard** (short, fat loop, $H_c\\gtrsim10^5$ A/m): permanent magnets. The loop area is the energy lost as heat per unit volume per cycle.',
+      text: 'The **area of the hysteresis loop** corresponds to the energy loss (heat) per unit volume per cycle, from the friction during domain-wall motion and domain rotation. Switch the material. **Soft** materials: tall, narrow loops with small areas — electric generators, motors, transformers; $H_c$ usually 50 A/m or less. **Hard** materials (good permanent magnets): short, fat loops; $H_c$ can be $10^5$ A/m or more.',
       math: 'w_h=\\oint H\\,dB\\quad(\\mathrm{J/m^3\\ per\\ cycle})',
     },
     {
-      title: 'Curie temperature, antiferro- and ferrimagnetism',
-      text: 'Above the **Curie temperature** a ferromagnet becomes paramagnetic (iron: 770 °C). In **antiferromagnetic** materials (Cr, Mn) neighbouring spins are antiparallel and cancel. In **ferrimagnetic** ones they are antiparallel but unequal. **Ferrites** are ferrimagnetic ceramics with very low conductivity, hence low eddy-current loss at high frequency: FM-antenna cores, high-frequency transformers, memory cores.',
+      title: 'Curie temperature and ferrites',
+      text: '**Curie temperature**: a critical temperature above which a ferromagnetic material behaves like a paramagnetic material (for iron, 770 °C). **Ferrites** (a subgroup of ferromagnetic materials): ceramic-like compounds with very low conductivities, limiting eddy-current losses at high frequencies — cores for FM antennas, high-frequency transformers, computer magnetic cores, magnetic-disk memory devices.',
+      show: ['cls'],
+    },
+    {
+      title: 'Antiferro- and ferrimagnetism (Fig. 6-18)',
+      extra: true,
+      text: 'In **antiferromagnetic** materials (Cr, Mn) neighbouring spins are antiparallel and cancel. In **ferrimagnetic** ones they are antiparallel but unequal; ferrites are ferrimagnetic.',
       show: ['spins'],
     },
   ],

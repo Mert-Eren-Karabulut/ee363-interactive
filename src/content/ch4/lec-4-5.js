@@ -24,7 +24,7 @@ Pick a product solution: if it oscillates in one direction it must be hyperbolic
     { tex: 'V(x,y,z)=X(x)Y(y)Z(z)', note: 'product solution (4-82)' },
     { tex: '\\frac{1}{X}\\frac{d^2X}{dx^2}+\\frac{1}{Y}\\frac{d^2Y}{dy^2}+\\frac{1}{Z}\\frac{d^2Z}{dz^2}=0', note: 'each term depends on one variable only, so each is a constant (4-83)' },
     { tex: '\\frac{d^2X}{dx^2}+k_x^2X=0,\\ \\ \\dots\\qquad k_x^2+k_y^2+k_z^2=0', note: 'separation constants (4-86–4-89)' },
-    { tex: '\\begin{array}{c|c|l}k_x^2&k_x&X(x)\\\\\\hline 0&0&A_0x+B_0\\\\ +&k&A_1\\sin kx+B_1\\cos kx\\\\ -&jk&A_2\\sinh kx+B_2\\cosh kx\\ \\ (C_2e^{kx}+D_2e^{-kx})\\end{array}', note: 'Table 4-1' },
+    { tex: '\\begin{array}{c|c|l}k_x^2&k_x&X(x)\\ \\ (\\text{exponential form})\\\\\\hline 0&0&A_0x+B_0\\\\ +&k&A_1\\sin kx+B_1\\cos kx\\\\ &&\\quad(C_1e^{jkx}+D_1e^{-jkx})\\\\ -&jk&A_2\\sinh kx+B_2\\cosh kx\\\\ &&\\quad(C_2e^{kx}+D_2e^{-kx})\\end{array}', note: 'Table 4-1: possible solutions of $X\'\'(x)+k_x^2X(x)=0$; $e^{\\pm jkx}=\\cos kx\\pm j\\sin kx$, $e^{\\pm kx}=\\cosh kx\\pm\\sinh kx$' },
   ],
   params: [
     { id: 'type', type: 'select', title: 'Product solution $X(x)Y(y)$', value: 'sinsinh', options: [
@@ -103,13 +103,13 @@ Pick a product solution: if it oscillates in one direction it must be hyperbolic
       math: 'k_x^2+k_y^2+k_z^2=0',
     },
     {
-      title: 'Table 4-1',
-      text: '$k_x=0$: straight line. $k_x$ real: $\\sin kx$, $\\cos kx$ (period $2\\pi/k$). $k_x=jk$: $\\sin jkx=j\\sinh kx$, $\\cos jkx=\\cosh kx$ — or the exponentials $e^{\\pm kx}$.',
-      math: 'X(x)=\\begin{cases}A_0x+B_0\\\\A_1\\sin kx+B_1\\cos kx\\\\A_2\\sinh kx+B_2\\cosh kx\\end{cases}',
+      title: 'Table 4-1: possible solutions of $X\'\'+k_x^2X=0$',
+      text: '$k_x=0$: straight line. $k_x$ real: $\\sin kx$, $\\cos kx$ (period $2\\pi/k$). $k_x=jk$: $\\sinh kx$, $\\cosh kx$. The exponential forms are related by $e^{\\pm jkx}=\\cos kx\\pm j\\sin kx$, $\\cos kx=\\frac12(e^{jkx}+e^{-jkx})$, $\\sin kx=\\frac1{2j}(e^{jkx}-e^{-jkx})$; $e^{\\pm kx}=\\cosh kx\\pm\\sinh kx$, $\\cosh kx=\\frac12(e^{kx}+e^{-kx})$, $\\sinh kx=\\frac12(e^{kx}-e^{-kx})$.',
+      math: '\\begin{aligned}k_x^2=0:&\\ \\ X=A_0x+B_0\\\\ k_x^2>0:&\\ \\ X=A_1\\sin kx+B_1\\cos kx\\\\ &\\phantom{\\ \\ X}=C_1e^{jkx}+D_1e^{-jkx}\\\\ k_x^2<0:&\\ \\ X=A_2\\sinh kx+B_2\\cosh kx\\\\ &\\phantom{\\ \\ X}=C_2e^{kx}+D_2e^{-kx}\\end{aligned}',
     },
     {
       title: 'Hyperbolic and exponential functions (Fig. 4-14)',
-      text: '$\\sinh kx$ is odd, $\\cosh kx$ is even and equals 1 at $x=0$; both grow without bound. $e^{-kx}$ decays: the natural choice when $V\\to0$ as $x\\to\\infty$.',
+      text: '$\\cosh kx$ is an even function of $x$ (equal to 1 at $x=0$), $\\sinh kx$ an odd function of $x$; both grow without bound. $e^{-kx}$ (circled on the slide) decays: the natural choice when $V\\to0$ as $x\\to\\infty$.',
       show: ['hyper'],
       view: { position: [1.2, W + 1.6 - 7, 0.2], target: [1.2, W + 1.6, 0.15] },
     },

@@ -110,20 +110,20 @@ Table 3-1 (dielectric constant; strength in V/m): air 1.0, $3\\times10^6$; miner
 
   steps: [
     {
-      title: 'A uniform field in a gap',
-      text: 'A battery holds $V$ across a gap $d$ filled with the chosen material, so $E=V/d$. The bar compares $E$ with the dielectric strength $E_{\\max}$ (Table 3-1).',
-      math: 'E=\\frac{V}{d}',
+      title: 'Dielectric strength',
+      text: 'The **dielectric strength** is the maximum $E$ field that a dielectric material can withstand without breakdown. Here a battery holds $V$ across a gap $d$ filled with the chosen material, so $E=V/d$; the bar compares $E$ with $E_{\\max}$ (Table 3-1).',
+      math: 'E=\\frac{V}{d}\\quad\\text{vs.}\\quad E_{\\max}',
       show: ['gap', 'field', 'gauge'],
     },
     {
-      title: 'Exceed the dielectric strength',
-      text: 'Raise $V$ (or reduce $d$) until $E>E_{\\max}$: the gap breaks down and sparks. In air this happens at about 3 kV per millimetre. Then try mineral oil or mica at the same $V$.',
-      math: 'E_{\\text{air}}^{\\max}\\approx3\\ \\mathrm{kV/mm}',
+      title: 'Dielectric breakdown',
+      text: 'If $E$ is very strong it pulls the electrons completely out of the molecules; they accelerate and collide violently with the lattice (ionization). The material becomes conducting and large currents may result. Raise $V$ (or reduce $d$) until $E>E_{\\max}$, then try mineral oil or mica at the same $V$.',
+      math: '\\text{dielectric strength of air}\\approx3\\ \\mathrm{kV/mm}',
       add: ['sparks'],
     },
     {
       title: 'Charge concentrates at sharp points',
-      text: 'Two spheres joined by a wire are at the same potential, so $Q_1/Q_2=b_1/b_2$ and $E_{1n}/E_{2n}=b_2/b_1$: the field is strongest on the surface with the larger curvature. Lightning rods work this way: the air near the tip breaks down first and the charge is led safely to ground (Example 3-13).',
+      text: 'Since $E_n=\\rho_s/\\epsilon_0$, $E$ in the immediate vicinity of sharp points is much higher than at points on a relatively flat surface with a small curvature. Two spheres joined by a wire are at the same potential, so $Q_1/Q_2=b_1/b_2$ and $E_{1n}/E_{2n}=b_2/b_1$: the smaller sphere has the stronger field. Lightning rods work this way (Example 3-13).',
       math: 'E_n=\\frac{\\rho_s}{\\epsilon_0},\\qquad\\frac{E_{1n}}{E_{2n}}=\\frac{b_2}{b_1}',
       show: ['sharp'],
       view: { position: [-0.2, -6.0, 0.6], target: [-0.2, 0, 0.1] },

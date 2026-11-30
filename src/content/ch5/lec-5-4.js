@@ -30,7 +30,6 @@ export default {
 
 Combined with Ohm's law it also tells how fast a charge placed inside a conductor disappears to its surface: the **relaxation time** $\\tau=\\epsilon/\\sigma$. Choose a material to compare.`,
   keyEquations: [
-    { tex: 'I=\\oint_S\\mathbf{J}\\cdot d\\mathbf{s}=-\\frac{dQ}{dt}=-\\frac{d}{dt}\\int_V\\rho\\,dv', note: 'charge conservation (A)' },
     { tex: '\\nabla\\cdot\\mathbf{J}=-\\frac{\\partial\\rho}{\\partial t}', note: 'equation of continuity (A/m³)' },
     { tex: '\\nabla\\cdot\\mathbf{J}=0,\\qquad \\sum_jI_j=0', note: 'steady currents; Kirchhoff’s current law (A)' },
     { tex: '\\rho=\\rho_0e^{-(\\sigma/\\epsilon)t},\\qquad \\tau=\\frac{\\epsilon}{\\sigma}', note: 'charge density inside a conductor; relaxation time (s)' },
@@ -110,7 +109,7 @@ Combined with Ohm's law it also tells how fast a charge placed inside a conducto
   steps: [
     {
       title: 'Charge leaving a volume',
-      text: 'A net current $I$ flows out across the closed surface $S$. The charge $Q$ inside $V$ must decrease at the same rate.',
+      text: 'Principle of conservation of charge: electric charges may not be created or destroyed; all charges at rest or in motion must be accounted for at all times. The current leaving the region is the total outward flux of $\\mathbf{J}$ through $S$; the charge $Q$ inside $V$ must decrease at the same rate.',
       math: 'I=\\oint_S\\mathbf{J}\\cdot d\\mathbf{s}=-\\frac{dQ}{dt}=-\\frac{d}{dt}\\int_V\\rho\\,dv',
       show: ['volume'],
       view: { position: [2.6, -5.6, 2.2], target: [0, 0, 0] },
@@ -123,7 +122,7 @@ Combined with Ohm's law it also tells how fast a charge placed inside a conducto
     {
       title: 'Steady currents: Kirchhoff’s current law',
       text: 'For steady currents $\\partial\\rho/\\partial t=0$: $\\mathbf{J}$ is solenoidal, its streamlines close on themselves. Around a junction, what flows in flows out.',
-      math: '\\nabla\\cdot\\mathbf{J}=0,\\quad\\oint_S\\mathbf{J}\\cdot d\\mathbf{s}=0\\;\\Rightarrow\\;\\sum_jI_j=0\\ (\\mathrm{A})',
+      math: '\\begin{gathered}\\nabla\\cdot\\mathbf{J}=0,\\qquad\\oint_S\\mathbf{J}\\cdot d\\mathbf{s}=0\\\\[4pt] \\sum_jI_j=0\\quad(\\mathrm{A})\\end{gathered}',
       show: ['junction'],
       view: { position: [1.2, -3.6, 4.4], target: [0, 0, 0] },
     },

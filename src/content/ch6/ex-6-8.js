@@ -109,7 +109,7 @@ export default {
     },
     {
       title: 'A band $dz\'$ is a current loop',
-      text: 'The magnet is like a cylindrical sheet with a lineal current density $M_0$ (A/m). A band of height $dz\'$ at $z\'$ carries $I=M_0\\,dz\'$. Use Example 6-6 for a loop of radius $b$, shifted to $z\'$. Drag $z\'/L$ and $z$.',
+      text: 'The magnet is like a cylindrical sheet with a lineal current density $M_0$ (A/m). A band of height $dz\'$ at $z\'$ carries $I=J_{ms}\\,dz\'=M_0\\,dz\'$. From Example 6-6 for a circular loop of radius $b$ at the origin, shifted to $z\'$ (drag $z\'/L$ and $z$):',
       math: "\\begin{gathered}\\mathbf{B}_{\\text{loop}}=\\mathbf{a}_z\\frac{\\mu_0Ib^2}{2(z^2+b^2)^{3/2}}\\;\\Rightarrow\\;d\\mathbf{B} \\\\[4pt] =\\mathbf{a}_z\\frac{\\mu_0M_0b^2\\,dz'}{2[(z-z')^2+b^2]^{3/2}}\\end{gathered}",
       show: ['axes', 'body', 'point', 'band'],
       style: { axes: { opacity: 0.3 } },
@@ -123,6 +123,7 @@ export default {
     },
     {
       title: 'Flux lines',
+      extra: true,
       text: 'The result is the same as the axial field of a finite solenoid with $nI=M_0$. For a long cylinder $B\\approx\\mu_0M_0$ at the centre and $\\approx\\mu_0M_0/2$ at the end faces.',
       show: ['axes', 'body', 'rings', 'lines'],
       view: { position: [0.6, -7.6, 1.4], target: [0, 0, 1.0] },

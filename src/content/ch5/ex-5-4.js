@@ -137,9 +137,9 @@ Determine (a) the current density between the plates, (b) the electric field int
       add: ['current'],
     },
     {
-      title: '(a) KVL around the circuit',
-      text: 'Each layer is a resistor $R_i=d_i/(\\sigma_iS)$ and they are in series.',
-      math: '\\begin{gathered}\\mathcal{V}=(R_1+R_2)I=\\Big(\\frac{d_1}{\\sigma_1S}+\\frac{d_2}{\\sigma_2S}\\Big)I\\\\[4pt] J=\\frac{I}{S}=\\frac{\\sigma_1\\sigma_2\\mathcal{V}}{\\sigma_2d_1+\\sigma_1d_2}\\ \\ (\\mathrm{A/m^2})\\end{gathered}',
+      title: '(a) Sum of the voltages',
+      text: 'The voltages across the two layers add up to $\\mathcal{V}$; use $E=J/\\sigma$ and $J=I/S$ in each layer (two resistors in series).',
+      math: '\\begin{aligned}\\mathcal{V}&=E_1d_1+E_2d_2=\\frac{J_{1n}}{\\sigma_1}d_1+\\frac{J_{2n}}{\\sigma_2}d_2\\\\[4pt] &=\\Big(\\frac{d_1}{\\sigma_1S}+\\frac{d_2}{\\sigma_2S}\\Big)I\\\\[4pt] J&=\\frac{I}{S}=\\frac{\\mathcal{V}}{(d_1/\\sigma_1)+(d_2/\\sigma_2)}\\\\[4pt] &=\\frac{\\sigma_1\\sigma_2\\mathcal{V}}{\\sigma_2d_1+\\sigma_1d_2}\\ \\ (\\mathrm{A/m^2})\\end{aligned}',
     },
     {
       title: '(b) Fields in the two layers',
@@ -167,6 +167,7 @@ Determine (a) the current density between the plates, (b) the electric field int
     },
     {
       title: 'Check: total charge is zero',
+      extra: true,
       text: '$\\rho_{s2}\\neq-\\rho_{s1}$, but the three sheets together are neutral. Set $\\sigma_2/\\sigma_1=\\epsilon_2/\\epsilon_1$ (e.g. $\\sigma_2=2\\sigma_1$ with $\\epsilon_2=2\\epsilon_1$) and the interface charge vanishes.',
       math: '\\rho_{s1}+\\rho_{s2}+\\rho_{si}=0',
       show: ['plates', 'slabs', 'labels', 'circuit', 'efield', 'plateCharge', 'interfaceCharge'],

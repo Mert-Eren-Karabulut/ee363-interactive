@@ -88,21 +88,23 @@ Determine the inductance per unit length of the line.`,
     const YS = -0.012;
     // order: drawn after the section caps (which use renderOrder ≥ 1000)
     const strip = (x0, x1, color, op) => k.rect([x0, YS, -0.5], [x1 - x0, 0, 0], [0, 0, 1], { color, opacity: op, edges: color, order: 1e7 });
-    const rs = a + 0.45 * (b - a);
-    const extStrip = k.group(
-      strip(a, b, COLORS.diff, 0.14),
-      strip(rs, rs + 0.05, COLORS.diff, 0.75),
-      k.label([rs + 0.03, YS, 0.5], 'dr', { color: COLORS.diff, offset: [0, 14] }),
-      k.dimension([a, YS, -0.62], [b, YS, -0.62], '', { color: COLORS.diff }),
+    // (as on the slides) a current filament at radius r inside the inner conductor (an annulus 2πr dr of the
+    // cross-section) is linked by the flux dΦ' through the strip from r to b, 1 m long
+    const rf = 0.5 * a, drf = 0.045;
+    const filStrip = k.group(
+      strip(rf, a, COLORS.diff, 0.42),   // part inside the copper: B_φ1
+      strip(a, b, COLORS.diff, 0.2),     // between the conductors: B_φ2
+      strip(rf, rf + drf, COLORS.J, 0.95), // the filament itself, seen in this plane
+      k.label([rf + drf / 2, YS, 0.5], 'r', { color: COLORS.J, offset: [0, 14] }),
+      k.label([(a + b) / 2, YS, 0.12], "d\\Phi'", { color: COLORS.diff }),
+      k.dimension([rf, YS, -0.62], [b, YS, -0.62], '', { color: COLORS.diff }),
       k.label([b, YS, 0], '1\\,\\text{m}', { color: COLORS.diff, offset: [26, 0] }),
-      k.vectorField(B, [-0.3, 0, 0.3].map((z) => V(rs + 0.025, YS, z)), { color: COLORS.B, scale: 0.35, mode: 'unit' }),
+      k.vectorField(B, [-0.3, 0.3].flatMap((z) => [V((rf + a) / 2, YS, z), V(a + 0.4 * (b - a), YS, z)]), { color: COLORS.B, scale: 0.3, mode: 'unit' }),
     );
-    const ri = 0.55 * a;
-    const intStrip = k.group(
-      strip(0, a, COLORS.diff, 0.35),
-      strip(ri, ri + 0.04, COLORS.diff, 0.9),
-      k.label([ri, YS, 0.5], 'dr', { color: COLORS.diff, offset: [0, 14] }),
-      k.label([a, YS, 0.25], '\\text{links only } I\\,r^2/a^2', { color: COLORS.diff, cls: 'note', offset: [70, 0] }),
+    // the same filament on the cable's top end face: the ring 2πr dr, carrying the fraction 2r dr/a² of I
+    const filRing = k.group(
+      k.shell({ a: rf, b: rf + drf, phi0: 0, phi1: CUT, z0: HALF, z1: HALF + 0.014 }, { color: COLORS.J }),
+      k.label([rf * Math.cos(0.75 * Math.PI), rf * Math.sin(0.75 * Math.PI), ZT], '2\\pi r\\,dr', { color: COLORS.J, offset: [-40, -14] }),
     );
 
     const dims = k.group(
@@ -120,7 +122,7 @@ Determine the inductance per unit length of the line.`,
       ampInner, ampOuter, ampOut,
       Bin, Bout, Blabel,
       profile,
-      extStrip, intStrip,
+      filStrip, filRing,
     };
   },
 
@@ -132,24 +134,25 @@ Determine the inductance per unit length of the line.`,
       view: { position: [4.6, -4.4, 2.6], target: [0, 0, 0.2] },
     },
     {
-      title: 'Ampère’s law inside, $0\\le r\\le a$',
-      text: 'The contour $C_1$ encloses only the fraction $r^2/a^2$ of the current (shaded disk).',
-      math: '\\oint_{C_1}\\mathbf{B}_1\\cdot d\\boldsymbol{\\ell}=\\mu_0 I\\frac{r^2}{a^2}\;\\Rightarrow\;\\mathbf{B}_1=\\mathbf{a}_\\phi\\,\\frac{\\mu_0 I r}{2\\pi a^2}',
+      title: 'Inside the inner conductor, $0\\le r\\le a$',
+      text: 'The contour $C$ (here $C_1$) of radius $r$ encloses only the fraction $\\pi r^2/\\pi a^2$ of the current (shaded disk); $d\\boldsymbol{\\ell}=\\mathbf{a}_\\phi r\\,d\\phi$.',
+      math: '\\begin{aligned}&\\oint_C\\mathbf{B}\\cdot d\\boldsymbol{\\ell}=\\mu_0\\frac{\\pi r^2}{\\pi a^2}I\\\\ \\Rightarrow\\ &2\\pi rB_\\phi=\\mu_0\\frac{\\pi r^2}{\\pi a^2}I\\\\ \\Rightarrow\\ &\\mathbf{B}_1=\\mathbf{a}_\\phi\\,\\frac{\\mu_0 rI}{2\\pi a^2}\\end{aligned}',
       add: ['ampInner'],
       dim: ['current'],
       view: { position: [1.8, -2.0, 3.9], target: [0, 0, 1.3] },
     },
     {
       title: 'Field lines inside the conductor',
+      extra: true,
       text: 'Circles around the axis; $B_1$ grows linearly with $r$.',
       hide: ['current'],
       add: ['Bin'],
       dim: ['ampInner'],
     },
     {
-      title: 'Ampère’s law between the conductors, $a\\le r\\le b$',
-      text: '$C_2$ encloses the full current $I$.',
-      math: '\\oint_{C_2}\\mathbf{B}_2\\cdot d\\boldsymbol{\\ell}=\\mu_0 I\;\\Rightarrow\;\\mathbf{B}_2=\\mathbf{a}_\\phi\\,\\frac{\\mu_0 I}{2\\pi r}',
+      title: 'Between the inner and outer conductors, $a\\le r\\le b$',
+      text: 'The contour $C_2$ encloses the full current $I$.',
+      math: '\\oint_{C_2}\\mathbf{B}_2\\cdot d\\boldsymbol{\\ell}=\\mu_0 I\\,\\Rightarrow\\,\\mathbf{B}_2=\\mathbf{a}_\\phi\\,\\frac{\\mu_0 I}{2\\pi r}',
       hide: ['ampInner'],
       add: ['ampOuter', 'Bout', 'Blabel'],
       dim: ['Bin'],
@@ -157,6 +160,7 @@ Determine the inductance per unit length of the line.`,
     },
     {
       title: 'Outside, $r>b$: no field',
+      extra: true,
       text: '$C_3$ encloses $I-I=0$, so $\\mathbf{B}=0$ outside the line. The profile above the cable summarizes $B(r)$.',
       math: 'B(r)=\\begin{cases}\\dfrac{\\mu_0 I r}{2\\pi a^2} & r\\le a\\\\[6pt] \\dfrac{\\mu_0 I}{2\\pi r} & a\\le r\\le b\\\\[6pt] 0 & r>b\\end{cases}',
       hide: ['ampOuter', 'Blabel'],
@@ -164,23 +168,31 @@ Determine the inductance per unit length of the line.`,
       view: { position: [4.6, -7.2, 3.5], target: [0.4, 0, 0.85] },
     },
     {
-      title: 'External flux linkage, $a\\le r\\le b$',
-      text: 'Take a strip of length 1 m and width $dr$ in a plane containing the axis. All the flux through it links the full current $I$.',
-      math: "\\Lambda'_{ext}=\\int_a^b B_2\\,dr=\\frac{\\mu_0 I}{2\\pi}\\ln\\frac{b}{a}",
-      show: ['axes', 'conductors', 'extStrip', 'Bout', 'dims'],
-      dim: ['Bout'],
+      title: 'Flux linking a current filament at $r$',
+      text: 'Take a current filament at radius $r<a$ and a strip 1 m long in a plane containing the axis. The flux per unit length that links the filament is the flux through the strip from $r$ to $b$: $B_{\\phi1}$ inside the conductor, $B_{\\phi2}$ between the conductors.',
+      math: "\\begin{aligned}d\\Phi'&=\\int_r^aB_{\\phi1}\\,dr+\\int_a^bB_{\\phi2}\\,dr\\\\&=\\frac{\\mu_0I}{2\\pi a^2}\\int_r^ar\\,dr+\\frac{\\mu_0I}{2\\pi}\\int_a^b\\frac{dr}{r}\\\\&=\\frac{\\mu_0I}{4\\pi a^2}(a^2-r^2)+\\frac{\\mu_0I}{2\\pi}\\ln\\frac{b}{a}\\end{aligned}",
+      show: ['axes', 'conductors', 'filStrip', 'Bin', 'Bout', 'dims'],
+      dim: ['Bin', 'Bout'],
       view: { position: [4.4, -6.6, 1.7], target: [0.5, 0, 0.1] },
     },
     {
-      title: 'Internal flux linkage — partial linkage',
-      text: 'Inside the conductor the flux through a strip at radius $r$ links only the fraction $r^2/a^2$ of $I$.',
-      math: "d\\Lambda'_{int}=\\frac{r^2}{a^2}B_1\\,dr\;\\Rightarrow\;\\Lambda'_{int}=\\frac{\\mu_0 I}{2\\pi a^4}\\int_0^a r^3dr=\\frac{\\mu_0 I}{8\\pi}",
-      show: ['axes', 'conductors', 'intStrip', 'Bin', 'dims'],
-      view: { position: [3.8, -6.2, 1.7], target: [0.3, 0, 0.1] },
+      title: 'Partial flux linkage',
+      text: 'The filament is a ring of cross-section $2\\pi r\\,dr$: it carries only the fraction $2\\pi r\\,dr/\\pi a^2=2r\\,dr/a^2$ of the current $I$. So its flux linkage counts only that fraction of $d\\Phi\'$.',
+      math: "d\\Lambda'=\\frac{2r\\,dr}{a^2}\\,d\\Phi'",
+      show: ['axes', 'conductors', 'filStrip', 'filRing', 'Bin', 'dims'],
+      dim: ['Bin'],
+      view: { position: [2.6, -3.4, 4.4], target: [0.3, 0, 0.9] },
+    },
+    {
+      title: 'Total flux linkage',
+      text: 'Add the linkages of all the filaments, from the axis ($r=0$) to the surface of the inner conductor ($r=a$).',
+      math: "\\Lambda'=\\int_{r=0}^{r=a}d\\Lambda'=\\frac{\\mu_0I}{2\\pi}\\Big(\\frac14+\\ln\\frac{b}{a}\\Big)",
+      show: ['axes', 'conductors', 'filStrip', 'filRing', 'Bin', 'Bout', 'dims'],
+      dim: ['Bin', 'Bout'],
     },
     {
       title: 'Inductance per unit length',
-      text: 'Add both linkages and divide by $I$. The first term is the *internal* inductance, the second the *external* inductance.',
+      text: 'Divide by $I$. The first term $\\mu_0/8\\pi$ is the **internal inductance per unit length** (flux inside the inner conductor), the second the **external inductance per unit length** (flux between the conductors).',
       math: "L'=\\frac{\\Lambda'}{I}=\\frac{\\mu_0}{8\\pi}+\\frac{\\mu_0}{2\\pi}\\ln\\frac{b}{a}\\quad(\\mathrm{H/m})",
       show: ['axes', 'conductors', 'current', 'Bin', 'Bout', 'profile', 'dims'],
       dim: ['current'],

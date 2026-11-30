@@ -40,7 +40,8 @@ export default {
 
 *Rich text* supports `$inline$`, `$$display$$`, `**bold**`, `*italic*`, blank-line paragraphs and
 `- ` bullet lists. Remember to double the backslashes in JS strings (`'\\mathbf{E}'`), or use
-`String.raw`.
+`String.raw`. A single backslash is silently eaten by JavaScript: `'\;'` becomes `;`,
+`'\theta'` becomes a tab + `heta`. `node scripts/texcheck.mjs` finds these.
 
 ### Layers and steps
 

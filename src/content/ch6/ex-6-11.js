@@ -147,6 +147,7 @@ Live values: core $30\\times20$ cm (mean path), $S_c=9\\ \\mathrm{cm^2}$. Move t
     },
     {
       title: 'Flux in every leg',
+      extra: true,
       text: 'The left leg carries $\\Phi_1+\\Phi_2$ upward, the centre leg $\\Phi_1$ downward, the right leg $\\Phi_2$ downward. At $P_1$ the fluxes satisfy $\\sum_j\\Phi_j=0$. Try $N_2I_2<0$ or move the centre leg. (In practice $\\mu$ depends on $B$: the reluctances are refined by successive approximation from the $B$–$H$ curve.)',
       math: '\\begin{gathered}\\Phi_{\\text{left}}=\\Phi_1+\\Phi_2\\uparrow,\\quad\\Phi_{\\text{centre}}=\\Phi_1\\downarrow \\\\[4pt] \\Phi_{\\text{right}}=\\Phi_2\\downarrow\\end{gathered}',
       show: ['core', 'coils', 'paths', 'flux'],

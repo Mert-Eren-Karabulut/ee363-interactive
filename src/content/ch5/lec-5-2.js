@@ -29,11 +29,10 @@ export default {
 
 In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{J}=\\sigma\\mathbf{E}$ — the point form of Ohm's law, from which $R=\\ell/\\sigma S$ follows. The slider $\\theta$ tilts $\\mathbf{u}$ (and later the surface) away from the normal.`,
   keyEquations: [
-    { tex: '\\Delta I=Nq\\,\\mathbf{u}\\cdot\\Delta\\mathbf{s},\\qquad \\mathbf{J}=Nq\\mathbf{u}', note: 'volume current density (A/m²)' },
-    { tex: 'I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}', note: 'current = flux of $\\mathbf{J}$ (A)' },
-    { tex: '\\mathbf{J}=\\rho\\mathbf{u}', note: 'convection current density' },
-    { tex: '\\mathbf{u}=-\\mu_e\\mathbf{E},\\qquad \\mathbf{J}=-\\rho_e\\mu_e\\mathbf{E}=\\sigma\\mathbf{E}', note: 'conduction; point form of Ohm’s law, $\\sigma=-\\rho_e\\mu_e$ (S/m)' },
-    { tex: 'R=\\frac{\\ell}{\\sigma S}\\ (\\Omega),\\qquad G=\\frac{1}{R}=\\sigma\\frac{S}{\\ell}\\ (\\mathrm{S})', note: 'straight homogeneous conductor of uniform cross-section' },
+    { tex: 'I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}\\quad(\\mathrm{A})', note: 'total current through $S$ = flux of $\\mathbf{J}$' },
+    { tex: '\\mathbf{J}=\\rho\\mathbf{u}\\quad(\\mathrm{A/m^2})', note: 'convection current density; $\\rho=Nq$ free charge per unit volume, $\\mathbf{u}$ carrier velocity' },
+    { tex: '\\mathbf{J}=\\sigma\\mathbf{E}\\quad(\\mathrm{A/m^2})', note: 'point form of Ohm’s law; $\\sigma=-\\rho_e\\mu_e$ conductivity (S/m)' },
+    { tex: 'R=\\frac{\\ell}{\\sigma S}\\quad(\\Omega)', note: 'homogeneous conductor, length $\\ell$, uniform cross-section $S$; $G=1/R=\\sigma S/\\ell$ (S)' },
   ],
   params: [
     { id: 'th', label: '\\theta', min: 0, max: 70, step: 1, value: 30, unit: '^\\circ', hint: 'angle between u (or J) and the normal' },
@@ -129,8 +128,8 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
 
   steps: [
     {
-      title: 'Charges crossing a surface element',
-      text: '$N$ carriers per unit volume, each with charge $q$, move with velocity $\\mathbf{u}$. In a time $\\Delta t$, those inside the oblique prism of slant length $|\\mathbf{u}|\\Delta t$ cross $\\Delta s$. Tilt $\\mathbf{u}$ with $\\theta$: the prism gets flatter.',
+      title: 'A) Convection current: charges crossing $\\Delta s$',
+      text: 'Steady motion of one kind of charge carriers ($N$ per unit volume, charge $q$ each) across an element of surface $\\Delta s$ with velocity $\\mathbf{u}$. In a time $\\Delta t$, those inside the oblique prism of slant length $|\\mathbf{u}|\\Delta t$ cross $\\Delta s$. Tilt $\\mathbf{u}$ with $\\theta$: the prism gets flatter.',
       math: '\\Delta Q=Nq\\,\\mathbf{u}\\cdot\\mathbf{a}_n\\,\\Delta s\\,\\Delta t\\quad(\\mathrm{C})',
       show: ['patch', 'prism', 'partA'],
       view: { position: [2.6, -3.3, 1.7], target: [-0.3, 0, -0.3] },
@@ -138,35 +137,49 @@ In a conductor the carriers drift under an applied $\\mathbf{E}$, and $\\mathbf{
     {
       title: 'Current density',
       text: 'Current is the rate of change of charge. Writing $\\Delta\\mathbf{s}=\\mathbf{a}_n\\Delta s$:',
-      math: '\\begin{gathered}\\Delta I=\\frac{\\Delta Q}{\\Delta t}=Nq\\,\\mathbf{u}\\cdot\\Delta\\mathbf{s}=\\mathbf{J}\\cdot\\Delta\\mathbf{s}\\\\[4pt] \\mathbf{J}=Nq\\mathbf{u}\\quad(\\mathrm{A/m^2})\\end{gathered}',
-    },
-    {
-      title: 'Convection current density',
-      text: '$Nq=\\rho$ is the free charge per unit volume. This holds for electron beams, charged particles in a gas — current not governed by Ohm’s law (see Ex. 5-1).',
-      math: '\\mathbf{J}=\\rho\\mathbf{u}\\quad(\\mathrm{A/m^2})',
+      math: '\\begin{gathered}\\Delta I=\\frac{\\Delta Q}{\\Delta t}=Nq\\,\\mathbf{u}\\cdot\\mathbf{a}_n\\Delta s\\\\[4pt] =Nq\\,\\mathbf{u}\\cdot\\Delta\\mathbf{s}\\quad(\\mathrm{A})\\\\[4pt] \\mathbf{J}=Nq\\mathbf{u}\\quad(\\mathrm{A/m^2})\\\\[4pt] \\Delta I=\\mathbf{J}\\cdot\\Delta\\mathbf{s}\\end{gathered}',
     },
     {
       title: 'Current through a surface',
-      text: 'The total current through $S$ is the flux of $\\mathbf{J}$. Tilt the cut with $\\theta$: the area grows as $1/\\cos\\theta$ but $\\mathbf{J}\\cdot d\\mathbf{s}$ shrinks as $\\cos\\theta$ — the same $I$ crosses every cut of the wire.',
+      text: 'The total current flowing through an arbitrary surface $S$ is the flux of $\\mathbf{J}$ through $S$. Tilt the cut with $\\theta$: the area grows as $1/\\cos\\theta$ but $\\mathbf{J}\\cdot d\\mathbf{s}$ shrinks as $\\cos\\theta$ — the same $I$ crosses every cut of the wire.',
       math: 'I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}\\quad(\\mathrm{A})',
       show: ['conductor', 'jlines', 'surface'],
       view: { position: [3.2, -4.6, 2.4], target: [0, 0, 0] },
     },
     {
-      title: 'Conduction current: $\\mathbf{J}=\\sigma\\mathbf{E}$',
-      text: 'In a metal the atoms stay neutral ($\\rho=0$); electrons drift with $\\mathbf{u}=-\\mu_e\\mathbf{E}$ ($\\mu_e$: mobility, m²/V·s; copper $3.2\\times10^{-3}$). For semiconductors $\\sigma=-\\rho_e\\mu_e+\\rho_h\\mu_h$.',
-      math: '\\mathbf{J}=-\\rho_e\\mu_e\\mathbf{E}=\\sigma\\mathbf{E}\\quad(\\mathrm{A/m^2})',
+      title: 'Convection current density',
+      text: '$\\rho=Nq$ is the free charge per unit volume and $\\mathbf{u}$ the velocity of the charge carriers: electron beams, charged particles in a gas — current not governed by Ohm’s law (see Ex. 5-1).',
+      math: '\\mathbf{J}=\\rho\\mathbf{u}\\quad(\\mathrm{A/m^2})',
+      show: ['patch', 'prism', 'partA'],
+      view: { position: [2.6, -3.3, 1.7], target: [-0.3, 0, -0.3] },
+    },
+    {
+      title: 'B) Conduction current',
+      text: 'There may be more than one kind of carrier (electrons, holes, ions) drifting with different velocities. Electrons drift with the average velocity $\\mathbf{u}=-\\mu_e\\mathbf{E}$ (m/s), $\\mu_e$ = electron mobility (m²/V·s; copper $3.2\\times10^{-3}$). $\\rho_e=-Ne$ is the charge density of the drifting electrons, a negative quantity.',
+      math: '\\begin{gathered}\\mathbf{J}=\\sum_iN_iq_i\\mathbf{u}_i\\quad(\\mathrm{A/m^2})\\\\[4pt] \\mathbf{u}=-\\mu_e\\mathbf{E},\\qquad \\mathbf{J}=-\\rho_e\\mu_e\\mathbf{E}\\end{gathered}',
       show: ['conductor', 'jlines', 'ohm'],
       style: { jlines: { opacity: 0.3 } },
       view: { position: [1.2, -5.6, 1.6], target: [0, 0, 0] },
     },
     {
-      title: 'Resistance of a uniform conductor',
-      text: 'Length $\\ell$, cross-section $S$, conductivity $\\sigma$ (Fig. 5-3). Inside, $E=V_{12}/\\ell$ and $J=I/S$; insert into $J=\\sigma E$:',
-      math: '\\begin{gathered}\\frac{I}{S}=\\sigma\\frac{V_{12}}{\\ell}\\;\\Rightarrow\\;V_{12}=\\Big(\\frac{\\ell}{\\sigma S}\\Big)I=RI\\\\[4pt] R=\\frac{\\ell}{\\sigma S}\\quad(\\Omega)\\end{gathered}',
+      title: 'Point form of Ohm’s law',
+      text: '$\\sigma=-\\rho_e\\mu_e$ is the conductivity (A/V·m or S/m). Isotropic materials for which this linear relation holds are called **ohmic media**. For semiconductors $\\sigma$ depends on the concentration and mobility of both electrons and holes: $\\sigma=-\\rho_e\\mu_e+\\rho_h\\mu_h$, where in general $\\mu_e\\neq\\mu_h$.',
+      math: '\\mathbf{J}=\\sigma\\mathbf{E}\\quad(\\mathrm{A/m^2})',
+      style: { jlines: { opacity: 0.3 } },
+    },
+    {
+      title: 'V–I relation of a uniform conductor',
+      text: 'A piece of homogeneous material of conductivity $\\sigma$, length $\\ell$ and uniform cross-section $S$. Within the conducting material $\\mathbf{J}=\\sigma\\mathbf{E}$. The voltage between the two terminals and the total current are',
+      math: '\\begin{gathered}V_{12}=E\\ell\\quad\\text{or}\\quad E=\\frac{V_{12}}{\\ell}\\\\[4pt] I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}=JS\\quad\\text{or}\\quad J=\\frac{I}{S}\\end{gathered}',
       show: ['conductor', 'jlines', 'ohm', 'terminals'],
       style: { jlines: { opacity: 0.45 } },
       view: { position: [1.2, -5.6, 1.6], target: [0, 0, -0.1] },
+    },
+    {
+      title: 'Resistance and conductance',
+      text: 'Since $\\mathbf{J}=\\sigma\\mathbf{E}$:',
+      math: '\\begin{gathered}\\frac{I}{S}=\\sigma\\frac{V_{12}}{\\ell}\\;\\Rightarrow\\;V_{12}=\\Big(\\frac{\\ell}{\\sigma S}\\Big)I=RI\\\\[4pt] R=\\frac{\\ell}{\\sigma S}\\ (\\Omega),\\qquad G=\\frac{1}{R}=\\sigma\\frac{S}{\\ell}\\ (\\mathrm{S})\\end{gathered}',
+      style: { jlines: { opacity: 0.45 } },
     },
   ],
 

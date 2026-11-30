@@ -116,6 +116,7 @@ Change $n$ to see $P_n(\\cos\\theta)$ painted on a sphere (red $>0$, blue $<0$; 
     },
     {
       title: 'Familiar members',
+      extra: true,
       text: '- $n=0$: $B_0/R$ — a point charge (or charged sphere).\n- $n=1$: $A_1R\\cos\\theta=A_1z$ — a uniform field; $B_1\\cos\\theta/R^2$ — a dipole.\n\nThese are exactly the terms needed for the sphere in a uniform field (Example 4-10).',
       show: ['axes', 'legSphere', 'legGraph'],
       view: 'home',

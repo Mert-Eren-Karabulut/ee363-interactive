@@ -27,13 +27,18 @@ function cloudSolution(s) {
 export default {
   section: '4-2',
   title: "Poisson's and Laplace's Equations",
-  statement: `Combining $\\nabla\\cdot\\mathbf{D}=\\rho$, $\\nabla\\times\\mathbf{E}=0$ (so $\\mathbf{E}=-\\nabla V$) and $\\mathbf{D}=\\epsilon\\mathbf{E}$ gives one second-order equation for $V$: **Poisson’s equation**. Where there is no free charge it becomes **Laplace’s equation**.
+  statement: `**Chapter 4 — Solution of electrostatic problems.** If the exact charge distribution is not known everywhere, we cannot apply the formulas developed so far.
+
+- **Method of images:** used if the charges at discrete points in space and the potentials of some conducting bodies are given. The conducting bodies must have boundaries of a simple geometry.
+- **Boundary-value problems:** when the potentials of all conducting bodies are known and we wish to find the potential and field intensity in the surrounding space as well as the distribution of surface charges on the conducting boundaries.
+
+**4-2.** Combining $\\nabla\\cdot\\mathbf{D}=\\rho$, $\\nabla\\times\\mathbf{E}=0$ (so $\\mathbf{E}=-\\nabla V$) and $\\mathbf{D}=\\epsilon\\mathbf{E}$ gives one second-order equation for $V$: **Poisson’s equation**. Where there is no free charge it becomes **Laplace’s equation**.
 
 Scene: a long cloud of positive charge (glow on the floor) inside a grounded tube; the height of the surface is $V$. The probe circle compares $V$ at a point with its average around the point — move it in and out of the charge.`,
   keyEquations: [
     { tex: '\\nabla\\cdot(\\epsilon\\nabla V)=-\\rho', note: 'any linear, isotropic medium (4-5)' },
     { tex: '\\nabla^2V=-\\frac{\\rho}{\\epsilon}', note: "Poisson's equation, simple medium (4-6)" },
-    { tex: '\\nabla^2V=\\frac{\\partial^2V}{\\partial x^2}+\\frac{\\partial^2V}{\\partial y^2}+\\frac{\\partial^2V}{\\partial z^2}', note: 'Cartesian (4-7)' },
+    { tex: '\\frac{\\partial^2V}{\\partial x^2}+\\frac{\\partial^2V}{\\partial y^2}+\\frac{\\partial^2V}{\\partial z^2}=-\\frac{\\rho}{\\epsilon}\\quad(\\mathrm{V/m^2})', note: 'Cartesian (4-7)' },
     { tex: '\\begin{aligned}\\nabla^2V=&\\frac{1}{r}\\frac{\\partial}{\\partial r}\\Big(r\\frac{\\partial V}{\\partial r}\\Big)\\\\&+\\frac{1}{r^2}\\frac{\\partial^2V}{\\partial\\phi^2}+\\frac{\\partial^2V}{\\partial z^2}\\end{aligned}', note: 'cylindrical (4-8)' },
     { tex: '\\begin{aligned}\\nabla^2V=&\\frac{1}{R^2}\\frac{\\partial}{\\partial R}\\Big(R^2\\frac{\\partial V}{\\partial R}\\Big)\\\\&+\\frac{1}{R^2\\sin\\theta}\\frac{\\partial}{\\partial\\theta}\\Big(\\sin\\theta\\frac{\\partial V}{\\partial\\theta}\\Big)\\\\&+\\frac{1}{R^2\\sin^2\\theta}\\frac{\\partial^2V}{\\partial\\phi^2}\\end{aligned}', note: 'spherical (4-9)' },
     { tex: '\\nabla^2V=0', note: "Laplace's equation, where $\\rho=0$ (4-10); then $\\mathbf{E}=-\\nabla V$, $\\rho_s=\\epsilon E_n$" },
@@ -86,36 +91,42 @@ Scene: a long cloud of positive charge (glow on the floor) inside a grounded tub
 
   steps: [
     {
-      title: 'The two fundamental equations',
-      text: 'Electrostatics in any medium rests on Eqs. (3-98) and (3-5). The second one lets us write $\\mathbf{E}$ as the gradient of a scalar potential.',
+      title: 'The two governing equations',
+      text: 'From before, the 2 governing differential equations for electrostatics in any medium are Eqs. (3-98) and (3-5). The second one lets us write $\\mathbf{E}$ as the gradient of a scalar potential.',
       math: '\\nabla\\cdot\\mathbf{D}=\\rho,\\qquad \\nabla\\times\\mathbf{E}=0\\;\\Rightarrow\\;\\mathbf{E}=-\\nabla V',
       show: ['axes', 'rho', 'cloudLbl', 'tube'],
     },
     {
       title: 'Poisson’s equation',
-      text: 'With $\\mathbf{D}=\\epsilon\\mathbf{E}$: $\\nabla\\cdot(\\epsilon\\nabla V)=-\\rho$. In a simple medium $\\epsilon$ is constant and comes out of the divergence. $\\nabla^2$ (“del squared”) is the **Laplacian**, the divergence of the gradient.',
-      math: '\\nabla^2V=\\nabla\\cdot\\nabla V=-\\frac{\\rho}{\\epsilon}',
+      text: 'In a linear isotropic medium $\\mathbf{D}=\\epsilon\\mathbf{E}$. In a simple medium $\\epsilon$ is also constant and comes out of the divergence. $\\nabla^2$ (“del squared”) is the **Laplace operator** $\\nabla\\cdot(\\nabla V)$, the divergence of the gradient.',
+      math: '\\begin{aligned}&\\nabla\\cdot\\epsilon\\mathbf{E}=\\rho\\;\\Rightarrow\\;\\nabla\\cdot(\\epsilon\\nabla V)=-\\rho\\\\ &\\nabla^2V=-\\frac{\\rho}{\\epsilon}\\qquad\\text{(Poisson’s equation)}\\end{aligned}',
       add: ['surf'],
     },
     {
       title: 'In Cartesian coordinates',
-      text: 'A second-order partial differential equation that holds at every point. The cylindrical (4-8) and spherical (4-9) forms are in the key equations above.',
+      text: 'Write $\\nabla^2V=\\nabla\\cdot\\nabla V$ with $\\nabla=\\mathbf{a}_x\\frac{\\partial}{\\partial x}+\\mathbf{a}_y\\frac{\\partial}{\\partial y}+\\mathbf{a}_z\\frac{\\partial}{\\partial z}$. A second-order partial differential equation that holds at every point:',
       math: '\\frac{\\partial^2V}{\\partial x^2}+\\frac{\\partial^2V}{\\partial y^2}+\\frac{\\partial^2V}{\\partial z^2}=-\\frac{\\rho}{\\epsilon}\\quad(\\mathrm{V/m^2})',
     },
     {
+      title: 'In cylindrical and spherical coordinates',
+      text: 'The same operator in the other two coordinate systems (Eqs. 4-8, 4-9).',
+      math: '\\begin{aligned}\\nabla^2V=\\;&\\frac{1}{r}\\frac{\\partial}{\\partial r}\\Big(r\\frac{\\partial V}{\\partial r}\\Big)+\\frac{1}{r^2}\\frac{\\partial^2V}{\\partial\\phi^2}+\\frac{\\partial^2V}{\\partial z^2}\\\\[6pt] \\nabla^2V=\\;&\\frac{1}{R^2}\\frac{\\partial}{\\partial R}\\Big(R^2\\frac{\\partial V}{\\partial R}\\Big)\\\\&+\\frac{1}{R^2\\sin\\theta}\\frac{\\partial}{\\partial\\theta}\\Big(\\sin\\theta\\frac{\\partial V}{\\partial\\theta}\\Big)\\\\&+\\frac{1}{R^2\\sin^2\\theta}\\frac{\\partial^2V}{\\partial\\phi^2}\\end{aligned}',
+    },
+    {
       title: 'What $\\nabla^2V$ measures',
+      extra: true,
       text: '$\\nabla^2V$ compares $V$ at a point with the average of $V$ around it: in 2-D, $\\nabla^2V\\approx 4(\\bar V-V_P)/r_c^2$. Inside the positive charge $\\nabla^2V<0$, so $V_P$ is **above** its average — the surface is a peak. Compare the live values.',
       math: '\\nabla^2V\\approx\\frac{4\\,(\\bar V_{\\text{circle}}-V_P)}{r_c^2}=-\\frac{\\rho}{\\epsilon}',
       add: ['probe'],
     },
     {
       title: 'Laplace’s equation',
-      text: 'Where there is no free charge, $\\nabla^2V=0$: $V$ at every point equals the average around it, so $V$ has no maximum or minimum inside a charge-free region. Move the probe outside the cloud ($x_P\\approx1.5$) and see $\\bar V=V_P$. Laplace’s equation governs systems of conductors held at given potentials.',
+      text: 'At points in a simple medium where there is no free charge, $\\nabla^2V=0$. Laplace’s equation is the governing equation for problems involving a set of conductors, such as capacitors, maintained at different potentials. (Probe: outside the cloud, $x_P\\approx1.5$, $\\bar V=V_P$ — no maximum or minimum of $V$ in a charge-free region.)',
       math: '\\nabla^2V=0',
     },
     {
       title: 'Then $\\mathbf{E}$ and $\\rho_s$',
-      text: 'Once $V$ is found, $\\mathbf{E}=-\\nabla V$ (arrows, down the slope), and on conductor surfaces $\\rho_s=\\epsilon E_n$. Here the grounded tube carries the negative induced charge.',
+      text: 'Once $V$ is found from Laplace’s equation, $\\mathbf{E}$ can be found from $\\mathbf{E}=-\\nabla V$ (arrows, down the slope), and the charge distribution on the conductor surfaces from $\\rho_s=\\epsilon E_n$. Here the grounded tube carries the negative induced charge.',
       math: '\\mathbf{E}=-\\nabla V,\\qquad \\rho_s=\\epsilon E_n',
       add: ['Efield'],
       dim: ['probe'],

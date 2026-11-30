@@ -22,7 +22,7 @@ export default {
   bookPage: 200,
   statement: `In vacuum-tube diodes, electrons are emitted from a hot cathode at zero potential and collected by an anode maintained at a potential $V_0$, resulting in a convection current flow. Assume that the cathode and the anode are parallel conducting plates and that the electrons leave the cathode with zero initial velocity (space-charge limited condition).
 
-Find the relation between the current density $J$ and $V_0$.`,
+Find the relation between the current density $J$ and $V_0$, i.e. $J=f(V_0)$.`,
 
   params: [
     { id: 'V0', label: 'V_0', min: 10, max: 500, step: 5, value: 200, unit: '\\text{V}' },
@@ -115,7 +115,7 @@ Find the relation between the current density $J$ and $V_0$.`,
       title: 'Newton’s law → velocity',
       style: { electrons: { opacity: 0.35 } },
       text: 'With $m\\,du/dt=mu\\,du/dy=\\frac{d}{dy}(\\frac12mu^2)$, and $u(0)=V(0)=0$:',
-      math: '\\begin{gathered}m\\frac{du}{dt}=-eE(y)=e\\frac{dV}{dy}\\\\[4pt] \\tfrac12mu^2=eV\\;\\Rightarrow\\;u=\\Big(\\frac{2e}{m}V\\Big)^{1/2}\\end{gathered}',
+      math: '\\begin{gathered}\\mathbf{F}=m\\mathbf{a}=q\\mathbf{E}\\\\[4pt] m\\frac{du(y)}{dt}=-eE(y)=e\\frac{dV(y)}{dy}\\\\[4pt] \\tfrac12mu^2=eV\\;\\Rightarrow\\;u=\\Big(\\frac{2e}{m}V\\Big)^{1/2}\\end{gathered}',
       hide: ['E0'],
       add: ['axesPlot', 'uCurve'],
       view: { position: [1.3, -8.2, 2.0], target: [1.0, 0, 0.8] },

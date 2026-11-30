@@ -137,7 +137,7 @@ export default {
     },
     {
       title: 'Outside, $R\\ge b$: Laplace’s equation',
-      text: 'With $\\rho=0$ outside, $\\nabla^2V_o=0$.',
+      text: 'With $\\rho=0$ outside, $\\nabla^2V_o=0$ (Laplace’s equation). Integrate once, then $\\mathbf{E}_o=-\\nabla V_o=-\\mathbf{a}_R\\,dV_o/dR$.',
       math: '\\frac{1}{R^2}\\frac{d}{dR}\\Big(R^2\\frac{dV_o}{dR}\\Big)=0\\;\\Rightarrow\\;\\frac{dV_o}{dR}=\\frac{C_2}{R^2},\\quad \\mathbf{E}_o=-\\mathbf{a}_R\\frac{C_2}{R^2}',
       add: ['Eout'],
       focus: ['Ein', 'Eout'],
@@ -145,13 +145,14 @@ export default {
     },
     {
       title: 'Continuity at $R=b$',
-      text: 'There is no change of medium at $R=b$, so $\\mathbf{E}_o(b)=\\mathbf{E}_i(b)$: $C_2/b^2=\\rho_0b/3\\epsilon_0$. With $Q=-\\rho_0\\tfrac{4\\pi}{3}b^3$ this is the field of a point charge $Q$.',
-      math: '\\mathbf{E}_o=-\\mathbf{a}_R\\frac{\\rho_0b^3}{3\\epsilon_0R^2}=\\mathbf{a}_R\\frac{Q}{4\\pi\\epsilon_0R^2}',
+      text: 'There is no change of medium at $R=b$, so $\\mathbf{E}_i(R=b)=\\mathbf{E}_o(R=b)$. With $Q=-\\rho_0\\tfrac{4\\pi}{3}b^3$ the result is the field of a point charge $Q$: $\\mathbf{E}_o=\\mathbf{a}_RQ/4\\pi\\epsilon_0R^2$.',
+      math: '\\begin{aligned}&\\frac{C_2}{b^2}=\\frac{\\rho_0}{3\\epsilon_0}b\\;\\Rightarrow\\;C_2=\\frac{\\rho_0b^3}{3\\epsilon_0}\\\\ &\\mathbf{E}_o=-\\mathbf{a}_R\\frac{\\rho_0b^3}{3\\epsilon_0R^2},\\qquad R\\ge b\\end{aligned}',
       show: ['axes', 'cloudLite', 'Egraph'],
       view: { position: [1.3, -6.2, 0.9], target: [1.25, 0, -0.35] },
     },
     {
       title: 'The potential',
+      extra: true,
       text: 'Integrating once more: $V_o=-\\rho_0b^3/3\\epsilon_0R+C_2\'$ with $C_2\'=0$ because $V_o\\to0$ at infinity, and $V_i=\\rho_0R^2/6\\epsilon_0+C_1\'$ with $C_1\'=-\\rho_0b^2/2\\epsilon_0$ from continuity of $V$ at $R=b$.',
       math: '\\begin{aligned}V_i&=-\\frac{\\rho_0}{3\\epsilon_0}\\Big(\\frac{3b^2}{2}-\\frac{R^2}{2}\\Big), && R\\le b\\\\ V_o&=-\\frac{\\rho_0b^3}{3\\epsilon_0R}, && R\\ge b\\end{aligned}',
       hide: ['Egraph'],

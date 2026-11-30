@@ -137,6 +137,7 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
     },
     {
       title: 'Let the loop turn',
+      extra: true,
       text: 'If the loop is free to rotate, the torque turns it about $\\mathbf{T}$ until $\\mathbf{m}$ is aligned with $\\mathbf{B}$, where $\\mathbf{T}=0$ — the principle of the d-c motor and of a compass needle.',
       show: ['axes', 'spin', 'ghost', 'field'],
       onEnter({ layers, k, p, animate }) {

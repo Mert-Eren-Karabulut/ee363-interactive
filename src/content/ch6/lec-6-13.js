@@ -38,8 +38,6 @@ export default {
 Here $\\mathbf{B}=\\mathbf{a}_zB$ is uniform; the particle starts with its velocity at angle $\\theta$ to $\\mathbf{B}$. Live values are for an electron or proton with $u=10^6$ m/s.`,
   keyEquations: [
     { tex: '\\mathbf{F}_m=q\\,\\mathbf{u}\\times\\mathbf{B}\\quad(\\mathrm{N})', note: 'magnetic force on a moving charge' },
-    { tex: '\\mathbf{F}=q(\\mathbf{E}+\\mathbf{u}\\times\\mathbf{B})', note: "Lorentz's force equation" },
-    { tex: 'r=\\frac{mu_\\perp}{|q|B},\\qquad \\omega=\\frac{|q|B}{m}', note: 'radius and angular frequency of the circular part of the motion' },
   ],
   params: [
     { id: 'th', label: '\\theta', min: 0, max: 90, step: 1, value: 60, unit: '^\\circ', hint: 'angle between u and B' },
@@ -98,23 +96,27 @@ Here $\\mathbf{B}=\\mathbf{a}_zB$ is uniform; the particle starts with its veloc
     },
     {
       title: 'No work is done',
+      extra: true,
       text: 'Since $\\mathbf{F}_m\\perp\\mathbf{u}$, $\\mathbf{F}_m\\cdot\\mathbf{u}=0$: a static magnetic field changes the direction of motion but not the speed or the kinetic energy.',
       math: 'dW=\\mathbf{F}_m\\cdot d\\boldsymbol{\\ell}=q(\\mathbf{u}\\times\\mathbf{B})\\cdot\\mathbf{u}\\,dt=0',
       add: ['path'],
     },
     {
       title: 'Circle in the plane normal to B',
+      extra: true,
       text: 'The component $u_\\perp=u\\sin\\theta$ turns at a constant rate: a circle (dashed projection) of radius $r$. Set $\\theta=90^\\circ$ for pure circular motion; increase $B$ for a smaller circle.',
       math: '\\frac{mu_\\perp^2}{r}=|q|u_\\perp B\\;\\Rightarrow\\;r=\\frac{mu_\\perp}{|q|B},\\quad\\omega=\\frac{|q|B}{m}',
       add: ['proj'],
     },
     {
       title: 'Helix along B',
+      extra: true,
       text: 'The component $u_\\parallel=u\\cos\\theta$ is not affected, so the particle spirals along $\\mathbf{B}$ with pitch $2\\pi u_\\parallel/\\omega$. Switch the sign of the charge: the sense of rotation reverses.',
       math: '\\text{pitch}=\\frac{2\\pi m u\\cos\\theta}{|q|B}',
     },
     {
       title: "Lorentz's force equation",
+      extra: true,
       text: 'With an electric field as well (slider $E$, along $\\mathbf{a}_y$) the total force is $q(\\mathbf{E}+\\mathbf{u}\\times\\mathbf{B})$. The orbit now drifts sideways with velocity $\\mathbf{E}\\times\\mathbf{B}/B^2$ — the same direction for both signs of charge.',
       math: '\\mathbf{F}=q(\\mathbf{E}+\\mathbf{u}\\times\\mathbf{B})',
       add: ['Efield'],

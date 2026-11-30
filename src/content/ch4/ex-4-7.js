@@ -112,23 +112,23 @@ The **height** of the surface in the scene is $V(x,y)$. Compare with Example 4-6
     {
       title: 'Boundary conditions',
       text: 'Compared with Example 4-6 only the $x$-condition at the far end changed: $V(a,y)=0$ instead of $V(\\infty,y)=0$.',
-      math: '\\begin{aligned}&V(x,y,z)=V(x,y)\\\\ &V(0,y)=V_0,\\quad V(a,y)=0\\\\ &V(x,0)=0,\\quad V(x,b)=0\\end{aligned}',
+      math: '\\begin{aligned}&V(x,y,z)=V(x,y) &&(1)\\\\ &\\text{In the }x\\text{-direction:}\\ \\ V(0,y)=V_0 &&(2)\\\\ &\\phantom{\\text{In the }x\\text{-direction:}}\\ \\ V(a,y)=0 &&(3)\\\\ &\\text{In the }y\\text{-direction:}\\ \\ V(x,0)=0 &&(4)\\\\ &\\phantom{\\text{In the }y\\text{-direction:}}\\ \\ V(x,b)=0 &&(5)\\end{aligned}',
     },
     {
       title: 'Same $Z$ and $Y$ as before',
-      text: 'Independence of $z$ gives $k_z=0$, $Z(z)=B_0$, so $k_y^2=-k_x^2=k^2$. The $y$-conditions are those of Example 4-6, hence $Y(y)=A_1\\sin ky$.',
-      math: 'Z(z)=B_0,\\qquad Y(y)=A_1\\sin ky',
+      text: 'B.C. (1), independence of $z$, gives $k_z=0$. The $y$-conditions (4), (5) are those of Example 4-6, hence $Y(y)=A_1\\sin ky$.',
+      math: '\\begin{aligned}&Z(z)=B_0,\\qquad k_y^2=-k_x^2=k^2\\\\ &Y(y)=A_1\\sin ky\\end{aligned}',
     },
     {
       title: '$X(x)$ must vanish at $x=a$',
-      text: 'A decaying exponential cannot be zero at $x=a$. Use the hyperbolic form of Table 4-1, $X=A_2\\sinh kx+B_2\\cosh kx$; $X(a)=0$ gives $B_2=-A_2\\sinh ka/\\cosh ka$, i.e. a shifted sinh.',
+      text: 'A decaying exponential cannot be zero at $x=a$. Use the hyperbolic form of Table 4-1, $X=A_2\\sinh kx+B_2\\cosh kx$; B.C. (3), $X(a)=0$, gives $B_2=-A_2\\sinh ka/\\cosh ka$, i.e. a shifted sinh.',
       math: 'X(x)=A_3\\sinh k(x-a)',
       add: ['Xprof'],
       view: { position: [1.2, -5.6, 1.6], target: [0.9, 0.8, 0.45] },
     },
     {
       title: 'Product solution',
-      text: '$V(x,b)=0$ again requires $k=n\\pi/b$. Shown: the $n=1$ term.',
+      text: 'B.C. (5), $V(x,b)=0$, again requires $k=n\\pi/b$. Shown: the $n=1$ term.',
       math: 'V_n(x,y)=C_n\'\\sinh\\frac{n\\pi}{b}(x-a)\\,\\sin\\frac{n\\pi y}{b}',
       hide: ['Xprof'],
       add: ['term1'],
@@ -136,7 +136,7 @@ The **height** of the surface in the scene is $V(x,y)$. Compare with Example 4-6
     },
     {
       title: 'Fourier series at $x=0$',
-      text: 'At $x=0$ the series must give $V_0$ for $0<y<b$. This is Eq. (4-99) with $C_n$ replaced by $-C_n\'\\sinh(n\\pi a/b)$, so Eq. (4-103) gives the coefficients directly.',
+      text: 'B.C. (2): at $x=0$ the series must give $V_0$ for $0<y<b$. This is Eq. (4-99) with $C_n$ replaced by $-C_n\'\\sinh(n\\pi a/b)$, so Eq. (4-103) gives the coefficients directly.',
       math: 'C_n\'=\\begin{cases}-\\dfrac{4V_0}{n\\pi\\sinh(n\\pi a/b)}, & n\\ \\text{odd}\\\\[4pt]0, & n\\ \\text{even}\\end{cases}',
     },
     {

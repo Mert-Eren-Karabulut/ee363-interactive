@@ -13,10 +13,9 @@ export default {
 
 For field calculations a magnetized body can therefore be replaced by **fictitious magnetization charges**: a surface density $\\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n$ and a volume density $\\rho_m=-\\nabla\\cdot\\mathbf{M}$. Change the length $L$ of the bar magnet with the slider.`,
   keyEquations: [
-    { tex: 'dV_m=\\frac{\\mathbf{M}\\cdot\\mathbf{a}_R}{4\\pi R^2}dv\'', note: 'potential of the dipole $\\mathbf{M}\\,dv\'$' },
-    { tex: "\\begin{gathered}V_m=\\frac1{4\\pi}\\oint_{S'}\\frac{\\mathbf{M}\\cdot\\mathbf{a}_n'}{R}ds' \\\\[4pt] +\\frac1{4\\pi}\\int_{V'}\\frac{-(\\nabla'\\cdot\\mathbf{M})}{R}dv'\\end{gathered}", note: 'compare Eq. (3-87) for a polarized dielectric' },
-    { tex: '\\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n\\quad(\\mathrm{A/m})', note: 'equivalent magnetization surface charge density' },
-    { tex: '\\rho_m=-\\nabla\\cdot\\mathbf{M}\\quad(\\mathrm{A/m^2})', note: 'equivalent magnetization volume charge density' },
+    { tex: "\\begin{gathered}V_m=\\frac1{4\\pi}\\oint_{S'}\\frac{\\mathbf{M}\\cdot\\mathbf{a}_n'}{R}ds' \\\\[4pt] +\\frac1{4\\pi}\\int_{V'}\\frac{-(\\nabla'\\cdot\\mathbf{M})}{R}dv'\\end{gathered}", note: '$\\mathbf{a}_n\'$: outward normal to $ds\'$ of the magnetized body; compare Eq. (3-87)' },
+    { tex: '\\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n\\quad(\\mathrm{A/m})', note: 'magnetization surface charge density' },
+    { tex: '\\rho_m=-\\nabla\\cdot\\mathbf{M}\\quad(\\mathrm{A/m^2})', note: 'magnetization volume charge density' },
   ],
   params: [
     { id: 'L', label: 'L', min: 0.4, max: 2.6, step: 0.01, value: 1.6, hint: 'length of the magnet (radius b = 0.45)' },
@@ -89,35 +88,38 @@ For field calculations a magnetized body can therefore be replaced by **fictitio
   steps: [
     {
       title: 'A magnetized body in a current-free region',
-      text: 'Each volume element is a magnetic dipole $\\mathbf{M}\\,dv\'$. Its scalar magnetic potential is that of a dipole, Eq. (6-54).',
-      math: "V_m=\\frac1{4\\pi}\\int_{V'}\\frac{\\mathbf{M}\\cdot\\mathbf{a}_R}{R^2}dv'",
+      text: 'In a current-free region each volume element is a magnetic dipole $\\mathbf{M}\\,dv\'$ with the scalar potential of a dipole. Integrate over a magnetized body (a magnet) carrying no current:',
+      math: "\\begin{gathered}dV_m=\\frac{\\mathbf{M}\\cdot\\mathbf{a}_R}{4\\pi R^2}dv'\\\\[4pt] V_m=\\frac1{4\\pi}\\int_{V'}\\frac{\\mathbf{M}\\cdot\\mathbf{a}_R}{R^2}dv'\\end{gathered}",
       show: ['body', 'M'],
     },
     {
       title: 'Same form as a polarized dielectric',
-      text: 'Following the steps that led to Eq. (3-87), $V_m$ splits into a surface term and a volume term.',
+      text: 'Following the steps that led to Eq. (3-87), $V_m$ splits into a surface term and a volume term; $\\mathbf{a}_n\'$ is the outward normal to the surface element $ds\'$ of the magnetized body.',
       math: "\\begin{gathered}V_m=\\frac1{4\\pi}\\oint_{S'}\\frac{\\mathbf{M}\\cdot\\mathbf{a}_n'}{R}ds' \\\\[4pt] +\\frac1{4\\pi}\\int_{V'}\\frac{-(\\nabla'\\cdot\\mathbf{M})}{R}dv'\\end{gathered}",
     },
     {
       title: 'Equivalent magnetization charges',
-      text: 'For a uniformly magnetized bar: $\\rho_{ms}=+M_0$ on the top face, $-M_0$ on the bottom face, $0$ on the side wall (there $\\mathbf{M}\\perp\\mathbf{a}_n$), and $\\rho_m=0$ inside.',
-      math: '\\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n,\\qquad \\rho_m=-\\nabla\\cdot\\mathbf{M}',
+      text: 'Therefore a magnetized body can be replaced by an equivalent (fictitious) magnetization surface charge density $\\rho_{ms}$ and an equivalent (fictitious) magnetization volume charge density $\\rho_m$. For the uniformly magnetized bar: $\\rho_{ms}=+M_0$ on the top face, $-M_0$ on the bottom face, $0$ on the side wall (there $\\mathbf{M}\\perp\\mathbf{a}_n$), and $\\rho_m=0$ inside.',
+      math: '\\begin{gathered}\\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n\\quad(\\mathrm{A/m})\\\\[4pt] \\rho_m=-\\nabla\\cdot\\mathbf{M}\\quad(\\mathrm{A/m^2})\\end{gathered}',
       add: ['charges'],
       hide: ['M'],
     },
     {
+      extra: true,
       title: '$\\mathbf{H}$ lines go from $+\\rho_{ms}$ to $-\\rho_{ms}$',
       text: 'Like $\\mathbf{E}$ of charges: $\\mathbf{H}=-\\nabla V_m$ starts on the positive face and ends on the negative face — outside **and inside** the magnet, where $\\mathbf{H}$ points against $\\mathbf{M}$ (the demagnetizing field). Make the magnet short with $L$: the inside $\\mathbf{H}$ gets stronger.',
       math: '\\mathbf{H}=-\\nabla V_m\\quad(\\text{current-free region})',
       add: ['Hl'],
     },
     {
+      extra: true,
       title: '$\\mathbf{B}$ lines are closed',
       text: '$\\mathbf{B}=\\mu_0(\\mathbf{H}+\\mathbf{M})$ has no divergence: its lines pass through the faces without a break and close on themselves. Outside the magnet $\\mathbf{B}=\\mu_0\\mathbf{H}$.',
       show: ['body', 'M', 'Bl'],
       style: { M: { opacity: 0.5 } },
     },
     {
+      extra: true,
       title: 'Two equivalent pictures',
       text: 'The surface currents $\\mathbf{J}_{ms}$ (Section 6-6) and the fictitious charges $\\rho_{ms}$ give the same field outside the magnet. Cheng prefers the current picture; magnetic charges are a mathematical model only.',
       show: ['body', 'charges', 'rings', 'Bl'],

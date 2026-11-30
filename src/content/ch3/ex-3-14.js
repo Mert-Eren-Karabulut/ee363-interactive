@@ -121,6 +121,7 @@ Determine $\\mathbf{E}_i$, $\\mathbf{D}_i$, and $\\mathbf{P}_i$ inside the lucit
     },
     {
       title: 'Why $\\mathbf{E}_i$ is smaller: bound charges',
+      extra: true,
       text: 'On the faces $\\rho_{ps}=\\mathbf{P}_i\\cdot\\mathbf{a}_n$: negative on the left face, positive on the right. Field lines of $\\mathbf{E}$ end on the negative bound charges, so only $1/\\epsilon_r$ of them cross the sheet. Change $\\epsilon_r$ with the slider.',
       math: '\\rho_{ps}=\\mp P_i=\\mp0.6875\\,\\epsilon_0E_o',
       show: ['axes', 'sheet', 'bound', 'Elines'],
@@ -128,6 +129,7 @@ Determine $\\mathbf{E}_i$, $\\mathbf{D}_i$, and $\\mathbf{P}_i$ inside the lucit
     },
     {
       title: 'Back in free space on the right',
+      extra: true,
       text: 'The same boundary condition at the right interface gives back the original $\\mathbf{D}_o$ and $\\mathbf{E}_o$.',
       math: '\\mathbf{D}_o=\\mathbf{D}_i,\\qquad \\mathbf{E}_o=\\frac{\\mathbf{D}_o}{\\epsilon_0}=\\mathbf{a}_xE_o',
       show: ['axes', 'sheet', 'Eout', 'Ein', 'Drow', 'Prow', 'bound'],

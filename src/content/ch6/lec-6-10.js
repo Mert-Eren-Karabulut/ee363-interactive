@@ -13,10 +13,10 @@ export default {
 The normal component of $\\mathbf{B}$ is always continuous. The tangential component of $\\mathbf{H}$ jumps only where a surface current $\\mathbf{J}_s$ flows; between ordinary media $\\mathbf{J}_s=0$ and the field lines **refract**.`,
   keyEquations: [
     { tex: 'B_{1n}=B_{2n}\\quad(\\mathrm{T})', note: 'from $\\nabla\\cdot\\mathbf{B}=0$ (pillbox)' },
-    { tex: '\\mu_1H_{1n}=\\mu_2H_{2n}', note: 'linear media' },
-    { tex: 'H_{1t}-H_{2t}=J_{sn}\\quad(\\mathrm{A/m})', note: 'from $\\oint_C\\mathbf{H}\\cdot d\\boldsymbol{\\ell}=I$ (closed path)' },
-    { tex: '\\mathbf{a}_{n2}\\times(\\mathbf{H}_1-\\mathbf{H}_2)=\\mathbf{J}_s', note: '$\\mathbf{a}_{n2}$: outward unit normal from medium 2' },
-    { tex: '\\frac{\\tan\\alpha_2}{\\tan\\alpha_1}=\\frac{\\mu_2}{\\mu_1}', note: 'refraction when $\\mathbf{J}_s=0$' },
+    { tex: '\\mu_1H_{1n}=\\mu_2H_{2n}', note: 'linear & isotropic media, $\\mathbf{B}_1=\\mu_1\\mathbf{H}_1$, $\\mathbf{B}_2=\\mu_2\\mathbf{H}_2$' },
+    { tex: 'H_{1t}-H_{2t}=J_{sn}\\quad(\\mathrm{A/m})', note: '$J_{sn}$: surface current density on the interface normal to the contour' },
+    { tex: '\\mathbf{a}_{n2}\\times(\\mathbf{H}_1-\\mathbf{H}_2)=\\mathbf{J}_s\\quad(\\mathrm{A/m})', note: '$\\mathbf{a}_{n2}$: outward unit normal from medium 2 at the interface' },
+    { tex: 'H_{1t}=H_{2t}', note: 'both conductivities finite: no free surface current' },
   ],
   params: [
     muParam('m1', '\\mu_{r1}', 1),
@@ -101,7 +101,7 @@ The normal component of $\\mathbf{B}$ is always continuous. The tangential compo
     },
     {
       title: 'Ordinary media: no surface current',
-      text: 'When both conductivities are finite, currents are volume currents and $\\mathbf{J}_s=0$ (set $J_{sn}=0$). Tangential $\\mathbf{H}$ is then continuous — it jumps only at an ideal perfect conductor or a superconductor.',
+      text: 'When the conductivities of both media are **finite**, currents are defined by volume current densities and free surface currents do not exist at the interface ($J_{sn}=0$: set the slider to zero). So the tangential component of $\\mathbf{H}$ is continuous across the boundary of almost all physical media; it is discontinuous only at an interface with an ideal perfect conductor (superconductor).',
       math: 'H_{1t}=H_{2t}',
       show: ['axes', 'media', 'normal', 'Blines', 'H'],
       style: { Blines: { opacity: 0.5 } },
@@ -109,13 +109,15 @@ The normal component of $\\mathbf{B}$ is always continuous. The tangential compo
     },
     {
       title: 'Refraction of the field lines',
-      text: 'Dividing $H_{1t}=H_{2t}$ by $\\mu_1H_{1n}=\\mu_2H_{2n}$ gives the refraction law. The blue lines are **B** lines; each crosses the interface with the same normal flux.',
+      extra: true,
+      text: 'Dividing $H_{1t}=H_{2t}$ by $\\mu_1H_{1n}=\\mu_2H_{2n}$ gives the refraction law (derived on the slides in Example 6-12). The blue lines are **B** lines; each crosses the interface with the same normal flux.',
       math: '\\frac{\\tan\\alpha_2}{\\tan\\alpha_1}=\\frac{\\mu_2}{\\mu_1}',
       add: ['angles'],
       style: { Blines: { opacity: 0.45 } },
     },
     {
       title: 'Air and iron',
+      extra: true,
       text: 'Make medium 2 ferromagnetic ($\\mu_{r2}\\to1000$): $\\alpha_2\\to90^\\circ$, the field inside the iron runs almost parallel to the surface. Make medium 1 the iron instead: $\\alpha_2\\to0$, flux leaves iron almost normal to its surface.',
       show: ['axes', 'media', 'normal', 'Blines', 'H', 'angles'],
     },

@@ -34,10 +34,9 @@ export default {
 
 Change the emfs and resistances and walk around the loop on the potential "fence".`,
   keyEquations: [
-    { tex: '\\mathcal{V}=\\int_2^1\\mathbf{E}_i\\cdot d\\boldsymbol{\\ell}=-\\int_2^1\\mathbf{E}\\cdot d\\boldsymbol{\\ell}', note: 'emf (V), integrals inside the source' },
-    { tex: '\\mathcal{V}=\\int_1^2\\mathbf{E}\\cdot d\\boldsymbol{\\ell}=V_{12}=V_1-V_2', note: 'integral outside the source: a voltage rise' },
-    { tex: '\\mathbf{J}=\\sigma(\\mathbf{E}+\\mathbf{E}_i),\\qquad \\mathcal{V}=\\oint_C\\frac1\\sigma\\mathbf{J}\\cdot d\\boldsymbol{\\ell}=RI', note: 'source connected to a resistor' },
-    { tex: '\\sum_j\\mathcal{V}_j=\\sum_kR_kI_k', note: 'Kirchhoff’s voltage law (V)' },
+    { tex: '\\mathcal{V}=\\int_2^1\\mathbf{E}_i\\cdot d\\boldsymbol{\\ell}=-\\int_2^1\\mathbf{E}\\cdot d\\boldsymbol{\\ell}', note: 'emf ≡ measure of the strength of the nonconservative source (V); integrals inside the source' },
+    { tex: '\\mathcal{V}=\\oint_C(\\mathbf{E}+\\mathbf{E}_i)\\cdot d\\boldsymbol{\\ell}=\\oint_C\\frac1\\sigma\\mathbf{J}\\cdot d\\boldsymbol{\\ell}=RI', note: 'source connected to a resistor ($\\sigma$, $\\ell$, uniform $S$, $J=I/S$)' },
+    { tex: '\\sum_j\\mathcal{V}_j=\\sum_kR_kI_k\\quad(\\mathrm{V})', note: 'Kirchhoff’s voltage law' },
   ],
   params: [
     { id: 'V1', label: '\\mathcal{V}_1', min: 1, max: 12, step: 0.5, value: 9, unit: '\\text{V}' },
@@ -149,7 +148,7 @@ Change the emfs and resistances and walk around the loop on the potential "fence
     },
     {
       title: 'Electromotive force',
-      text: 'The emf is the line integral of $\\mathbf{E}_i$ from the negative to the positive electrode, inside the source. It is measured in volts — it is *not* a force.',
+      text: 'The emf is a measure of the strength of the nonconservative source: the line integral of $\\mathbf{E}_i$ from the negative to the positive electrode, inside the source. It is measured in volts — it is *not* a force.',
       math: '\\mathcal{V}=\\int_2^1\\mathbf{E}_i\\cdot d\\boldsymbol{\\ell}=-\\int_2^1\\mathbf{E}\\cdot d\\boldsymbol{\\ell}\\quad(\\text{inside})',
     },
     {

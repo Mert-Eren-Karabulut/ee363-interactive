@@ -13,9 +13,7 @@ export default {
   section: '3-11',
   title: 'Energy to assemble a uniformly charged sphere',
   source: 'slides',
-  statement: `Find the energy required to assemble a uniform sphere of charge of radius $b$ and volume charge density $\\rho$.
-
-The sphere is built up by bringing a succession of thin spherical layers of thickness $dR$ in from infinity.`,
+  statement: `Find the energy required to assemble a uniform sphere of charge of radius $b$ and volume charge density $\\rho$.`,
 
   params: [
     { id: 'u', label: 'R/b', min: 0.15, max: 1, step: 0.01, value: 0.6, hint: 'radius already assembled' },
@@ -100,8 +98,8 @@ The sphere is built up by bringing a succession of thin spherical layers of thic
     },
     {
       title: 'Partially built sphere of radius $R$',
-      text: 'Charge already in place, and the potential on its surface (it acts like a point charge for points outside it):',
-      math: '\\begin{aligned}Q_R&=\\rho\\,\\tfrac43\\pi R^3\\\\ V_R&=\\frac{Q_R}{4\\pi\\epsilon_0R}=\\frac{\\rho\\tfrac43\\pi R^3}{4\\pi\\epsilon_0 R}=\\frac{\\rho R^2}{3\\epsilon_0}\\end{aligned}',
+      text: 'The potential on its surface (it acts like a point charge $Q_R$ for points outside it), with $Q_R$ the charge already in place:',
+      math: '\\begin{aligned}V_R&=\\frac{Q_R}{4\\pi\\epsilon_0R}=\\frac{\\rho\\tfrac43\\pi R^3}{4\\pi\\epsilon_0 R}=\\frac{\\rho R^2}{3\\epsilon_0}\\\\ Q_R&=\\rho\\,\\tfrac43\\pi R^3\\end{aligned}',
       show: ['axes', 'outline', 'core', 'coreLab', 'vrLabel'],
     },
     {

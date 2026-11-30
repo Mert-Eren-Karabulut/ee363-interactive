@@ -12,8 +12,7 @@ export default {
 
 Capacitance and resistance use the **same** $L$ and $S$, so for a homogeneous medium $RC=\\epsilon/\\sigma$ whatever the geometry.`,
   keyEquations: [
-    { tex: 'C=\\frac{Q}{V}=\\frac{\\oint_S\\epsilon\\mathbf{E}\\cdot d\\mathbf{s}}{-\\int_L\\mathbf{E}\\cdot d\\boldsymbol{\\ell}}', note: '$S$ encloses the positive conductor; $L$ runs from the negative to the positive conductor' },
-    { tex: 'R=\\frac{V}{I}=\\frac{-\\int_L\\mathbf{E}\\cdot d\\boldsymbol{\\ell}}{\\oint_S\\sigma\\mathbf{E}\\cdot d\\mathbf{s}}', note: 'resistance between the conductors (Ω)' },
+    { tex: 'R=\\frac{V}{I}=\\frac{-\\int_L\\mathbf{E}\\cdot d\\boldsymbol{\\ell}}{\\oint_S\\mathbf{J}\\cdot d\\mathbf{s}}=\\frac{-\\int_L\\mathbf{E}\\cdot d\\boldsymbol{\\ell}}{\\oint_S\\sigma\\mathbf{E}\\cdot d\\mathbf{s}}', note: 'resistance between the conductors (Ω); $S$ encloses the positive conductor, $L$ runs from the negative to the positive one' },
     { tex: 'RC=\\frac{C}{G}=\\frac{\\epsilon}{\\sigma}', note: 'when $\\epsilon$ and $\\sigma$ have the same space dependence (e.g. homogeneous)' },
     { tex: 'R=\\frac{V_0}{I},\\qquad I=\\int_S\\sigma\\mathbf{E}\\cdot d\\mathbf{s}', note: 'the 5-step procedure: assume $V_0$, find $\\mathbf{E}$, then $I$' },
   ],
@@ -87,7 +86,7 @@ Capacitance and resistance use the **same** $L$ and $S$, so for a homogeneous me
   steps: [
     {
       title: 'Two conductors in a lossy dielectric',
-      text: 'The battery puts $+Q$ and $-Q$ on the conductors. Because the medium conducts a little, a steady current $I$ flows from the positive to the negative conductor; the battery keeps it going. $\\mathbf{J}=\\sigma\\mathbf{E}$: same streamlines.',
+      text: 'The battery puts $+Q$ and $-Q$ on the conductors. Now the dielectric medium is lossy (small but nonzero conductivity), so a steady current $I$ flows from the positive to the negative conductor; the battery keeps it going. Ohm’s law $\\mathbf{J}=\\sigma\\mathbf{E}$ ensures that the streamlines of $\\mathbf{J}$ and $\\mathbf{E}$ are the same in an isotropic medium.',
       show: ['conductors', 'field', 'circuit'],
       view: { position: [0.6, -7.2, 2.4], target: [0, 0, -0.3] },
     },
@@ -110,11 +109,12 @@ Capacitance and resistance use the **same** $L$ and $S$, so for a homogeneous me
     },
     {
       title: 'Procedure for $R$',
-      text: '1. Choose a coordinate system suited to the geometry.\n2. Assume a potential difference $V_0$ between the terminals.\n3. Find $\\mathbf{E}$ in the conductor (homogeneous $\\sigma$: solve $\\nabla^2V=0$, then $\\mathbf{E}=-\\nabla V$).\n4. Find the total current $I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}=\\int_S\\sigma\\mathbf{E}\\cdot d\\mathbf{s}$.\n5. $R=V_0/I$.',
+      text: '1. Choose a coordinate system suited to the geometry.\n2. Assume a potential difference $V_0$ between the conductor terminals.\n3. Find $\\mathbf{E}$ in the conductor (homogeneous $\\sigma$: solve $\\nabla^2V=0$, then $\\mathbf{E}=-\\nabla V$).\n4. Find the total current $I=\\int_S\\mathbf{J}\\cdot d\\mathbf{s}=\\int_S\\sigma\\mathbf{E}\\cdot d\\mathbf{s}$, where $S$ is the cross-sectional area over which $I$ flows.\n5. $R=V_0/I$.',
       show: ['conductors', 'field', 'circuit'],
     },
     {
       title: 'Or start from $I$',
+      extra: true,
       text: 'If the geometry makes $\\mathbf{J}$ easy to find from a total current $I$, assume $I$, get $\\mathbf{J}$ and $\\mathbf{E}=\\mathbf{J}/\\sigma$, then integrate from the low- to the high-potential terminal. The assumed $I$ cancels in $R=V_0/I$. (If $\\sigma$ varies in space, $\\nabla^2V=0$ does not hold.)',
       math: 'V_0=-\\int\\mathbf{E}\\cdot d\\boldsymbol{\\ell}',
     },

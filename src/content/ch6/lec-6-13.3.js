@@ -12,9 +12,10 @@ export default {
 
 Two bookkeeping choices — constant flux linkages or constant currents — give the same force. The scene shows an electromagnet whose armature moves a little toward the core ($d\\boldsymbol{\\ell}$ along the force).`,
   keyEquations: [
-    { tex: '\\mathbf{F}_\\Phi=-\\nabla W_m,\\qquad(T_\\Phi)_z=-\\frac{\\partial W_m}{\\partial\\phi}', note: 'constant flux linkages' },
-    { tex: 'dW_s=\\sum_kI_k\\,d\\Phi_k=dW+dW_m,\\qquad dW_m=\\tfrac12dW_s', note: 'constant currents' },
-    { tex: '\\mathbf{F}_I=\\nabla W_m,\\qquad(T_I)_z=\\frac{\\partial W_m}{\\partial\\phi}', note: 'constant currents' },
+    { tex: '\\mathbf{F}_\\Phi=-\\nabla W_m\\quad(\\mathrm{N})', note: 'force under constant flux conditions' },
+    { tex: '(T_\\Phi)_z=-\\frac{\\partial W_m}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})', note: 'torque under constant flux conditions (rotation about the $z$-axis)' },
+    { tex: '\\mathbf{F}_I=\\nabla W_m\\quad(\\mathrm{N})', note: 'force under constant current conditions ($dW_m=\\tfrac12dW_s$)' },
+    { tex: '(T_I)_z=\\frac{\\partial W_m}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})', note: 'torque under constant current conditions' },
   ],
   camera: { position: [2.7, -8.6, 1.6], target: [2.5, 0, 0.4] },
 
@@ -72,18 +73,18 @@ Two bookkeeping choices — constant flux linkages or constant currents — give
     },
     {
       title: 'Components and torque',
-      text: 'If the circuit can only rotate about the $z$-axis, the mechanical work is $(T_\\Phi)_z\\,d\\phi$:',
-      math: '(F_\\Phi)_x=-\\frac{\\partial W_m}{\\partial x},\\ \\ (F_\\Phi)_y=-\\frac{\\partial W_m}{\\partial y},\\ \\ (F_\\Phi)_z=-\\frac{\\partial W_m}{\\partial z};\\qquad(T_\\Phi)_z=-\\frac{\\partial W_m}{\\partial\\phi}',
+      text: 'In Cartesian coordinates the force has the three components on the first lines. If the circuit is constrained to rotate about the $z$-axis, the mechanical work done by the system is $(T_\\Phi)_z\\,d\\phi$, which gives the torque under constant flux conditions:',
+      math: '\\begin{aligned}&(F_\\Phi)_x=-\\frac{\\partial W_m}{\\partial x},\\ \\ (F_\\Phi)_y=-\\frac{\\partial W_m}{\\partial y},\\\\&(F_\\Phi)_z=-\\frac{\\partial W_m}{\\partial z};\\qquad(T_\\Phi)_z=-\\frac{\\partial W_m}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})\\end{aligned}',
     },
     {
       title: 'Constant currents',
-      text: 'Now current sources counteract the induced emfs and keep every $I_k$ fixed. They supply $dW_s$; since $W_m=\\tfrac12\\sum I_k\\Phi_k$, the stored energy rises by exactly half of it — the other half is the mechanical work.',
-      math: 'dW_s=\\sum_kI_kd\\Phi_k=dW+dW_m,\\quad dW_m=\\tfrac12\\sum_kI_kd\\Phi_k=\\tfrac12dW_s',
+      text: 'Now the circuits are connected to current sources that counteract the induced emfs resulting from the changes in flux linkages caused by the virtual displacement $d\\boldsymbol{\\ell}$, and keep every $I_k$ fixed. The energy supplied by the sources is $dW_s$; since $W_m=\\tfrac12\\sum I_k\\Phi_k$, the stored energy rises by exactly half of it — the other half is the mechanical work.',
+      math: '\\begin{aligned}dW_s&=\\sum_kI_k\\,d\\Phi_k=dW+dW_m\\\\dW_m&=\\tfrac12\\sum_kI_k\\,d\\Phi_k=\\tfrac12dW_s\\end{aligned}',
       show: ['core', 'arm', 'flux', 'moved', 'cur'],
     },
     {
       title: 'Force and torque at constant current',
-      text: 'Hence $dW=\\mathbf{F}_I\\cdot d\\boldsymbol{\\ell}=dW_m=(\\nabla W_m)\\cdot d\\boldsymbol{\\ell}$. Only the sign differs from the constant-flux formula; both give the same force for a given problem (Example 6-23).',
+      text: 'Hence $dW=\\mathbf{F}_I\\cdot d\\boldsymbol{\\ell}=dW_m=(\\nabla W_m)\\cdot d\\boldsymbol{\\ell}$: the force on the displaced circuit under constant current conditions. If the circuit is constrained to rotate about the $z$-axis, the $z$-component of the torque follows the same way. Only the sign differs from the constant-flux formulas; both give the same force for a given problem (Example 6-23).',
       math: '\\mathbf{F}_I=\\nabla W_m\\quad(\\mathrm{N}),\\qquad(T_I)_z=\\frac{\\partial W_m}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})',
       show: ['core', 'arm', 'flux', 'moved', 'phi', 'cur'],
     },

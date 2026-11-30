@@ -124,8 +124,8 @@ export default {
     },
     {
       title: '(a) Apply the boundary conditions',
-      text: '$V(0)=0$ gives $C_2=0$; $V(d)=V_0$ gives $C_1=V_0/d$. The potential rises **linearly** from the lower to the upper plate. The equipotential surfaces are planes parallel to the plates.',
-      math: 'V=\\frac{V_0}{d}\\,y',
+      text: 'At $y=0$, $V=0$ gives $C_2=0$; at $y=d$, $V=V_0$ gives $C_1=V_0/d$. The potential rises **linearly** from the lower to the upper plate. The equipotential surfaces are planes parallel to the plates.',
+      math: 'C_1=\\frac{V_0}{d}\\ \\text{and}\\ C_2=0\\quad\\Rightarrow\\quad V=\\frac{V_0}{d}\\,y',
       add: ['Vslice', 'Vgraph'],
       view: { position: [0.9, -7.6, 1.5], target: [0.5, 0, 0.5] },
     },
@@ -141,7 +141,7 @@ export default {
     {
       title: '(b) Lower plate',
       text: 'On a conductor surface $E_n=\\mathbf{a}_n\\cdot\\mathbf{E}=\\rho_s/\\epsilon$, where $\\mathbf{a}_n$ is the outward normal of the conductor. On the lower plate $\\mathbf{a}_n=\\mathbf{a}_y$.',
-      math: 'E_{n\\ell}=-\\frac{V_0}{d},\\qquad \\rho_{s\\ell}=-\\frac{\\epsilon V_0}{d}',
+      math: '\\begin{aligned}&E_n=\\mathbf{a}_n\\cdot\\mathbf{E}=\\frac{\\rho_s}{\\epsilon}\\\\ &E_{n\\ell}=-\\frac{V_0}{d},\\qquad \\rho_{s\\ell}=-\\frac{\\epsilon V_0}{d}\\end{aligned}',
       hide: ['Vslice', 'bcLabels'],
       add: ['nNeg', 'lowerQ'],
     },
@@ -154,6 +154,7 @@ export default {
     },
     {
       title: 'Field lines end on charges',
+      extra: true,
       text: 'Electric field lines in an electrostatic field begin on the positive charges of the upper plate and end on the negative charges of the lower plate. Change $\\epsilon_r$: the field stays $V_0/d$, but the charge densities grow with $\\epsilon$.',
       show: ['axes', 'lowerPlate', 'upperPlate', 'battery', 'Elines', 'lowerQ', 'upperQ', 'Vslice'],
       // see-through upper plate: its + charges sit on its lower face

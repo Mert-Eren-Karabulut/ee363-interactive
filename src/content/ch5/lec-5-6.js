@@ -20,6 +20,7 @@ Change $\\sigma_2/\\sigma_1$ and the angle of incidence; for lossy dielectrics c
     { tex: '\\frac{J_{1t}}{J_{2t}}=\\frac{\\sigma_1}{\\sigma_2}', note: 'tangential components' },
     { tex: '\\frac{\\tan\\alpha_2}{\\tan\\alpha_1}=\\frac{\\sigma_2}{\\sigma_1}', note: 'refraction of current lines (Ex. 5-3)' },
     { tex: '\\rho_s=\\Big(\\epsilon_1\\frac{\\sigma_2}{\\sigma_1}-\\epsilon_2\\Big)E_{2n}=\\Big(\\epsilon_1-\\epsilon_2\\frac{\\sigma_1}{\\sigma_2}\\Big)E_{1n}', note: 'interface charge between lossy dielectrics; $\\mathbf{a}_n$ outward from medium 2' },
+    { tex: '\\rho_s=\\epsilon_1E_{1n}=D_{1n}', note: 'medium 2 a much better conductor ($\\sigma_2\\gg\\sigma_1$, $\\sigma_1/\\sigma_2\\to0$)' },
   ],
   params: [
     { id: 'lr', label: '\\sigma_2/\\sigma_1', min: -2, max: 2, step: 0.05, value: 0.5, format: pow10 },
@@ -128,14 +129,14 @@ Change $\\sigma_2/\\sigma_1$ and the angle of incidence; for lossy dielectrics c
     },
     {
       title: 'Lossy dielectrics: interface charge',
-      text: 'Now each medium also has a permittivity. $E_{1t}=E_{2t}$ still holds, but the normal components must satisfy two conditions at once. Unless $\\sigma_2/\\sigma_1=\\epsilon_2/\\epsilon_1$, a surface charge appears.',
+      text: 'Interface between two different lossy dielectrics: each medium also has a permittivity. $E_{1t}=E_{2t}$ still holds, but the normal components must satisfy two conditions at once ($\\mathbf{a}_n$ outward from medium 2). Unless $\\sigma_2/\\sigma_1=\\epsilon_2/\\epsilon_1$, a surface charge must exist at the interface.',
       math: '\\begin{gathered}\\sigma_1E_{1n}=\\sigma_2E_{2n},\\quad \\epsilon_1E_{1n}-\\epsilon_2E_{2n}=\\rho_s\\\\[4pt] \\rho_s=\\Big(\\epsilon_1\\frac{\\sigma_2}{\\sigma_1}-\\epsilon_2\\Big)E_{2n}\\\\[4pt] \\phantom{\\rho_s}=\\Big(\\epsilon_1-\\epsilon_2\\frac{\\sigma_1}{\\sigma_2}\\Big)E_{1n}\\end{gathered}',
       add: ['charge'],
       view: { position: [3.2, -6.0, 3.4], target: [0, 0, -0.1] },
     },
     {
       title: 'Medium 2 a much better conductor',
-      text: 'If $\\sigma_2\\gg\\sigma_1$ ($\\sigma_1/\\sigma_2\\to0$), the interface charge reduces to the familiar result for a conductor surface, Eq. (3-122).',
+      text: 'If medium 2 is a much better conductor than medium 1 ($\\sigma_2\\gg\\sigma_1$, or $\\sigma_1/\\sigma_2\\to0$), the surface charge between the two media reduces to the familiar result for a conductor surface, Eq. (3-122).',
       math: '\\rho_s=\\epsilon_1E_{1n}=D_{1n}',
     },
   ],

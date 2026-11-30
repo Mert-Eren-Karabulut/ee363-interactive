@@ -11,6 +11,14 @@ const WE = 1.2;
 const surfTerm = (u) => 1 / u; // u = Rs/b ≥ 1
 const BX = 2.75, BH = 1.6; // bars: x position and height of the total We
 
+/** Scale S' to radius u·b and update the two bars. */
+function setS(layers, u) {
+  layers.Sg.scale.setScalar(u * B);
+  const { barV, barS } = layers.bars.userData;
+  const s = surfTerm(u);
+  barV.userData.set(((WE - s) / WE) * BH); barS.userData.set((s / WE) * BH);
+}
+
 export default {
   section: '3-11.1',
   title: 'Electrostatic Energy in Terms of Field Quantities',
@@ -19,9 +27,11 @@ export default {
 The scene: a uniformly charged sphere (radius $b$, charge $Q$) and a large spherical surface $S'$ that encloses all the charge. The bars show the two terms of Eq. (3-175) as fractions of $W_e$.`,
   keyEquations: [
     { tex: 'W_e=\\frac12\\oint_{S\'}V\\mathbf{D}\\cdot\\mathbf{a}_n\\,ds+\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv', note: 'from $\\nabla\\cdot(V\\mathbf{D})=V\\nabla\\cdot\\mathbf{D}+\\mathbf{D}\\cdot\\nabla V$ (3-174, 3-175)' },
-    { tex: 'W_e=\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv=\\frac12\\int_{V\'}\\epsilon E^2dv=\\frac12\\int_{V\'}\\frac{D^2}{\\epsilon}dv', note: '(3-176a, b, c)' },
+    { tex: 'W_e=\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv\\quad(\\mathrm{J})', note: 'electrostatic energy (3-176a)' },
+    { tex: 'W_e=\\frac12\\int_{V\'}\\epsilon E^2\\,dv\\quad(\\mathrm{J})', note: 'linear isotropic medium, $\\mathbf{D}=\\epsilon\\mathbf{E}$ (3-176b)' },
+    { tex: 'W_e=\\frac12\\int_{V\'}\\frac{D^2}{\\epsilon}\\,dv\\quad(\\mathrm{J})', note: '(3-176c)' },
     { tex: 'w_e=\\tfrac12\\mathbf{D}\\cdot\\mathbf{E}=\\tfrac12\\epsilon E^2=\\frac{D^2}{2\\epsilon}\\quad(\\mathrm{J/m^3})', note: 'electrostatic energy density (3-178)' },
-    { tex: 'W_e=\\tfrac12CV^2=\\tfrac12QV=\\frac{Q^2}{2C}', note: 'any two-conductor capacitor (3-180)' },
+    { tex: 'W_e=\\tfrac12CV^2=\\tfrac12QV=\\frac{Q^2}{2C}\\quad(\\mathrm{J})', note: 'any two-conductor capacitor (3-180)' },
   ],
   params: [
     { id: 'u', label: 'R_{S\'}/b', min: 1, max: 5, step: 0.05, value: 2, hint: 'radius of S\'' },
@@ -78,40 +88,48 @@ The scene: a uniformly charged sphere (radius $b$, charge $Q$) and a large spher
     },
     {
       title: 'Write $\\rho=\\nabla\\cdot\\mathbf{D}$',
-      text: 'Use the vector identity, then the divergence theorem on the first term, and $\\mathbf{E}=-\\nabla V$ in the second. $V\'$ may be any volume that contains all the charges.',
-      math: '\\begin{aligned}W_e&=\\frac12\\int_{V\'}(\\nabla\\cdot\\mathbf{D})V\\,dv\\\\&=\\frac12\\oint_{S\'}V\\mathbf{D}\\cdot\\mathbf{a}_nds+\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv\\end{aligned}',
+      text: 'Using the vector identity $\\nabla\\cdot(V\\mathbf{D})=V\\nabla\\cdot\\mathbf{D}+\\mathbf{D}\\cdot\\nabla V$, then the divergence theorem on the first term and $\\mathbf{E}=-\\nabla V$ in the second. $V\'$ can be any volume containing all the charges.',
+      math: '\\begin{aligned}W_e&=\\frac12\\int_{V\'}\\nabla\\cdot(V\\mathbf{D})\\,dv-\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\nabla V\\,dv\\\\&=\\frac12\\oint_{S\'}V\\mathbf{D}\\cdot\\mathbf{a}_nds+\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv\\end{aligned}',
       add: ['Sg', 'bars'],
-      onEnter({ layers, p }) {
-        layers.Sg.scale.setScalar(p.u * B);
-        const { barV, barS } = layers.bars.userData;
-        const s = surfTerm(p.u);
-        barV.userData.set(((WE - s) / WE) * BH); barS.userData.set((s / WE) * BH);
-      },
+      onEnter({ layers, p }) { setS(layers, p.u); },
     },
     {
       title: "Let $S'$ grow without bound",
-      text: 'On $S\'$, $V\\propto1/R$ and $D\\propto1/R^2$ while the area grows as $R^2$: the surface term falls as $1/R$ and vanishes as $R\\to\\infty$. Its share moves into the volume term (bars). The slider sets $R_{S\'}$ too.',
+      text: 'On $S\'$, $V\\propto1/R$ and $D\\propto1/R^2$ while the area grows as $R^2$: the surface term (circled on the slide) falls as $1/R$ and vanishes for a very large surface. Its share moves into the volume term (bars). The slider sets $R_{S\'}$ too.',
       math: '\\frac12\\oint_{S\'}V\\mathbf{D}\\cdot\\mathbf{a}_nds\\ \\propto\\ \\frac1R\\ \\to\\ 0',
       onEnter({ layers, k, p, animate }) {
-        const { barV, barS } = layers.bars.userData;
-        const set = (u) => {
-          layers.Sg.scale.setScalar(u * B);
-          const s = surfTerm(u);
-          barV.userData.set(((WE - s) / WE) * BH); barS.userData.set((s / WE) * BH);
-        };
-        if (!animate) { set(Math.max(p.u, 4.2)); return; }
-        k.tween(2.5, (t) => set(p.u + (Math.max(p.u, 4.2) - p.u) * t));
+        const end = Math.max(p.u, 4.2);
+        if (!animate) { setS(layers, end); return; }
+        k.tween(2.5, (t) => setS(layers, p.u + (end - p.u) * t));
       },
     },
     {
-      title: 'Energy in terms of the fields',
-      text: 'Only the volume integral remains, now over all space. Its integrand defines the energy density $w_e$ (colour, square-root scale): largest at the surface of the charged sphere.',
-      math: '\\begin{aligned}W_e&=\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv=\\frac12\\int_{V\'}\\epsilon E^2dv\\\\ w_e&=\\tfrac12\\mathbf{D}\\cdot\\mathbf{E}=\\tfrac12\\epsilon E^2=\\frac{D^2}{2\\epsilon}\\end{aligned}',
+      title: 'Electrostatic energy',
+      text: 'Only the volume integral remains, now taken over all space.',
+      math: 'W_e=\\frac12\\int_{V\'}\\mathbf{D}\\cdot\\mathbf{E}\\,dv\\quad(\\mathrm{J})',
+      onEnter({ layers, p }) { setS(layers, Math.max(p.u, 4.2)); },
+    },
+    {
+      title: 'Linear isotropic medium',
+      text: 'Using $\\mathbf{D}=\\epsilon\\mathbf{E}$:',
+      math: '\\begin{aligned}W_e&=\\frac12\\int_{V\'}\\epsilon E^2\\,dv\\quad(\\mathrm{J})\\\\ W_e&=\\frac12\\int_{V\'}\\frac{D^2}{\\epsilon}\\,dv\\quad(\\mathrm{J})\\end{aligned}',
+      onEnter({ layers, p }) { setS(layers, Math.max(p.u, 4.2)); },
+    },
+    {
+      title: 'Electrostatic energy density $w_e$',
+      text: 'We can also define an energy density $w_e$, as if the energy were stored in the field (colour, square-root scale): here it is largest at the surface of the charged sphere.',
+      math: '\\begin{aligned}W_e&=\\int_{V\'}w_e\\,dv\\\\ w_e&=\\tfrac12\\mathbf{D}\\cdot\\mathbf{E}=\\tfrac12\\epsilon E^2=\\frac{D^2}{2\\epsilon}\\ \\ (\\mathrm{J/m^3})\\end{aligned}',
       show: ['outline', 'dens'],
     },
     {
+      title: 'Any two-conductor capacitor',
+      text: 'Example 3-24 evaluates $\\frac12\\int\\epsilon E^2dv$ for a parallel-plate capacitor; the result holds for any two-conductor capacitor (with $Q=CV$).',
+      math: '\\begin{aligned}W_e&=\\tfrac12CV^2\\quad(\\mathrm{J})\\\\ W_e&=\\tfrac12QV\\quad(\\mathrm{J})\\\\ W_e&=\\frac{Q^2}{2C}\\quad(\\mathrm{J})\\end{aligned}',
+    },
+    {
       title: 'Check: the uniform sphere',
-      text: 'With $E=Q R/(4\\pi\\epsilon_0b^3)$ inside and $Q/(4\\pi\\epsilon_0R^2)$ outside, the two parts give $Q^2/(40\\pi\\epsilon_0b)$ and $Q^2/(8\\pi\\epsilon_0b)$ — together the result of Example 3-22. For any capacitor the same idea gives $W_e=\\frac12CV^2$ (Example 3-24).',
+      extra: true,
+      text: 'With $E=Q R/(4\\pi\\epsilon_0b^3)$ inside and $Q/(4\\pi\\epsilon_0R^2)$ outside, the two parts give $Q^2/(40\\pi\\epsilon_0b)$ and $Q^2/(8\\pi\\epsilon_0b)$ — together the result of Example 3-22.',
       math: 'W_e=\\frac{Q^2}{40\\pi\\epsilon_0b}+\\frac{Q^2}{8\\pi\\epsilon_0b}=\\frac{3Q^2}{20\\pi\\epsilon_0b}',
     },
   ],

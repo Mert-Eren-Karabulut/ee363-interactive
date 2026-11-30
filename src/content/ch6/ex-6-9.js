@@ -111,8 +111,8 @@ export default {
     },
     {
       title: 'Equivalent magnetization charge densities',
-      text: 'With $\\mathbf{M}=\\mathbf{a}_zM_0$, Eqs. (6-69) and (6-70) give charges only on the end faces.',
-      math: '\\begin{gathered}\\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n=\\begin{cases}M_0 & \\text{top face}\\\\ -M_0 & \\text{bottom face}\\\\ 0 & \\text{side wall}\\end{cases}, \\\\[4pt] \\rho_m=0\\end{gathered}',
+      text: '$\\mathbf{M}=\\mathbf{a}_zM_0$ is uniform, so there is no volume charge. On the top face $\\mathbf{a}_n=\\mathbf{a}_z$ and $\\mathbf{M}\\cdot\\mathbf{a}_n=(\\mathbf{a}_zM_0)\\cdot\\mathbf{a}_z=M_0$; on the bottom face $\\mathbf{a}_n=-\\mathbf{a}_z$; on the side wall $\\mathbf{M}\\perp\\mathbf{a}_n$.',
+      math: '\\begin{gathered}\\rho_m=-\\nabla\\cdot\\mathbf{M}=0 \\\\[4pt] \\rho_{ms}=\\mathbf{M}\\cdot\\mathbf{a}_n=\\begin{cases}M_0 & \\text{top face}\\\\ -M_0 & \\text{bottom face}\\\\ 0 & \\text{side wall}\\end{cases}\\end{gathered}',
       add: ['charges'],
     },
     {
@@ -125,7 +125,7 @@ export default {
     {
       title: 'Approximate for $R\\gg L$',
       text: 'The two lines are almost parallel to $OP$, so $R_\\pm\\cong R\\mp\\frac L2\\cos\\theta$.',
-      math: '\\begin{gathered}\\frac1{R_+}\\cong\\frac1R\\Big(1+\\frac L{2R}\\cos\\theta\\Big) \\\\[4pt] \\frac1{R_-}\\cong\\frac1R\\Big(1-\\frac L{2R}\\cos\\theta\\Big) \\\\[4pt] V_m=\\frac{q_mL\\cos\\theta}{4\\pi R^2}=\\frac{(\\pi b^2M_0)L\\cos\\theta}{4\\pi R^2}\\end{gathered}',
+      math: '\\begin{gathered}\\frac1{R_+}\\cong\\Big(R-\\frac L2\\cos\\theta\\Big)^{-1} \\\\[4pt] \\cong\\frac1R\\Big(1+\\frac L{2R}\\cos\\theta\\Big) \\\\[4pt] \\frac1{R_-}\\cong\\frac1R\\Big(1-\\frac L{2R}\\cos\\theta\\Big) \\\\[4pt] V_m=\\frac{q_mL\\cos\\theta}{4\\pi R^2}=\\frac{(\\pi b^2M_0)L\\cos\\theta}{4\\pi R^2}\\end{gathered}',
       add: ['proj'],
       style: { magnet: { opacity: 0.6 } },
       view: { position: [3.2, -3.4, 1.8], target: [0, 0.2, 0.2] },
@@ -140,12 +140,14 @@ export default {
     },
     {
       title: 'Exact flux lines vs. the dipole field',
+      extra: true,
       text: 'Solid: the exact $\\mathbf{B}$ of the magnet. Dashed: Eq. (6-73). They agree at distant points.',
       show: ['magnetCut', 'field'],
       view: { position: [7.6, 0, 0.3], target: [0, 0, 0.1] },
     },
     {
       title: 'Same result with currents',
+      extra: true,
       text: 'This is the field of a single magnetic dipole of moment $I\\pi b^2$ (Eq. 6-44) with $I\\pi b^2\\to M_T$. With surface currents $\\mathbf{J}_{ms}=\\mathbf{a}_\\phi M_0$ the magnet is a stack of loops with total current $M_0L$ and area $\\pi b^2$: the same moment $M_T=(M_0L)\\pi b^2$.',
       show: ['magnetCut', 'rings', 'field'],
       view: { position: [7.6, 0, 0.3], target: [0, 0, 0.1] },

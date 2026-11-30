@@ -9,11 +9,13 @@ const L = 1.25; // half-length of each panel
 export default {
   section: '5-1',
   title: 'Types of Current',
-  statement: `So far charges were at rest. Charges in **motion** constitute a current. There are three kinds, caused by the motion of *free* charges:
+  statement: `Now we consider charges in **motion** that constitute current flow. How do we explain current flow in a cathode-ray tube (the medium is air), an open circuit?
 
-- **Convection** current: electrons and/or ions moving in a vacuum or rarefied gas (electron beam in a cathode-ray tube, a thunderstorm). Not governed by Ohm's law.
-- **Conduction** current: drift of conduction electrons and/or holes in conductors and semiconductors. Governed by Ohm's law.
-- **Electrolytic** current: migration of positive and negative ions in an electrolyte.
+Three types of electric current:
+
+- **(1) Convection** currents: due to the motion of positively or negatively charged particles in a vacuum or rarefied (low-density) gas — e.g. the electron beam in a cathode-ray tube.
+- **(2) Conduction** currents: in conductors and semiconductors, caused by the drift motion of conduction electrons and/or holes. Governed by Ohm's law.
+- **(3) Electrolytic** currents: the result of migration of positive and negative ions. An *electrolyte* is a liquid medium of low conductivity, usually a diluted salt solution; highly conductive metal electrodes are inserted in the solution.
 
 The slider sets the applied field. With no field there is random thermal motion but no net current.`,
   keyEquations: [
@@ -110,7 +112,7 @@ The slider sets the applied field. With no field there is random thermal motion 
     },
     {
       title: 'Convection current',
-      text: 'Electrons leave the hot cathode and are accelerated across the vacuum: they move *against* $\\mathbf{E}$, so $\\mathbf{J}$ points along $\\mathbf{E}$. They speed up as they go, so they bunch near the cathode. A mass transport — Ohm’s law does not apply (Ex. 5-1).',
+      text: 'Electrons leave the hot cathode and are accelerated across the vacuum: they move *against* $\\mathbf{E}$, so $\\mathbf{J}$ points along $\\mathbf{E}$. They speed up as they go, so they bunch near the cathode. Charged particles in a vacuum: Ohm’s law does not apply (Ex. 5-1).',
       math: '\\mathbf{J}=\\rho\\mathbf{u}',
       focus: ['conv'],
       view: { position: [-2.6, -4.0, 1.4], target: [-3.3, 0, 0] },
@@ -124,12 +126,13 @@ The slider sets the applied field. With no field there is random thermal motion 
     },
     {
       title: 'Electrolytic current',
-      text: 'In a salt solution the molecules split into ions (electrolysis). Positive ions move with $\\mathbf{E}$, negative ions against it — both contribute to a current along $\\mathbf{E}$. An electrolytic tank can model electrostatic boundary-value problems (Section 5-6).',
+      text: 'An electrolyte is a liquid of low conductivity, usually a diluted salt solution, with highly conductive metal electrodes inserted. Positive ions move with $\\mathbf{E}$, negative ions against it — both contribute to a current along $\\mathbf{E}$. An electrolytic tank can model electrostatic boundary-value problems (Section 5-6).',
       focus: ['elec'],
       view: { position: [4.0, -4.0, 1.4], target: [3.3, 0, 0] },
     },
     {
       title: 'This chapter',
+      extra: true,
       text: 'We concentrate on **conduction currents** governed by Ohm’s law: $\\mathbf{J}=\\sigma\\mathbf{E}$ → $V=IR$, emf and Kirchhoff’s voltage law, conservation of charge and Kirchhoff’s current law, Joule’s law, boundary conditions and resistance.',
       focus: ['cond'],
       view: { position: [0, -12.6, 4.2], target: [0, 0, -0.2] },

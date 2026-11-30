@@ -111,6 +111,7 @@ The magnetic force pushes the carriers sideways until the charge piled up on the
     },
     {
       title: 'Magnetic force: sideways push',
+      extra: true,
       text: 'Each carrier feels $q\\mathbf{u}\\times\\mathbf{B}$, perpendicular to $\\mathbf{B}$ and $\\mathbf{u}$ — toward the face $x=d$. Note that electrons and holes are pushed to the **same** face: both $q$ and $\\mathbf{u}$ change sign.',
       math: '\\mathbf{F}_m=q\\,\\mathbf{u}\\times\\mathbf{B}',
       hide: ['drift'],
@@ -119,15 +120,15 @@ The magnetic force pushes the carriers sideways until the charge piled up on the
     },
     {
       title: 'Charge build-up and the Hall field',
-      text: 'Carriers pile up on the face $x=d$ and leave the opposite charge on $x=0$. The resulting transverse field grows until it stops the sideways drift. In the steady state the net force on a carrier is zero:',
-      math: 'q\\mathbf{E}_h+q\\mathbf{u}\\times\\mathbf{B}=0\\;\\Rightarrow\\;\\mathbf{E}_h=-\\mathbf{u}\\times\\mathbf{B}',
+      text: 'Carriers pile up on the face $x=d$ and leave the opposite charge on $x=0$. The resulting transverse field grows until it stops the sideways drift. In the steady state the net force on the charge carriers is zero, $\\mathbf{F}_e+\\mathbf{F}_m=0$ with $\\mathbf{F}_e=q\\mathbf{E}_h$ and $\\mathbf{F}_m=q\\mathbf{u}\\times\\mathbf{B}$:',
+      math: '\\mathbf{E}_h+\\mathbf{u}\\times\\mathbf{B}=0\\quad\\Rightarrow\\quad\\mathbf{E}_h=-\\mathbf{u}\\times\\mathbf{B}',
       show: ['slab', 'Bf', 'J', 'drift', 'charges', 'Eh', 'bal'],
       dim: ['drift'],
       view: 'home',
     },
     {
       title: 'Hall field for electron carriers',
-      text: 'This is the **Hall effect**; $\\mathbf{E}_h$ is the **Hall field**. For conductors and n-type semiconductors with $J_0>0$:',
+      text: 'This is known as the **Hall effect**; $\\mathbf{E}_h=-\\mathbf{u}\\times\\mathbf{B}$ is the **Hall field**. For conductors and n-type semiconductors with $J_0>0$:',
       math: '\\mathbf{E}_h=-(-\\mathbf{a}_yu_0)\\times\\mathbf{a}_zB_0=\\mathbf{a}_xu_0B_0',
       hide: ['bal'],
       dim: ['drift'],

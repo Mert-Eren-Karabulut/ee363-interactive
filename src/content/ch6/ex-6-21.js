@@ -105,6 +105,7 @@ Make $I_2$ negative to see the case of opposite currents.`,
     },
     {
       title: 'Opposite currents repel',
+      extra: true,
       text: 'Drag $I_2$ below zero: both forces reverse. The total field lines show it — for attraction they wrap around both wires; for repulsion they crowd between them.',
       show: ['axes', 'wires', 'dims', 'F12', 'F21', 'total'],
       view: { position: [3.1, 0.5, 4.5], target: [0, 0.5, -0.25] },

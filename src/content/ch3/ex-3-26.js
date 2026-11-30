@@ -7,33 +7,31 @@ import { axesCustom, gridPoints, dots, plateZ, battery, plot2D, sci, EPS0_SI } f
 
 const HX = 1.2, HY = 0.85;
 const SC = 0.4; // drawn units per mm of separation
-const PO = [2.15, 0, -0.35]; // origin of the W_e(x) graphs
+const PO = [2.4, 0, -0.35]; // origin of the W_e(x) graphs
 
 export default {
   id: '3-26',
   section: '3-11.2',
   title: 'Force on the plates of a parallel-plate capacitor',
   source: 'slides',
-  statement: `Determine the force on the conducting plates of a charged parallel-plate capacitor. The plates have an area $S$ and are separated in air by a distance $x$.
-
-Solve it twice: (1) assuming fixed charges, (2) assuming fixed potentials. Fringing is neglected.`,
+  statement: `Determine the force on the conducting plates of a charged parallel-plate capacitor. The plates have an area $S$ and are separated in air by a distance $x$.`,
 
   params: [
     { id: 'x', label: 'x', min: 0.5, max: 4, step: 0.05, value: 2, unit: '\\,\\mathrm{mm}' },
     { id: 'V', label: 'V', min: 10, max: 1000, step: 10, value: 500, unit: '\\,\\mathrm{V}', hint: 'voltage at this x' },
     { id: 'S', label: 'S', min: 25, max: 400, step: 5, value: 100, unit: '\\,\\mathrm{cm^2}' },
   ],
-  camera: { position: [1.4, -7.6, 2.0], target: [0.85, 0, 0.55] },
+  camera: { position: [1.45, -7.8, 2.0], target: [0.95, 0, 0.55] },
 
   build(k, p) {
     const g = p.x * SC; // drawn gap
     const t = 0.06;
-    const xb = -HX - 0.85;
+    const xb = HX + 0.5; // battery on the right, as in the slide sketch
     const plates = k.group(
       plateZ(k, [0, 0, -t / 2], HX, HY, t),
       plateZ(k, [0, 0, g + t / 2], HX, HY, t),
       k.label([HX - 0.3, HY * 0.8, g + t + 0.14], '\\text{Area } S', { color: '#444' }),
-      k.dimension([HX + 0.15, -HY, 0], [HX + 0.15, -HY, g], 'x', { color: '#444' }),
+      k.dimension([-HX - 0.15, -HY, 0], [-HX - 0.15, -HY, g], 'x', { color: '#444' }),
     );
     const top = gridPoints([-HX + 0.12, -HY + 0.12, g - 0.035], [2 * HX - 0.24, 0, 0], [0, 2 * HY - 0.24, 0], 9, 5);
     const charges = k.group(
@@ -55,8 +53,8 @@ Solve it twice: (1) assuming fixed charges, (2) assuming fixed potentials. Fring
       k.label([-HX + 0.62, -HY, g + t + 0.16], 'dx', { color: COLORS.diff }),
     );
     const circuit = k.group(
-      k.line([[-HX, 0, g + t / 2], [xb, 0, g + t / 2], [xb, 0, g / 2 + 0.06]], { color: '#333', width: 3 }),
-      k.line([[-HX, 0, -t / 2], [xb, 0, -t / 2], [xb, 0, g / 2 - 0.06]], { color: '#333', width: 3 }),
+      k.line([[HX, 0, g + t / 2], [xb, 0, g + t / 2], [xb, 0, g / 2 + 0.06]], { color: '#333', width: 3 }),
+      k.line([[HX, 0, -t / 2], [xb, 0, -t / 2], [xb, 0, g / 2 - 0.06]], { color: '#333', width: 3 }),
       battery(k, [xb, 0, g / 2], { size: 0.18, label: 'V' }),
     );
     const force = k.group(
@@ -87,7 +85,7 @@ Solve it twice: (1) assuming fixed charges, (2) assuming fixed potentials. Fring
     plotV.add(tangent(plotV.userData.P, fV, COLORS.equip));
 
     return {
-      axes: axesCustom(k, [[[0, 0, 1], 'x', COLORS.ax.x, g + 1.1], [[1, 0, 0], 'y', COLORS.ax.y, 0.7], [[0, 1, 0], 'z', COLORS.ax.z, 0.7]], { origin: [-HX - 0.35, -HY - 0.35, 0] }),
+      axes: axesCustom(k, [[[0, 0, 1], 'x', COLORS.ax.x, g + 1.1], [[1, 0, 0], 'y', COLORS.ax.y, 0.7], [[0, 1, 0], 'z', COLORS.ax.z, 0.7]], { origin: [-HX - 0.4, -HY - 0.35, 0] }),
       plates, charges, field, ghost, circuit, force, plotQ, plotV,
     };
   },

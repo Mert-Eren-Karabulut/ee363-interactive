@@ -104,6 +104,7 @@ A conducting sphere of radius $b$, held at potential $V_0$, is placed in an init
     },
     {
       title: 'Superposition',
+      extra: true,
       text: 'The solution is that of Example 4-10 (uniform field + dipole) plus the field of a point charge $Q=4\\pi\\epsilon_0bV_0$ at the centre (radial lines shown here).',
       math: 'V=\\underbrace{\\frac{Q}{4\\pi\\epsilon_0R}}_{B_0/R}-E_0R\\cos\\theta+\\frac{E_0b^3\\cos\\theta}{R^2}',
       show: ['axes', 'ghost', 'qLines', 'qLabel'],

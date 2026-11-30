@@ -17,10 +17,14 @@ export default {
 
 Two coaxial loops: raise $i_1$ from 0 to $I_1$, then $i_2$ from 0 to $I_2$. The bars show the three energy terms; make $I_2$ negative and the mutual term becomes negative (the fields oppose each other).`,
   keyEquations: [
-    { tex: 'W_1=\\int v_1i_1\\,dt=L_1\\int_0^{I_1}i_1\\,di_1=\\tfrac12L_1I_1^2=\\tfrac12I_1\\Phi_1', note: 'one loop' },
-    { tex: 'W_2=\\tfrac12L_1I_1^2+L_{21}I_1I_2+\\tfrac12L_2I_2^2', note: 'two coupled loops' },
-    { tex: 'W_m=\\frac12\\sum_{j=1}^{N}\\sum_{k=1}^{N}L_{jk}I_jI_k=\\frac12\\sum_{k=1}^{N}I_k\\Phi_k\\quad(\\mathrm{J})', note: '$N$ loops, $\\Phi_k=\\sum_j L_{jk}I_j$' },
-    { tex: 'W_m=\\tfrac12LI^2\\quad(\\mathrm{J})', note: 'a single inductor' },
+    { tex: 'W_1=\\int v_1i_1\\,dt=L_1\\int_0^{I_1}i_1\\,di_1=\\tfrac12L_1I_1^2', note: 'one loop, $v_1=L_1\\,di_1/dt$' },
+    { tex: 'W_1=\\tfrac12I_1\\Phi_1', note: 'linear media, $L_1=\\Phi_1/I_1$' },
+    { tex: 'W_m=\\tfrac12LI^2=\\tfrac12I\\Phi\\quad(\\mathrm{J})', note: 'magnetic energy stored in an inductance' },
+    { tex: 'W_{21}=\\pm L_{21}I_1I_2', note: '$+$ if the fields of $I_1$ and $I_2$ strengthen each other (the slide box reads $\\pm\\tfrac12L_{21}I_1I_2$ — a typo)' },
+    { tex: 'W_2=\\tfrac12L_1I_1^2+L_{21}I_1I_2+\\tfrac12L_2I_2^2=\\frac12\\sum_{j=1}^{2}\\sum_{k=1}^{2}L_{jk}I_jI_k', note: 'two coupled loops' },
+    { tex: 'W_m=\\frac12\\sum_{j=1}^{N}\\sum_{k=1}^{N}L_{jk}I_jI_k\\quad(\\mathrm{J})', note: '$N$ loops' },
+    { tex: 'W_m=\\frac12\\sum_{k=1}^{N}I_k\\Phi_k\\quad(\\mathrm{J})', note: '$\\Phi_k=\\sum_{j=1}^N L_{jk}I_j$' },
+    { tex: 'W_m=\\tfrac12LI^2\\quad(\\mathrm{J})', note: 'stored magnetic energy, single conductor with inductance $L$' },
   ],
   params: [
     { id: 'I1', label: 'I_1', min: 0, max: 2, step: 0.05, value: 1.5, unit: '\\text{A}' },
@@ -71,30 +75,31 @@ Two coaxial loops: raise $i_1$ from 0 to $I_1$, then $i_2$ from 0 to $I_2$. The 
     },
     {
       title: 'In terms of flux',
-      text: 'For linear media $L_1=\\Phi_1/I_1$; the work is stored as magnetic energy.',
-      math: 'W_1=\\tfrac12I_1\\Phi_1',
+      text: 'Since $L_1=\\Phi_1/I_1$ for linear media, $W_1=\\tfrac12I_1\\Phi_1$, which is stored as magnetic energy. So the magnetic energy stored in an inductance is',
+      math: 'W_1=\\tfrac12I_1\\Phi_1,\\qquad W_m=\\tfrac12LI^2=\\tfrac12I\\Phi\\quad(\\mathrm{J})',
     },
     {
       title: 'Second loop: the mutual term',
-      text: 'Keep $i_1=I_1$ and raise $i_2$ from 0 to $I_2$. Part of the new flux links $C_1$; a voltage $v_{21}=L_{21}\\,di_2/dt$ must be overcome to keep $i_1$ constant:',
-      math: 'W_{21}=\\int v_{21}I_1\\,dt=L_{21}I_1\\int_0^{I_2}di_2=L_{21}I_1I_2',
+      text: 'For two closed loops, first raise the current in $C_1$ from zero to $I_1$ with $i_2=0$: this requires $W_{11}=\\tfrac12L_1I_1^2$ and no work in $C_2$. Next keep $i_1=I_1$ and raise $i_2$ to $I_2$. Part of the new flux links $C_1$; work is needed to keep $i_1$ constant at $I_1$ against $v_{21}=L_{21}\\,di_2/dt$. The sign is $+$ if $I_1$ and $I_2$ are such that their magnetic fields strengthen each other.',
+      math: '\\begin{aligned}W_{21}&=\\int v_{21}I_1\\,dt=L_{21}I_1\\int_0^{I_2}di_2\\\\&=L_{21}I_1I_2,\\qquad W_{21}=\\pm L_{21}I_1I_2\\end{aligned}',
       show: ['C1', 'C2', 'Btot', 'e1', 'e2'],
     },
     {
       title: 'Work in loop 2 itself',
+      text: 'Also, work is done in loop $C_2$ to counteract its own induced emf and increase $i_2$ to $I_2$:',
       math: 'W_{22}=\\tfrac12L_2I_2^2',
       add: ['e3'],
     },
     {
       title: 'Total energy of two coupled loops',
-      text: 'The mutual term is positive when the fields of $I_1$ and $I_2$ strengthen each other, negative when they oppose (drag $I_2<0$). Move the loops apart: $L_{21}$ and the mutual term shrink.',
+      text: 'The magnetic energy stored in two coupled current-carrying loops. The mutual term is negative when the fields oppose (drag $I_2<0$). Move the loops apart: $L_{21}$ and the mutual term shrink.',
       math: 'W_2=\\tfrac12L_1I_1^2+L_{21}I_1I_2+\\tfrac12L_2I_2^2=\\frac12\\sum_{j=1}^2\\sum_{k=1}^2L_{jk}I_jI_k',
       add: ['eT'],
     },
     {
       title: '$N$ loops',
-      text: 'Generalizing, and with $\\Phi_k=\\sum_jL_{jk}I_j$ the flux linking loop $k$:',
-      math: 'W_m=\\frac12\\sum_{j=1}^N\\sum_{k=1}^NL_{jk}I_jI_k=\\frac12\\sum_{k=1}^NI_k\\Phi_k\\quad(\\mathrm{J})',
+      text: 'Generalizing this result to a system of $N$ loops carrying currents $I_1,I_2,\\dots,I_N$, with $\\Phi_k=\\sum_{j=1}^NL_{jk}I_j$ the flux linking loop $k$. For a current $I$ in a single conductor with inductance $L$ this is again the stored magnetic energy $W_m=\\tfrac12LI^2$ (J).',
+      math: 'W_m=\\frac12\\sum_{j=1}^N\\sum_{k=1}^NL_{jk}I_jI_k\\quad\\text{or}\\quad W_m=\\frac12\\sum_{k=1}^NI_k\\Phi_k\\quad(\\mathrm{J})',
     },
   ],
 

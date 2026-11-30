@@ -20,9 +20,7 @@ export default {
   section: '6-11',
   title: 'Inductance of a toroid with rectangular cross-section',
   source: 'slides',
-  statement: `$N$ turns of wire are tightly wound on a toroidal frame of rectangular cross-section: inner radius $a$, outer radius $b$, height $h$. The permeability of the medium is $\\mu_0$.
-
-Find the self-inductance of the toroidal coil.`,
+  statement: `Assume that $N$ turns of wire are tightly wound on a toroidal frame of a rectangular cross-section with dimensions as shown (Fig. 6-23): inner radius $a$, outer radius $b$, height $h$. Then, assuming the permeability of the medium to be $\\mu_0$, find the self-inductance of the toroidal coil.`,
   params: [
     { id: 'a', label: 'a', min: 2, max: 7, step: 0.1, value: 4, unit: '\\text{cm}' },
     { id: 'b', label: 'b', min: 4, max: 12, step: 0.1, value: 8, unit: '\\text{cm}' },
@@ -136,12 +134,14 @@ Find the self-inductance of the toroidal coil.`,
     },
     {
       title: 'Field lines inside the core',
+      extra: true,
       text: 'The **B** lines are circles inside the frame; $B_\\phi$ falls off as $1/r$ from the inner to the outer wall.',
       hide: ['turns'],
       add: ['Blines'],
     },
     {
       title: 'No field outside the coil',
+      extra: true,
       text: 'A circle with $r<a$ encloses no current; one with $r>b$ encloses $NI$ upward and $NI$ downward. So $\\mathbf{B}=0$ outside the winding (for a closely wound coil).',
       hide: ['amp'],
       add: ['ampIn', 'profile'],
@@ -150,7 +150,7 @@ Find the self-inductance of the toroidal coil.`,
     {
       title: 'Flux through the cross-section',
       text: 'Take a strip of height $h$ and width $dr$ on the rectangular cross-section.',
-      math: '\\Phi=\\int_S\\mathbf{B}\\cdot d\\mathbf{s}=\\int_a^b\\Big(\\mathbf{a}_\\phi\\frac{\\mu_0NI}{2\\pi r}\\Big)\\cdot(\\mathbf{a}_\\phi h\\,dr)=\\frac{\\mu_0NIh}{2\\pi}\\ln\\frac{b}{a}',
+      math: '\\begin{aligned}\\Phi&=\\int_S\\mathbf{B}\\cdot d\\mathbf{s}=\\int_S\\Big(\\mathbf{a}_\\phi\\frac{\\mu_0NI}{2\\pi r}\\Big)\\cdot(\\mathbf{a}_\\phi h\\,dr)\\\\&=\\frac{\\mu_0NIh}{2\\pi}\\int_a^b\\frac{dr}{r}=\\frac{\\mu_0NIh}{2\\pi}\\ln\\frac{b}{a}\\end{aligned}',
       show: ['axes', 'frame', 'strip', 'dims'],
       view: { position: [3.0, -2.7, 1.5], target: [0.7, 0, 0] },
     },
@@ -162,7 +162,7 @@ Find the self-inductance of the toroidal coil.`,
     },
     {
       title: 'Self-inductance',
-      text: '$L$ does not depend on $I$ (constant permeability). The coil must be closely wound so that no flux leaks out between the turns.',
+      text: '$L$ does not depend on $I$ (constant permeability). The coil must be closely wound so that no flux leaks out between the turns. On the slides: **Do Example 6-15** (inductance per unit length of a long solenoid).',
       math: 'L=\\frac{\\Lambda}{I}=\\frac{\\mu_0N^2h}{2\\pi}\\ln\\frac{b}{a}\\quad(\\mathrm{H})',
       show: ['axes', 'frameCut', 'turns', 'Blines', 'dims'],
       view: 'home',

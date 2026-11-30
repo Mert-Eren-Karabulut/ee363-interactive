@@ -17,7 +17,7 @@ export default {
 - (a) the potential distribution $V(R,\\theta)$, and
 - (b) the electric field intensity $\\mathbf{E}(R,\\theta)$
 
-after the introduction of the sphere, and the induced surface charge density.`,
+after the introduction of the sphere, and (c) the induced surface charge density $\\rho_s(\\theta)$.`,
 
   params: [
     { id: 'E0', label: 'E_0', min: 0.1, max: 3, step: 0.05, value: 1, unit: '\\text{kV/m}' },
@@ -104,8 +104,8 @@ after the introduction of the sphere, and the induced surface charge density.`,
     },
     {
       title: 'Uncharged sphere, then $V(b,\\theta)=0$',
-      text: '$B_0/R$ would be the potential of a charged sphere, so $B_0=0$. At $R=b$ the remaining sum must vanish for **every** $\\theta$, so each coefficient vanishes.',
-      math: '0=\\Big(\\frac{B_1}{b^2}-E_0b\\Big)\\cos\\theta+\\sum_{n\\ge2}B_nb^{-(n+1)}P_n\\;\\Rightarrow\\;\\boxed{B_1=E_0b^3},\\ B_n=0',
+      text: 'Since we have an uncharged sphere, $B_0=0$ ($B_0/R$ would be the potential of a charged sphere). At $R=b$ the remaining sum must vanish for **every** $\\theta$, so each coefficient vanishes.',
+      math: '\\begin{aligned}V(b,\\theta)=\\;&\\underbrace{\\Big(\\frac{B_1}{b^2}-E_0b\\Big)\\cos\\theta}_{=0}\\\\&+\\underbrace{\\sum_{n=2}^{\\infty}B_nb^{-(n+1)}P_n(\\cos\\theta)}_{=0}=0\\\\ \\Rightarrow\\;&\\boxed{B_n=0,\\ n\\ge2},\\quad \\boxed{B_1=E_0b^3}\\end{aligned}',
     },
     {
       title: '(a) The potential',
@@ -122,7 +122,7 @@ after the introduction of the sphere, and the induced surface charge density.`,
       focus: ['normals', 'conductor'],
     },
     {
-      title: 'Induced surface charge',
+      title: '(c) Induced surface charge',
       text: '$\\rho_s=\\epsilon_0E_R|_{R=b}$: positive on the upper hemisphere (red), negative below (blue), zero on the equator. Lines start on $+$ charge and end on $-$ charge. Move the probe angle $\\theta$.',
       math: '\\rho_s(\\theta)=\\epsilon_0E_R\\big|_{R=b}=3\\epsilon_0E_0\\cos\\theta',
       hide: ['conductor'],
@@ -131,6 +131,7 @@ after the introduction of the sphere, and the induced surface charge density.`,
     },
     {
       title: 'Uniform field + dipole',
+      extra: true,
       text: 'The second term of $V$ is the potential of an electric dipole at the centre (compare Eq. 3-53). Its moment is $\\mathbf{p}=\\mathbf{a}_z4\\pi\\epsilon_0b^3E_0$. The total field outside is $\\mathbf{E}_0$ plus this dipole field (crimson lines).',
       math: 'V=\\underbrace{-E_0R\\cos\\theta}_{\\text{uniform}}+\\underbrace{\\frac{E_0b^3\\cos\\theta}{R^2}}_{\\text{dipole}}',
       show: ['axes', 'ghost', 'dipLines', 'pArrow'],
