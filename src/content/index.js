@@ -51,6 +51,19 @@ for (const ch of chapters) {
   }
 }
 
+/** Lecture steps that point to an example (`examples: ['6-23']` on a step), example id → [{ lecture, step }]. */
+export const exampleCallouts = new Map();
+for (const lec of lectures.values()) {
+  (lec.steps ?? []).forEach((s, i) => {
+    for (const ref of s.examples ?? []) {
+      const id = String(ref).split('/')[0];
+      if (!examples.has(id)) console.warn(`[content] ${lec.file}: step ${i + 1} points to unknown example "${id}"`);
+      if (!exampleCallouts.has(id)) exampleCallouts.set(id, []);
+      exampleCallouts.get(id).push({ lecture: lec, step: i });
+    }
+  });
+}
+
 export const routeOf = (item) => (item.kind === 'lecture' ? `#/lecture/${item.id}` : `#/example/${item.id}`);
 
 export function displayName(item) {

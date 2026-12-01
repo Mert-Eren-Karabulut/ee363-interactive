@@ -267,7 +267,7 @@ input[type='range']::-webkit-slider-thumb { width: 28px; height: 28px; }
 .step.on .step-n { background: var(--accent); color: var(--accent-ink); }
 .step-body { display: none; padding: 0 14px 12px 50px; font-size: 16px; }
 .step.on .step-body { display: block; }
-.step-math { overflow-x: auto; overflow-y: hidden; }
+.step-math { overflow-x: auto; overflow-y: hidden; margin-left: -34px; }
 .answer .rich { background: var(--surface2); border-radius: 12px; padding: 8px 12px; border-left: 4px solid var(--example); }
 .related { display: flex; flex-direction: column; gap: 6px; }
 .rel { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--surface2); min-height: 48px; }
@@ -339,3 +339,21 @@ input[type='range']::-webkit-slider-thumb { width: 28px; height: 28px; }
 .set-row .set-val { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; }
 .set-row .icon-btn { width: 44px; height: 44px; font-weight: 800; font-size: 17px; }
 .settings-pop .btn { width: 100%; min-height: 42px; }
+
+/* example call-outs inside lecture steps, and the way back */
+.ex-links { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ex-link { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border-radius: 12px;
+  background: var(--surface2); border: 1.5px solid var(--example); color: inherit; text-decoration: none; }
+.ex-link-k { font-weight: 700; color: var(--example); white-space: nowrap; }
+.ex-link-t { flex: 1; min-width: 0; font-size: 0.95em; }
+.ex-link-i { display: flex; color: var(--example); }
+.ex-link-i svg { width: 20px; height: 20px; }
+.ex-links.cap { margin: 4px 0 6px; }
+.ex-links.cap .ex-link { min-height: 44px; }
+.back-lec { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; min-height: 40px; padding: 4px 12px 4px 6px;
+  border-radius: 999px; background: var(--surface2); color: var(--accent); font-weight: 600; font-size: 14px; text-decoration: none; }
+.back-lec svg { width: 18px; height: 18px; }
+.cap-head .back-lec { margin: 0 0 0 10px; min-height: 32px; font-size: 13px; }
+.book-note { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 8px 12px; border-radius: 10px;
+  background: var(--surface2); color: var(--muted); font-size: 14px; }
+.book-note svg { width: 18px; height: 18px; flex: none; }

@@ -96,9 +96,19 @@ export default {
       view: 'home',
     },
     {
-      title: 'Same result at constant current',
-      text: 'Keep $I$ fixed instead. With $\\mathcal{R}_c$ the core reluctance, $\\Phi=NI/(\\mathcal{R}_c+2y/\\mu_0S)$ and $L=N\\Phi/I$. Then $\\mathbf{F}_I=\\nabla W_m$ with $W_m=\\tfrac12LI^2$:',
-      math: '\\mathbf{F}_I=\\mathbf{a}_y\\frac{I^2}{2}\\frac{dL}{dy}=-\\mathbf{a}_y\\frac{1}{\\mu_0S}\\Big(\\frac{NI}{\\mathcal{R}_c+2y/\\mu_0S}\\Big)^2=-\\mathbf{a}_y\\frac{\\Phi^2}{\\mu_0S}',
+      title: 'Again, at constant current',
+      text: 'Now let the virtual displacement take place under the constant-current condition, and express $W_m$ in terms of $I$. The flux is the applied mmf $NI$ divided by the sum of the reluctance of the core ($\\mathcal{R}_c$) and that of the two air gaps ($2y/\\mu_0S$):',
+      math: 'W_m=\\tfrac12LI^2,\\qquad\\Phi=\\frac{NI}{\\mathcal{R}_c+2y/\\mu_0S}',
+    },
+    {
+      title: 'Inductance of the coil',
+      text: 'The inductance is the flux linkage per unit current. It decreases when the gap $y$ grows:',
+      math: 'L=\\frac{N\\Phi}{I}=\\frac{N^2}{\\mathcal{R}_c+2y/\\mu_0S}',
+    },
+    {
+      title: 'Force at constant current',
+      text: 'From $\\mathbf{F}_I=\\nabla W_m$ (Eq. 6-209) with $W_m=\\tfrac12LI^2$, and using the expression for $L$: exactly the same force as $\\mathbf{F}_\\Phi$.',
+      math: '\\mathbf{F}_I=\\mathbf{a}_y\\frac{I^2}{2}\\frac{dL}{dy}=-\\mathbf{a}_y\\frac{1}{\\mu_0S}\\Big(\\frac{NI}{\\mathcal{R}_c+2y/\\mu_0S}\\Big)^2=-\\mathbf{a}_y\\frac{\\Phi^2}{\\mu_0S}\\quad(\\mathrm{N})',
     },
   ],
 

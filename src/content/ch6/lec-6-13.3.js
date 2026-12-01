@@ -75,6 +75,7 @@ Two bookkeeping choices — constant flux linkages or constant currents — give
       title: 'Components and torque',
       text: 'In Cartesian coordinates the force has the three components on the first lines. If the circuit is constrained to rotate about the $z$-axis, the mechanical work done by the system is $(T_\\Phi)_z\\,d\\phi$, which gives the torque under constant flux conditions:',
       math: '\\begin{aligned}&(F_\\Phi)_x=-\\frac{\\partial W_m}{\\partial x},\\ \\ (F_\\Phi)_y=-\\frac{\\partial W_m}{\\partial y},\\\\&(F_\\Phi)_z=-\\frac{\\partial W_m}{\\partial z};\\qquad(T_\\Phi)_z=-\\frac{\\partial W_m}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})\\end{aligned}',
+      examples: ['6-23'],
     },
     {
       title: 'Constant currents',
@@ -84,7 +85,8 @@ Two bookkeeping choices — constant flux linkages or constant currents — give
     },
     {
       title: 'Force and torque at constant current',
-      text: 'Hence $dW=\\mathbf{F}_I\\cdot d\\boldsymbol{\\ell}=dW_m=(\\nabla W_m)\\cdot d\\boldsymbol{\\ell}$: the force on the displaced circuit under constant current conditions. If the circuit is constrained to rotate about the $z$-axis, the $z$-component of the torque follows the same way. Only the sign differs from the constant-flux formulas; both give the same force for a given problem (Example 6-23).',
+      text: 'Hence $dW=\\mathbf{F}_I\\cdot d\\boldsymbol{\\ell}=dW_m=(\\nabla W_m)\\cdot d\\boldsymbol{\\ell}$: the force on the displaced circuit under constant current conditions. If the circuit is constrained to rotate about the $z$-axis, the $z$-component of the torque follows the same way. Only the sign differs from the constant-flux formulas; both give the same force for a given problem: Example 6-23 solved again at constant current.',
+      examples: ['6-23/5'],
       math: '\\mathbf{F}_I=\\nabla W_m\\quad(\\mathrm{N}),\\qquad(T_I)_z=\\frac{\\partial W_m}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})',
       show: ['core', 'arm', 'flux', 'moved', 'phi', 'cur'],
     },

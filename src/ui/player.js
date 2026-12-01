@@ -6,7 +6,7 @@ import { rich, tex } from '../engine/tex.js';
 import { cssGradient } from '../engine/colormap.js';
 import { fmt } from '../engine/math.js';
 import { sectionById, chapters } from '../curriculum.js';
-import { courseOrder, routeOf, displayName, examplesOfSection, lectures } from '../content/index.js';
+import { courseOrder, routeOf, displayName, examplesOfSection, lectures, examples, exampleCallouts } from '../content/index.js';
 import { h, topbar } from './common.js';
 import { icons } from './icons.js';
 import { getTheme } from '../theme.js';
@@ -27,6 +27,27 @@ export function openPlayer(app, item, stepParam) {
   const idx = courseOrder.indexOf(item);
   const prevItem = courseOrder[idx - 1];
   const nextItem = courseOrder[idx + 1];
+
+  // example call-outs placed in lecture steps (`examples: [...]`), and the way back from an example
+  // `examples: ['6-23', '6-23/5']` on a step: id, optionally /step to open the example at that step
+  const exRef = (ref) => { const [id, st] = String(ref).split('/'); return { e: examples.get(id), st: Number(st) || 0 }; };
+  const exLinks = (s, cls = 'ex-link') => (s?.examples ?? []).map(exRef).filter((r) => r.e).map(({ e, st }) =>
+    h('a', { class: cls, href: routeOf(e) + (st ? `/${st}` : ''), onclick: (ev) => {
+        ev.stopPropagation();
+        try { sessionStorage.setItem('ee363-from', JSON.stringify({ id: e.id, lecture: item.section, step: stepIdx })); } catch {}
+      } },
+      h('span', { class: 'ex-link-k' }, displayName(e) + (st ? `, step ${st}` : '')), h('span', { class: 'ex-link-t' }, e.title), h('span', { class: 'ex-link-i', html: icons.next })));
+  let callout = item.kind === 'example' ? exampleCallouts.get(item.id)?.[0] : null;
+  if (item.kind === 'example') {
+    try {
+      const f = JSON.parse(sessionStorage.getItem('ee363-from') || 'null');
+      if (f?.id === item.id && lectures.has(f.lecture)) callout = { lecture: lectures.get(f.lecture), step: f.step };
+    } catch {}
+  }
+  const backToLecture = () => callout
+    ? h('a', { class: 'back-lec', href: `${routeOf(callout.lecture)}/${callout.step + 1}`, title: 'Return to the lecture where this example is introduced' },
+        h('span', { html: icons.prev }), h('span', {}, `Back to lecture ${callout.lecture.section}, step ${callout.step + 1}`))
+    : null;
 
   // ── layout ──
   const stage = h('div', { class: 'stage' });
@@ -116,6 +137,7 @@ export function openPlayer(app, item, stepParam) {
     root.classList.toggle('focus', on);
     focusBtn.classList.toggle('on', on);
     renderCaption();
+    requestAnimationFrame(() => root.querySelectorAll('.step.on .step-math, .cap-math').forEach(fitMath));
   }
   focusBtn.classList.toggle('on', focus);
 
@@ -129,9 +151,10 @@ export function openPlayer(app, item, stepParam) {
       h('span', { class: 'pill ' + item.kind }, item.kind === 'lecture' ? 'Lecture' : String(item.id).startsWith('P') ? 'Problem' : 'Example'),
       item.kind === 'example' ? h('span', { class: 'p-id' }, String(item.id).replace(/^P\.?/, 'P.')) : h('span', { class: 'p-id' }, item.section),
       item.source === 'slides' ? h('span', { class: 'src-tag', html: icons.slides + '<span>lecture slides</span>' }) : null,
-      sec?.bookPage ? h('span', { class: 'src-tag', html: icons.book + `<span>Cheng p. ${item.bookPage ?? sec.bookPage}</span>` }) : null,
+      sec?.bookPage ? h('span', { class: 'src-tag', html: icons.book + `<span>${ch?.fromBook ? 'from the textbook · ' : ''}Cheng p. ${item.bookPage ?? sec.bookPage}</span>` }) : null,
     ),
     h('h2', {}, item.kind === 'lecture' ? sec?.title ?? item.title : item.title),
+    backToLecture(),
   );
   panelScroll.append(head);
 
@@ -189,8 +212,11 @@ export function openPlayer(app, item, stepParam) {
   steps.forEach((s, i) => {
     const li = h('li', { class: 'step', onclick: () => goStep(i, true) },
       h('div', { class: 'step-title' }, h('span', { class: 'step-n' }, String(i + 1)), h('span', { html: rich(s.title).replace(/^<p>|<\/p>$/g, '') }),
-        s.extra ? h('span', { class: 'extra-tag', title: 'This step is not in the lecture slides (added from the textbook)' }, 'beyond the slides') : null),
-      h('div', { class: 'step-body' }, s.text ? h('div', { class: 'rich', html: rich(s.text) }) : null, s.math ? h('div', { class: 'step-math', html: tex(s.math, true) }) : null),
+        s.extra ? (ch?.fromBook
+          ? h('span', { class: 'extra-tag', title: 'This step is not in the textbook (added for intuition)' }, 'beyond the book')
+          : h('span', { class: 'extra-tag', title: 'This step is not in the lecture slides (added from the textbook)' }, 'beyond the slides')) : null),
+      h('div', { class: 'step-body' }, s.text ? h('div', { class: 'rich', html: rich(s.text) }) : null, s.math ? h('div', { class: 'step-math', html: tex(s.math, true) }) : null,
+        s.examples?.length ? h('div', { class: 'ex-links' }, ...exLinks(s)) : null),
     );
     stepsBox.append(li);
   });
@@ -272,6 +298,7 @@ export function openPlayer(app, item, stepParam) {
       if (r.top < pr.top || r.bottom > pr.bottom) cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
     renderCaption();
+    requestAnimationFrame(() => root.querySelectorAll('.step.on .step-math, .cap-math').forEach(fitMath));
   }
 
   function renderCaption() {
@@ -281,12 +308,14 @@ export function openPlayer(app, item, stepParam) {
     caption.append(
       h('div', { class: 'cap-head' },
         h('span', { class: 'cap-name' }, item.kind === 'lecture' ? `${item.section} ${sec?.title ?? ''}` : `${displayName(item)} — ${item.title}`),
+        backToLecture(),
       ),
     );
     if (s) {
       caption.append(
         h('div', { class: 'cap-step' }, h('span', { class: 'step-n' }, String(stepIdx + 1)), h('span', { html: rich(s.title).replace(/^<p>|<\/p>$/g, '') })),
         s.math ? h('div', { class: 'cap-math', html: tex(s.math, true) }) : null,
+        s.examples?.length ? h('div', { class: 'ex-links cap' }, ...exLinks(s)) : null,
         h('div', { class: 'cap-nav' },
           h('button', { class: 'btn step-btn', disabled: stepIdx === 0 ? true : null, onclick: () => goStep(stepIdx - 1, true), html: icons.prev }),
           h('span', { class: 'counter', html: `Step <b>${stepIdx + 1}</b> / ${steps.length}` }),
@@ -373,8 +402,17 @@ export function openPlayer(app, item, stepParam) {
   };
   window.addEventListener('keydown', onKey);
 
+  // equations that are wider than the panel are scaled down to fit (instead of scrolling sideways)
+  const fitAll = () => root.querySelectorAll('.ke-math, .step.on .step-math, .cap-math').forEach(fitMath);
+  const fitRO = new ResizeObserver(() => requestAnimationFrame(fitAll));
+  fitRO.observe(panelScroll);
+  fitRO.observe(caption);
+  requestAnimationFrame(fitAll);
+  document.fonts?.ready.then(fitAll);
+
   return {
     dispose() {
+      fitRO.disconnect();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('themechange', onTheme);
       kit?.kill();
@@ -383,6 +421,13 @@ export function openPlayer(app, item, stepParam) {
       viewer.dispose();
     },
   };
+}
+
+function fitMath(el) {
+  el.style.fontSize = '';
+  const w = el.clientWidth, sw = el.scrollWidth;
+  if (!w || sw <= w + 1) return;
+  el.style.fontSize = Math.max(0.6, (w / sw) * 0.98).toFixed(3) + 'em';
 }
 
 function shortName(it) {

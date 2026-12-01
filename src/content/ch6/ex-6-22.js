@@ -116,7 +116,7 @@ Determine the force and torque on the loop. ($I=1$ A; the current flows clockwis
     },
     {
       title: 'Forces from $\\mathbf{B}_\\parallel$',
-      math: '\\mathbf{F}_1=Ib_1\\mathbf{a}_x\\times(\\mathbf{a}_xB_x+\\mathbf{a}_yB_y)=\\mathbf{a}_zIb_1B_y=-\\mathbf{F}_3,\\quad \\mathbf{F}_2=Ib_2(-\\mathbf{a}_y)\\times(\\cdots)=\\mathbf{a}_zIb_2B_x=-\\mathbf{F}_4',
+      math: '\\begin{aligned}\\mathbf{F}_1&=Ib_1\\mathbf{a}_x\\times(\\mathbf{a}_xB_x+\\mathbf{a}_yB_y)=\\mathbf{a}_zIb_1B_y=-\\mathbf{F}_3\\\\\\mathbf{F}_2&=Ib_2(-\\mathbf{a}_y)\\times(\\cdots)=\\mathbf{a}_zIb_2B_x=-\\mathbf{F}_4\\end{aligned}',
       text: 'These are normal to the loop: equal and opposite on opposite sides.',
       show: ['axes', 'loop', 'dims', 'Fpar', 'decomp'],
       dim: ['decomp'],

@@ -58,6 +58,12 @@ Steps reveal layers:
 * `onEnter({ layers, k, p, viewer, animate })` runs when the step is shown and after every rebuild
   (`animate` is false after a rebuild — then jump straight to the final state). Use `k.tween` for
   animations (e.g. growing a sphere, rotating a loop) and `k.tick` for continuous motion.
+* `examples: ['6-23']` (lecture steps) puts a big "Example 6-23 →" button in that step, in the panel
+  and in the presentation caption. Place it at the step where the book (or the slides) solves the
+  example, so the instructor can jump there at the right moment. The example page then shows
+  "Back to lecture …, step N" automatically. Every example of a section should be called out once.
+* `extra: true` marks a step that is not in the source the page follows (the slides, or for
+  Chapter 7 — prepared from the book before it is taught — not in the book). The UI tags it.
 * `math` is one display equation (shown big); `text` is a short explanation. Keep each step to
   one idea, like one slide: 4–9 steps per example is typical.
 

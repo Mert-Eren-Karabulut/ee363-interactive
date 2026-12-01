@@ -15,7 +15,7 @@ export function renderHome(app) {
           h('div', { class: 'ch-title' }, ch.title),
           h('div', { class: 'ch-blurb' }, ch.blurb),
           h('div', { class: 'ch-meta' },
-            ready ? `${nLec} lecture${nLec === 1 ? '' : 's'} · ${nEx} example${nEx === 1 ? '' : 's'}` : 'Coming soon',
+            ready ? `${nLec} lecture${nLec === 1 ? '' : 's'} · ${nEx} example${nEx === 1 ? '' : 's'}${ch.fromBook ? ' · from the textbook' : ''}` : 'Coming soon',
           ),
         ),
       ),

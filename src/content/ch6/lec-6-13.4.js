@@ -98,6 +98,7 @@ Coil $C_2$ (radius 0.45 m) sits on the axis of $C_1$ (radius 1 m), at distance $
       math: '(T_I)_z=I_1I_2\\frac{\\partial L_{12}}{\\partial\\phi}\\quad(\\mathrm{N\\cdot m})',
       add: ['plot'],
       dim: ['lines'],
+      examples: ['6-24'],
       view: { position: [1.4, -5.6, 3.2], target: [0.4, 0.6, 1.0] },
     },
     {
