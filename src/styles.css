@@ -173,7 +173,9 @@ a.sec-head:active { background: var(--accent-soft); }
 .stage-wrap { flex: 1; display: flex; min-height: 0; }
 .stage { position: relative; flex: 1; min-width: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .stage canvas.gl { position: absolute; inset: 0; display: block; touch-action: none; }
-.stage .labels { position: absolute; inset: 0; pointer-events: none; }
+/* z-index makes a stacking context: CSS2DRenderer gives each label its own z-index for depth sorting,
+   which must not lift labels above the ink, legend, toolbar or presentation caption */
+.stage .labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .stage canvas.ink { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .stage.no-labels .labels { display: none; }
 .stage.inking { cursor: crosshair; }
@@ -219,7 +221,8 @@ a.sec-head:active { background: var(--accent-soft); }
 .error-box.show { display: block; }
 
 .panel {
-  width: var(--panel-w); flex: none; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); min-height: 0;
+  /* the panel widens with its text size, so larger text (and equations) keep the same room per line */
+  width: min(calc(var(--panel-w) * max(1, var(--ui-scale, 1))), 60vw); flex: none; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); min-height: 0;
   padding-right: env(safe-area-inset-right);
 }
 .panel-scroll { zoom: var(--ui-scale, 1); flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 18px 24px; overscroll-behavior: contain; }
